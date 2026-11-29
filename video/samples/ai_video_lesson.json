@@ -1,0 +1,37 @@
+{
+  "size": "1920x1080",
+  "fps": 30,
+  "speed": 1.0,
+  "slides": [
+    {
+      "heading": "第1回 生成AIで動画を作る",
+      "items": [
+        {"text": "今日のゴール", "color": "yellow", "size": 0.065},
+        {"text": "AIを使って、ショート動画を1本作れるようになる", "indent": 1, "underline": true},
+        {"text": "必要なもの：スマホ1台だけ", "indent": 1}
+      ],
+      "hold": 2.5
+    },
+    {
+      "heading": "動画づくりの3ステップ",
+      "items": [
+        {"text": "① 台本", "color": "yellow", "size": 0.065},
+        {"text": "AIにネタと構成を出してもらう", "indent": 1},
+        {"text": "② 素材", "color": "yellow", "size": 0.065},
+        {"text": "撮影、またはAIで画像・映像を作る", "indent": 1},
+        {"text": "③ 編集", "color": "yellow", "size": 0.065},
+        {"text": "字幕・カット・BGMを自動で入れる", "indent": 1}
+      ],
+      "hold": 2.5
+    },
+    {
+      "heading": "ここがポイント！",
+      "items": [
+        {"text": "冒頭3秒で「続きを見たい」と思わせる", "box": true, "box_color": "pink", "size": 0.068},
+        {"text": "例）「9割の人が知らないAIの使い方」", "indent": 1, "color": "blue"},
+        {"text": "最後に必ず「フォローしてね」と伝える", "indent": 1}
+      ],
+      "hold": 3
+    }
+  ]
+}
