@@ -1106,7 +1106,9 @@ function printHygiene(month) {
       <tr>${HYG.map(h => `<th>${h.short}${h.type === 'temp' ? '℃' : ''}</th>`).join('')}</tr>
     </thead><tbody>${rows.join('')}</tbody></table>
     <div class="foot"><span>ミセノテで作成　出力日 ${fmtLong(TODAY)}</span><span>責任者確認：＿＿＿＿＿＿＿＿</span></div>`;
-  window.print();
+  let printed = false;
+  try { if (window.self === window.top) { window.print(); printed = true; } } catch (e) {}
+  if (!printed) toast('このプレビュー内では印刷できません。ファイルをブラウザで直接開くと印刷できます');
 }
 
 /* =========================================================
