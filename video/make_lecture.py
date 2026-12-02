@@ -227,6 +227,12 @@ def load_markdown(path):
             kind, rest = s.split(" ", 1)
             parts = rest.strip().split()
             item = {"text": "", "media": parts[0], "kind": kind[1:]}
+            try:  # 縦長か横長かで、黒板の文字の幅を変える
+                mp = os.path.join(os.path.dirname(os.path.abspath(path)), parts[0])
+                mw, mh = probe_size(mp) if kind == "@clip" else Image.open(mp).size
+                item["aspect"] = mw / mh
+            except Exception:
+                item["aspect"] = 4 / 3
             if kind == "@clip" and len(parts) > 1 and "-" in parts[1]:
                 a, b = parts[1].split("-")
                 item["range"] = (float(a), float(b))
@@ -397,10 +403,12 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
     groups = []  # [{strokes, audio, say, pause}]
     track = 0.94
     maxw = W - L.pad_l - L.pad_r
-    has_media = any(isinstance(it, dict) and it.get("media") for it in slide.get("items", []))
-    if has_media:  # 写真・動画は右側に貼る。文字は左側に書く
-        media_x0 = L.pad_l + maxw * (0.5 if not L.vertical else 0.0)
-        maxw_text = maxw * 0.47 if not L.vertical else maxw
+    media_items = [it for it in slide.get("items", []) if isinstance(it, dict) and it.get("media")]
+    if media_items:  # 写真・動画は右側に貼る。文字は左側に書く（縦長の動画なら文字を広く）
+        portrait = media_items[0].get("aspect", 4 / 3) < 1
+        split = 0.66 if portrait else 0.5
+        media_x0 = L.pad_l + maxw * (split if not L.vertical else 0.0)
+        maxw_text = maxw * (split - 0.03) if not L.vertical else maxw
     else:
         maxw_text = maxw
     y = L.top
@@ -595,9 +603,10 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
     return tlayer, llayer, groups, pstrokes, y - y_off
 
 
-def max_scale(slide, L):
+def max_scale(slide, L, top=1.15):
     """はみ出さない最大の文字倍率。"""
-    for sc in [1.15, 1.1, 1.05, 1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7]:
+    for sc in [x for x in [1.8, 1.6, 1.45, 1.3] if x <= top] + \
+            [1.15, 1.1, 1.05, 1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7]:
         if layout_slide(slide, L, sc)[4] <= L.bottom:
             return sc
     print(f"警告: 「{slide.get('heading', '')}」は文字を小さくしても黒板からはみ出します。"
@@ -1382,7 +1391,7 @@ def render(lesson, out, base_dir):
     stem = os.path.splitext(out)[0]
     if thumb_slides:  # サムネイル専用のスライド
         ts = thumb_slides[0]
-        tl, ll, groups, _, _ = place_slide(ts, L, max_scale(ts, L), None)
+        tl, ll, groups, _, _ = place_slide(ts, L, max_scale(ts, L, top=1.8), None)
         P = slide_layers((tl, ll, tex))
         f = board * (1 - P["shadow"][..., None])
         f = f * (1 - P["la"][..., None]) + P["lrgb"] * P["la"][..., None]
