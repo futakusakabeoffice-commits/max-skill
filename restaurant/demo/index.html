@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#25466F">
+<title>ミセノテ デモ ｜ 飲食店の業務ノート</title>
+<style>
+/* ミセノテ デモ：生成りの地に墨の文字、藍を主色、朱は警告と目標線だけに使う。 */
+:root{
+  --bg:#F3EEE3; --surface:#FCFAF5; --sunk:#ECE5D7; --ink:#23211E; --muted:#5C574E; --line:#D9D0BE;
+  --ai:#25466F; --ai-2:#3A5F8C; --ai-soft:#E1E7EF;
+  --shu:#B23A26; --shu-soft:#F7E2DC;
+  --ok:#2E6B45; --ok-soft:#DCEBDF; --warn:#7F5100; --warn-soft:#F6E8CB;
+  --r:12px; --shadow:0 1px 2px rgba(35,33,30,.06),0 2px 10px rgba(35,33,30,.05);
+  --f:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,"IPAPGothic","IPAGothic",sans-serif;
+  --f-mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","IPAPMincho",var(--f);
+  --nav-w:108px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ai-2);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.hide{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- 枠組み ---- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));background:var(--ink);color:#F3EEE3;min-height:60px}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font-family:var(--f-mincho);font-size:22px;letter-spacing:.12em;font-weight:700}
+.brand .store{font-size:14px;color:#D8D1C3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-badge{font-size:11px;border:1px solid #8E877A;border-radius:4px;padding:1px 6px;color:#E5DFD3;letter-spacing:.1em}
+.topbar .today-date{margin-left:auto;font-size:14px;color:#E5DFD3;white-space:nowrap}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;border-radius:10px;border:1px solid #57524A;background:transparent;color:#F3EEE3;cursor:pointer;padding:0 12px}
+.icon-btn:hover{background:#34312C}
+.icon-btn svg{width:22px;height:22px}
+
+.layout{display:grid;grid-template-columns:var(--nav-w) 1fr;min-height:calc(100vh - 60px);background:linear-gradient(to right,var(--surface) calc(var(--nav-w) - 1px),var(--line) calc(var(--nav-w) - 1px) var(--nav-w),transparent var(--nav-w))}
+.sidenav{position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);display:flex;flex-direction:column;gap:6px;padding:12px 10px;background:var(--surface);border-right:1px solid var(--line)}
+.navbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;position:relative;padding:6px 4px;line-height:1.3;text-align:center}
+.navbtn svg{width:28px;height:28px}
+.navbtn:hover{background:var(--sunk);color:var(--ink)}
+.navbtn[aria-current="page"]{background:var(--ai);color:#fff}
+.navbtn .dot{position:absolute;top:8px;right:14px;min-width:20px;height:20px;border-radius:10px;background:var(--shu);color:#fff;font-size:12px;line-height:20px;padding:0 5px}
+.navbtn[aria-current="page"] .dot{background:#fff;color:var(--shu)}
+main{padding:20px max(22px,env(safe-area-inset-right)) 40px 22px;min-width:0;max-width:1400px}
+.view-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px}
+.view-head h1{font-family:var(--f-mincho);font-size:26px;margin:0;letter-spacing:.06em}
+.view-head .sub{color:var(--muted);font-size:14px}
+.view-head .actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---- 部品 ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;min-width:0}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .tag{margin-left:auto}
+.card h3{font-size:15px;margin:14px 0 8px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stack{display:grid;gap:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--ai);border-color:var(--ai);color:#fff}
+.btn.primary:hover{background:#1C3757}
+.btn.danger{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:44px;padding:6px 12px;font-size:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.link-btn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ai);font-weight:700;cursor:pointer}
+.link-btn:hover{background:var(--ai-soft)}
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{min-height:44px;min-width:56px;padding:6px 14px;border:0;border-right:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ai);color:#fff}
+
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.ng{background:var(--shu-soft);color:var(--shu)}
+.tag.ai{background:var(--ai-soft);color:var(--ai)}
+
+.big{font-size:34px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.big small{font-size:15px;font-weight:600;color:var(--muted);margin-left:3px}
+.mid{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.progress{height:14px;background:var(--sunk);border-radius:7px;overflow:hidden}
+.progress > i{display:block;height:100%;background:var(--ai);border-radius:7px}
+.progress.done > i{background:var(--ok)}
+
+input[type=number],input[type=text],input[type=date],input[type=time],select,textarea{min-height:44px;padding:8px 10px;border:1px solid #B9AF9C;border-radius:8px;background:#fff;width:100%}
+textarea{resize:vertical;line-height:1.6}
+label.field{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.field > span{color:var(--muted)}
+.stepper{display:inline-flex;align-items:stretch;border:1px solid #B9AF9C;border-radius:10px;overflow:hidden;background:#fff}
+.stepper button{min-width:48px;min-height:48px;border:0;background:var(--sunk);font-size:22px;font-weight:700;cursor:pointer}
+.stepper input{border:0;border-radius:0;width:76px;text-align:center;font-size:20px;font-weight:700}
+
+/* テーブル */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{position:sticky;top:0;background:var(--sunk);font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td.c,th.c{text-align:center}
+tr.alert td{background:#FBEDE8}
+td input[type=number]{width:96px;min-height:44px}
+.unit{display:inline-block;min-width:3.2em;text-align:left}
+
+/* チェックボタン */
+.chk{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:6px 12px;border:2px solid #B9AF9C;border-radius:10px;background:#fff;cursor:pointer;font-weight:700;color:var(--muted);white-space:nowrap}
+.chk svg{width:20px;height:20px}
+.chk[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+
+/* ダッシュボード */
+.dash{grid-template-columns:repeat(12,minmax(0,1fr))}
+.dash > .card{display:flex;flex-direction:column}
+.dash > .card .link-btn{margin-top:auto}
+.dash .c4{grid-column:span 4}.dash .c6{grid-column:span 6}.dash .c8{grid-column:span 8}.dash .c12{grid-column:span 12}
+.dash .body{flex:1;margin-bottom:12px}
+.mini-list{list-style:none;margin:0;padding:0}
+.mini-list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.mini-list li:last-child{border-bottom:0}
+.mini-list .v{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.weather-big{display:flex;align-items:center;gap:14px;margin:6px 0 12px}
+.weather-big svg{width:54px;height:54px;color:var(--ai)}
+.date-big{font-family:var(--f-mincho);font-size:28px;font-weight:700;letter-spacing:.04em}
+.kv{display:flex;gap:18px;flex-wrap:wrap}
+.kv > div{min-width:110px}
+.kv .k{font-size:13px;color:var(--muted);font-weight:600}
+
+/* 予測の内訳 */
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:15px;padding:12px;background:var(--bg);border-radius:10px;border:1px dashed var(--line)}
+.calc .op{color:var(--muted);font-weight:700}
+.calc .term{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.calc .term b{font-variant-numeric:tabular-nums}
+.calc .res{background:var(--ai);color:#fff;border-color:var(--ai)}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* シフト */
+.shift-tbl th:first-child,.shift-tbl td:first-child{position:sticky;left:0;background:var(--surface);z-index:2;min-width:124px}
+.shift-tbl thead th:first-child{background:var(--sunk);z-index:3}
+.shift-tbl td{padding:4px;min-width:96px}
+.shift-tbl th.today-col{background:var(--ai-soft);color:var(--ai)}
+.cell-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:58px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;padding:4px;line-height:1.3;font-variant-numeric:tabular-nums}
+.cell-btn:hover{border-color:var(--ai)}
+.cell-btn.on{background:var(--ai-soft);border-color:#9DB0C9;color:var(--ai);font-weight:700}
+.cell-btn.off{color:var(--muted)}
+.cell-btn.ng{background:repeating-linear-gradient(135deg,#F2ECE0 0 6px,#E8E0D0 6px 12px);color:var(--muted)}
+.cell-btn.conflict{background:var(--shu-soft);border-color:var(--shu);color:var(--shu)}
+.cell-btn .pref{font-size:11px;font-weight:600}
+.cov{display:inline-block;min-width:54px;padding:4px 6px;border-radius:8px;font-weight:700;font-size:14px;text-align:center}
+.cov.short{background:var(--shu-soft);color:var(--shu)}
+.cov.ok{background:var(--ok-soft);color:var(--ok)}
+.cov.over{background:var(--ai-soft);color:var(--ai)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted);margin-top:8px;align-items:center}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:4px;border:1px solid var(--line)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.kpi .k{font-size:13px;color:var(--muted);font-weight:700}
+.kpi .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .n{font-size:12px;color:var(--muted)}
+.kpi.good{border-color:#9CC4A8;background:var(--ok-soft)}
+.kpi.good .v{color:var(--ok)}
+.kpi.bad{border-color:#E0A495;background:var(--shu-soft)}
+.kpi.bad .v{color:var(--shu)}
+.kpi.mid{border-color:#DDBE7E;background:var(--warn-soft)}
+.kpi.mid .v{color:var(--warn)}
+
+/* グラフ */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.chart .axis text{fill:var(--muted);font-size:12px}
+.chart .grid line{stroke:#E3DBCB;stroke-width:1}
+.chart .bar{fill:var(--ai)}
+.chart .bar.dim{fill:#8FA5C2}
+.chart .bar{pointer-events:none}
+.chart .bargrp:hover .bar,.chart .bar.hl{fill:#16304F}
+.chart .target{stroke:var(--shu);stroke-width:2;stroke-dasharray:6 4}
+.chart .tlabel{fill:var(--shu);font-size:12px;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);z-index:5;box-shadow:var(--shadow)}
+
+/* 衛生 */
+.hyg-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hitem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;margin-bottom:8px}
+.hitem.done{background:#F3F8F4;border-color:#B6D3BF}
+.hitem.bad{background:var(--shu-soft);border-color:var(--shu)}
+.hitem .name{font-weight:700;font-size:15px;line-height:1.4}
+.hitem .crit{font-size:12px;color:var(--muted)}
+.hitem .ctrl{display:flex;gap:8px;margin-top:8px;align-items:center}
+.hitem .ctrl input{flex:1;min-width:0;font-size:18px;font-weight:700}
+.hitem .meta{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hitem .warnmsg{color:var(--shu);font-weight:700;font-size:14px;margin-top:6px}
+.phase-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin:0 0 8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dh{font-size:12px;text-align:center;color:var(--muted);font-weight:700}
+.cal button{min-height:56px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-variant-numeric:tabular-nums;padding:2px}
+.cal button .st{font-size:11px;font-weight:700}
+.cal button.done{background:var(--ok-soft);border-color:#9CC4A8;color:var(--ok)}
+.cal button.partial{background:var(--warn-soft);border-color:#DDBE7E;color:var(--warn)}
+.cal button.none{background:repeating-linear-gradient(135deg,#fff 0 6px,#F1EADD 6px 12px);color:var(--shu);border-color:#E0A495}
+.cal button.ng{background:var(--shu-soft);border-color:var(--shu);color:var(--shu)}
+.cal button.sel{outline:3px solid var(--ai);outline-offset:1px}
+.cal .blank{min-height:56px}
+
+/* モーダル・トースト */
+.modal-back{position:fixed;inset:0;background:rgba(20,18,15,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:var(--surface);border-radius:14px;max-width:760px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal.narrow{max-width:480px}
+.modal header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal header h2{margin:0;font-size:18px}
+.modal header .x{margin-left:auto;min-width:44px;min-height:44px;border:0;background:transparent;font-size:24px;cursor:pointer;border-radius:10px}
+.modal .mbody{padding:16px 18px;overflow:auto}
+.modal footer{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;z-index:200;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.order-sec{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px;background:#fff}
+.order-sec textarea{font-family:ui-monospace,"IPAGothic",monospace;font-size:14px;min-height:220px;background:var(--bg)}
+
+#printArea{display:none}
+
+/* ---- レスポンシブ ---- */
+@media (max-width:1100px){
+  .dash .c4{grid-column:span 6}
+  .dash .c8{grid-column:span 12}
+}
+@media (max-width:980px){
+  .hyg-cols{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  :root{--nav-w:0px}
+  body{font-size:15px}
+  .layout{display:block}
+  .sidenav{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;z-index:40;border-right:0;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+  .navbtn{flex:1;min-height:58px;font-size:11px;padding:4px 2px;min-width:0}
+  .navbtn svg{width:24px;height:24px}
+  .navbtn .dot{top:2px;right:4px;font-size:11px;min-width:18px;height:18px;line-height:18px}
+  main{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+  .topbar{gap:8px;padding:8px 10px}
+  .brand b{font-size:19px}
+  .demo-badge{display:none}
+  .topbar .today-date{font-size:12px}
+  .dash .c4,.dash .c6,.dash .c8{grid-column:span 12}
+  .g2,.g3{grid-template-columns:1fr}
+  .view-head h1{font-size:22px}
+  .view-head .actions{margin-left:0;width:100%}
+  .view-head .actions .btn{flex:1}
+  .big{font-size:28px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:10px 12px}
+  .kpi .v{font-size:21px}
+  .card{padding:14px}
+  .hide-sm{display:none}
+  .modal-back{padding:0;align-items:flex-end}
+  .modal{max-height:92vh;border-radius:14px 14px 0 0}
+}
+@media (max-width:420px){
+  .brand .store{display:none}
+}
+
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block!important;color:#000;font-size:10px}
+  #printArea h1{font-size:16px;margin:0 0 4px}
+  #printArea table{width:100%;border-collapse:collapse}
+  #printArea th,#printArea td{border:1px solid #444;padding:2px 3px;text-align:center;font-size:9.5px}
+  #printArea th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .bad{color:#000;font-weight:700;text-decoration:underline}
+  #printArea .foot{margin-top:6px;display:flex;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><b>ミセノテ</b><span class="store" id="storeName"></span><span class="demo-badge">デモ</span></div>
+  <span class="today-date" id="todayLabel"></span>
+  <button class="icon-btn" data-action="settings" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="hide-sm">設定</span></button>
+</header>
+<div class="layout">
+  <nav class="sidenav" id="nav" aria-label="画面切り替え"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="printArea" aria-hidden="true"></div>
+<div id="modalRoot"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   基本ユーティリティ
+   ========================================================= */
+const KEY = 'misenote-demo-v1';
+const DOW = '日月火水木金土';
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const dowOf = s => parse(s).getDay();
+const TODAY = ymd(new Date());
+const fmtMD = s => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}（${DOW[d.getDay()]}）`; };
+const fmtLong = s => { const d = parse(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${DOW[d.getDay()]}）`; };
+const yen = n => '¥' + Math.round(n || 0).toLocaleString('ja-JP');
+const man = n => (n / 10000).toFixed(n >= 1000000 ? 0 : 1).replace(/\.0$/, '') + '万';
+const pct = (n, d = 1) => isFinite(n) ? (n * 100).toFixed(d) + '%' : '—';
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const toTime = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const weekStart = s => addDays(s, -((dowOf(s) + 6) % 7)); // 月曜はじまり
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const round1 = v => Math.round(v * 10) / 10;
+function fmtQty(v, unit) {
+  if (unit === 'kg' || unit === 'L') return (Math.round(v * 100) / 100).toString();
+  return (Math.round(v * 10) / 10).toString();
+}
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* =========================================================
+   マスタ定義（固定）
+   ========================================================= */
+const WEATHERS = ['晴', '曇', '雨'];
+const SLOTS = [
+  { id: 'prep', name: '仕込み', start: '10:00', end: '11:30' },
+  { id: 'lunch', name: 'ランチ', start: '11:30', end: '14:00' },
+  { id: 'dinner', name: 'ディナー', start: '17:00', end: '22:00' },
+];
+const PHASES = [{ id: 'open', name: '開店前' }, { id: 'busy', name: '営業中' }, { id: 'close', name: '閉店後' }];
+const HYG = [
+  { id: 'o_fr1', phase: 'open', name: '冷蔵庫（厨房）の温度', type: 'temp', kind: 'fridge', short: '冷蔵' },
+  { id: 'o_fr2', phase: 'open', name: 'ネタケースの温度', type: 'temp', kind: 'fridge', short: 'ネタ' },
+  { id: 'o_fz', phase: 'open', name: '冷凍庫の温度', type: 'temp', kind: 'freezer', short: '冷凍' },
+  { id: 'o_health', phase: 'open', name: '従業員の体調確認（発熱・下痢・手の傷）', type: 'check', short: '体調' },
+  { id: 'o_hand', phase: 'open', name: '手洗い・爪・身だしなみの確認', type: 'check', short: '手洗' },
+  { id: 'o_recv', phase: 'open', name: '納品食材の受入確認（鮮度・温度・包装）', type: 'check', short: '受入' },
+  { id: 'b_fr1', phase: 'busy', name: '冷蔵庫（厨房）の温度', type: 'temp', kind: 'fridge', short: '冷蔵' },
+  { id: 'b_core', phase: 'busy', name: '加熱品の中心温度（唐揚げ等）', type: 'temp', kind: 'core', short: '中心' },
+  { id: 'b_board', phase: 'busy', name: 'まな板・包丁の使い分け（生食用／加熱用）', type: 'check', short: '使分' },
+  { id: 'b_hand', phase: 'busy', name: '作業切り替え時の手洗い', type: 'check', short: '手洗' },
+  { id: 'c_wash', phase: 'close', name: 'まな板・調理器具の洗浄・消毒', type: 'check', short: '消毒' },
+  { id: 'c_fr1', phase: 'close', name: '冷蔵庫（厨房）の温度', type: 'temp', kind: 'fridge', short: '冷蔵' },
+  { id: 'c_toilet', phase: 'close', name: 'トイレの清掃・消毒', type: 'check', short: 'トイレ' },
+  { id: 'c_floor', phase: 'close', name: '床・排水溝の清掃', type: 'check', short: '床' },
+  { id: 'c_waste', phase: 'close', name: '生ごみの処理・ふた閉め', type: 'check', short: 'ごみ' },
+];
+const TEMP_RULE = {
+  fridge: { label: '10℃以下', ok: v => v <= 10 },
+  freezer: { label: '-15℃以下', ok: v => v <= -15 },
+  core: { label: '75℃以上で1分以上', ok: v => v >= 75 },
+};
+
+/* =========================================================
+   サンプルデータ生成
+   ========================================================= */
+function genSample() {
+  const rnd = mulberry32(20261);
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  const settings = { storeName: '小料理 みのり', seats: 28, dailyTarget: 150000, walkinRate: 0.2, weatherFactor: { '晴': 1.0, '曇': 0.95, '雨': 0.85 }, tel: '03-0000-0000', orderPerson: '田中' };
+  const suppliers = [
+    { id: 'sp1', name: '魚正', full: '有限会社 魚正（鮮魚）', method: 'LINE', person: '正木' },
+    { id: 'sp2', name: '八百辰', full: '八百辰 青果店', method: 'LINE', person: '辰巳' },
+    { id: 'sp3', name: '丸美商店', full: '株式会社 丸美商店（精肉・乾物・調味料）', method: 'FAX', person: 'ご担当者', fax: '03-0000-1111' },
+  ];
+  // [id, 名前, 単位, 単価, 取引先, 現在庫, 発注点, 発注単位]
+  const ingRows = [
+    ['i1', 'マグロ赤身（柵）', 'kg', 4800, 'sp1', 0.8, 0.6, 0.5],
+    ['i2', '真鯛', 'kg', 2600, 'sp1', 0.9, 1.0, 0.5],
+    ['i3', 'ハマチ', 'kg', 2200, 'sp1', 0.4, 0.6, 0.5],
+    ['i4', '銀鱈（切身）', '切', 380, 'sp1', 12, 10, 5],
+    ['i5', '鯖（切身）', '切', 160, 'sp1', 8, 10, 5],
+    ['i6', '海老', '尾', 90, 'sp1', 30, 20, 10],
+    ['i7', '鶏もも肉', 'kg', 1100, 'sp3', 3.0, 2.0, 1],
+    ['i8', '牛こま切れ', 'kg', 2800, 'sp3', 1.2, 1.0, 0.5],
+    ['i9', '卵', '個', 25, 'sp3', 40, 30, 10],
+    ['i10', '木綿豆腐', '丁', 120, 'sp3', 8, 5, 5],
+    ['i11', '米', 'kg', 450, 'sp3', 12, 10, 5],
+    ['i12', '白味噌', 'kg', 900, 'sp3', 1.5, 1.0, 1],
+    ['i13', '揚げ油', 'L', 380, 'sp3', 8, 6, 4],
+    ['i14', 'じゃがいも', 'kg', 350, 'sp2', 4, 3, 2],
+    ['i15', '玉ねぎ', 'kg', 300, 'sp2', 2, 2, 2],
+    ['i16', '人参', 'kg', 380, 'sp2', 1.5, 1.0, 1],
+    ['i17', '大根', '本', 180, 'sp2', 3, 2, 1],
+    ['i18', '大葉', '束', 100, 'sp2', 2, 3, 2],
+    ['i19', 'さつまいも', 'kg', 450, 'sp2', 1.0, 1.0, 1],
+    ['i20', '舞茸', 'パック', 150, 'sp2', 6, 5, 5],
+    ['i21', 'きゅうり', '本', 60, 'sp2', 6, 5, 5],
+  ];
+  const ingredients = ingRows.map(r => ({ id: r[0], name: r[1], unit: r[2], price: r[3], supplierId: r[4], stock: r[5], reorderPoint: r[6], step: r[7] }));
+  const menu = [
+    { id: 'm1', name: 'お造り盛り合わせ', price: 1680, ratio: 0.22, recipe: [['i1', 0.04], ['i2', 0.04], ['i3', 0.03], ['i17', 0.1], ['i18', 0.2]] },
+    { id: 'm2', name: '銀鱈の西京焼き', price: 1280, ratio: 0.14, recipe: [['i4', 1], ['i12', 0.02]] },
+    { id: 'm3', name: '鶏の唐揚げ', price: 780, ratio: 0.30, recipe: [['i7', 0.15], ['i13', 0.04]] },
+    { id: 'm4', name: 'だし巻き玉子', price: 680, ratio: 0.26, recipe: [['i9', 3], ['i17', 0.05]] },
+    { id: 'm5', name: '肉じゃが', price: 680, ratio: 0.18, recipe: [['i8', 0.06], ['i14', 0.15], ['i15', 0.08], ['i16', 0.04]] },
+    { id: 'm6', name: '季節の天ぷら盛り合わせ', price: 1180, ratio: 0.16, recipe: [['i6', 2], ['i19', 0.05], ['i20', 0.3], ['i18', 0.2], ['i13', 0.06]] },
+    { id: 'm7', name: '揚げ出し豆腐', price: 580, ratio: 0.17, recipe: [['i10', 0.5], ['i13', 0.03], ['i17', 0.05]] },
+    { id: 'm8', name: 'ポテトサラダ', price: 480, ratio: 0.24, recipe: [['i14', 0.1], ['i21', 0.3], ['i9', 0.5], ['i16', 0.02]] },
+    { id: 'm9', name: '焼き魚定食（ランチ）', price: 1100, ratio: 0.14, recipe: [['i5', 1], ['i11', 0.12], ['i10', 0.2], ['i17', 0.05]] },
+    { id: 'm10', name: '鯛めし（土鍋）', price: 1600, ratio: 0.07, recipe: [['i2', 0.06], ['i11', 0.15]] },
+  ].map(m => ({ ...m, recipe: m.recipe.map(([ingId, qty]) => ({ ingId, qty })) }));
+  // avail は getDay 順（日〜土）
+  const staff = [
+    { id: 's1', name: '田中 実', role: '店主・板場', wage: 0, avail: [1, 1, 1, 1, 1, 1, 1], pref: ['10:00', '23:00'] },
+    { id: 's2', name: '田中 佳子', role: '女将・ホール', wage: 1500, avail: [1, 1, 0, 1, 1, 1, 1], pref: ['11:00', '22:00'] },
+    { id: 's3', name: '佐藤 健太', role: '板場（社員）', wage: 1300, avail: [0, 1, 1, 1, 1, 1, 1], pref: ['10:00', '20:00'] },
+    { id: 's4', name: '鈴木 あや', role: 'ホール（学生）', wage: 1150, avail: [1, 1, 0, 1, 0, 1, 1], pref: ['17:00', '23:00'] },
+    { id: 's5', name: '高橋 大輔', role: '板場（アルバイト）', wage: 1150, avail: [1, 0, 1, 0, 1, 1, 1], pref: ['17:00', '23:30'] },
+    { id: 's6', name: '伊藤 美咲', role: 'ホール（パート）', wage: 1100, avail: [0, 1, 1, 1, 1, 1, 0], pref: ['11:00', '15:00'] },
+  ];
+  const needs = { prep: [2, 2, 2, 2, 2, 2, 2], lunch: [2, 3, 3, 3, 3, 3, 3], dinner: [3, 3, 3, 3, 3, 4, 4] };
+
+  const st = { version: 1, createdAt: TODAY, settings, suppliers, ingredients, menu, staff, needs,
+    sales: {}, weather: {}, reservations: {}, shifts: {}, hygiene: {}, prepDone: {}, hygRecorder: 's1' };
+
+  // 過去60日分の売上
+  const baseGuests = [40, 32, 34, 36, 40, 58, 60];
+  const memos = ['常連の山本様ご来店。日本酒の新酒が好評。', '雨で客足鈍い。ランチは定食が早めに完売。', '団体8名様（宴会）あり。', '天ぷらの出が良かった。舞茸追加発注を検討。', '鯛めしが完売。明日は仕込み増やす。', ''];
+  for (let i = 60; i >= 1; i--) {
+    const d = addDays(TODAY, -i), dw = dowOf(d);
+    const r = rnd(), w = r < 0.6 ? '晴' : r < 0.85 ? '曇' : '雨';
+    const guests = Math.max(8, Math.round(baseGuests[dw] * settings.weatherFactor[w] * (0.86 + rnd() * 0.28)));
+    const ticket = 3700 + rnd() * 600 + (dw === 5 || dw === 6 ? 300 : 0);
+    const sales = Math.round(guests * ticket / 10) * 10;
+    const purchase = Math.round(sales * (0.29 + rnd() * 0.07) / 100) * 100;
+    const menuCounts = {};
+    menu.forEach(m => { menuCounts[m.id] = Math.max(0, Math.round(guests * m.ratio * (0.8 + rnd() * 0.4))); });
+    st.sales[d] = { sales, guests, purchase, memo: rnd() < 0.25 ? pick(memos) : '', menuCounts };
+    st.weather[d] = w;
+    st.reservations[d] = Math.round(guests * (0.3 + rnd() * 0.2));
+  }
+  st.weather[TODAY] = '晴';
+  st.reservations[TODAY] = 14;
+  for (let i = 1; i <= 13; i++) { const d = addDays(TODAY, i); st.reservations[d] = Math.round((dowOf(d) >= 5 ? 22 : 8) + rnd() * 8); }
+
+  // シフト：過去9週〜来週まで、希望に合わせて自動作成
+  let w = weekStart(addDays(TODAY, -63));
+  const lastW = weekStart(addDays(TODAY, 7));
+  while (w <= lastW) { autoShiftWeek(st, w); w = addDays(w, 7); }
+
+  // 衛生記録：過去35日（未記録日・一部未記録・逸脱を含める）
+  const recorders = ['s1', 's2', 's3'];
+  for (let i = 35; i >= 1; i--) {
+    const d = addDays(TODAY, -i);
+    if (i === 12 || i === 19) continue; // 未記録日
+    const rec = {};
+    HYG.forEach(h => {
+      if (i === 5 && h.phase === 'close') return; // 閉店後の記録漏れ
+      if (i === 26 && h.phase === 'busy') return;
+      const t = h.phase === 'open' ? toTime(600 + Math.floor(rnd() * 25)) : h.phase === 'busy' ? toTime(1140 + Math.floor(rnd() * 60)) : toTime(1395 + Math.floor(rnd() * 25));
+      const by = h.phase === 'close' ? pick(['s1', 's2']) : pick(recorders);
+      let value = null;
+      if (h.type === 'temp') {
+        value = h.kind === 'fridge' ? round1(3 + rnd() * 4) : h.kind === 'freezer' ? round1(-21 + rnd() * 3) : round1(80 + rnd() * 8);
+        if (i === 8 && h.id === 'o_fr2') value = 11.5;
+      }
+      const ok = h.type === 'temp' ? TEMP_RULE[h.kind].ok(value) : true;
+      rec[h.id] = { value, ok, by, at: t, note: (!ok ? '扉の閉め忘れ。食材を別冷蔵庫へ移し30分後に再測定4.8℃。' : '') };
+    });
+    st.hygiene[d] = rec;
+  }
+  // 今日は開店前の一部だけ記録済み
+  st.hygiene[TODAY] = {
+    o_fr1: { value: 4.2, ok: true, by: 's1', at: '10:05', note: '' },
+    o_fr2: { value: 3.8, ok: true, by: 's1', at: '10:06', note: '' },
+    o_fz: { value: -19.5, ok: true, by: 's1', at: '10:06', note: '' },
+    o_health: { value: null, ok: true, by: 's2', at: '10:30', note: '' },
+  };
+  st.prepDone[TODAY] = { m4: true, m8: true };
+  return st;
+}
+
+/* =========================================================
+   状態の保存・読み込み
+   ========================================================= */
+let S;
+function load() {
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+  if (!S || S.version !== 1 || !S.menu) { S = genSample(); save(); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('保存できませんでした（ブラウザの保存領域を確認してください）'); } }
+const staffById = id => S.staff.find(s => s.id === id);
+const ingById = id => S.ingredients.find(i => i.id === id);
+const supById = id => S.suppliers.find(s => s.id === id);
+
+/* =========================================================
+   計算ロジック
+   ========================================================= */
+function avgTicket(endDate = TODAY, days = 28) {
+  let s = 0, g = 0;
+  for (let i = 1; i <= days; i++) { const r = S.sales[addDays(endDate, -i)]; if (r && r.guests) { s += r.sales; g += r.guests; } }
+  return g ? s / g : 4000;
+}
+function overallAvgGuests() {
+  const v = Object.values(S.sales).filter(r => r.guests).map(r => r.guests);
+  return v.length ? sum(v) / v.length : 30;
+}
+// 来客予測：過去4週の同曜日平均 × 天気補正。予約がそれを超えれば予約＋フリー客見込み
+function forecast(date) {
+  const samples = [];
+  for (let k = 1; k <= 4; k++) { const d = addDays(date, -7 * k); const r = S.sales[d]; if (r && r.guests) samples.push({ date: d, guests: r.guests }); }
+  const base = samples.length ? sum(samples.map(x => x.guests)) / samples.length : overallAvgGuests();
+  const w = S.weather[date] || '晴';
+  const f = S.settings.weatherFactor[w] ?? 1;
+  const adj = Math.round(base * f);
+  const res = S.reservations[date] || 0;
+  let fc = adj, mode = 'base', alpha = 0;
+  if (res > adj) { alpha = Math.max(1, Math.round(adj * S.settings.walkinRate)); fc = res + alpha; mode = 'res'; }
+  return { samples, base, w, f, adj, res, alpha, fc, mode };
+}
+function menuRatios(date = TODAY) {
+  const out = {}; let g = 0; const c = {};
+  for (let i = 1; i <= 28; i++) {
+    const r = S.sales[addDays(date, -i)];
+    if (r && r.guests && r.menuCounts) { g += r.guests; S.menu.forEach(m => { c[m.id] = (c[m.id] || 0) + (r.menuCounts[m.id] || 0); }); }
+  }
+  S.menu.forEach(m => { out[m.id] = g ? (c[m.id] || 0) / g : m.ratio; });
+  return out;
+}
+function prepPlan(date = TODAY) {
+  const fc = forecast(date);
+  const ratios = menuRatios(date);
+  const items = S.menu.map(m => {
+    const servings = Math.ceil(ratios[m.id] * fc.fc);
+    return { menu: m, ratio: ratios[m.id], servings, parts: m.recipe.map(r => ({ ing: ingById(r.ingId), amount: r.qty * servings })) };
+  }).sort((a, b) => b.servings - a.servings);
+  const need = {};
+  items.forEach(it => it.parts.forEach(p => { need[p.ing.id] = (need[p.ing.id] || 0) + p.amount; }));
+  return { fc, items, need };
+}
+function ceilStep(v, step) { return Math.ceil(v / step - 1e-9) * step; }
+function orderNeeds(date = TODAY) {
+  const { need } = prepPlan(date);
+  return S.ingredients.map(i => {
+    const n = need[i.id] || 0;
+    const belowRP = i.stock < i.reorderPoint;
+    const short = i.stock < n;
+    const flag = belowRP || short;
+    const qty = flag ? Math.max(i.step, ceilStep(n + i.reorderPoint - i.stock, i.step)) : 0;
+    return { ing: i, need: n, belowRP, short, flag, qty: Math.round(qty * 100) / 100 };
+  });
+}
+function shiftCalc(sh, wage) {
+  if (!sh) return { span: 0, brk: 0, work: 0, night: 0, cost: 0 };
+  const s = toMin(sh.start), e = toMin(sh.end), span = Math.max(0, e - s);
+  const brk = span > 480 ? 60 : span > 360 ? 45 : 0; // 6時間超45分、8時間超60分
+  const work = span - brk;
+  const night = Math.max(0, e - Math.max(s, 22 * 60)); // 22時以降は25%増（休憩は22時前に取得する想定）
+  const cost = wage * work / 60 + wage * 0.25 * night / 60;
+  return { span, brk, work, night, cost };
+}
+function dayLabor(date) {
+  const day = S.shifts[date] || {};
+  return sum(Object.entries(day).map(([sid, sh]) => { const s = staffById(sid); return s ? shiftCalc(sh, s.wage).cost : 0; }));
+}
+// 時間帯の人数＝枠内の30分ごとの在籍人数の最小値
+function coverage(dayShifts, slot) {
+  let min = Infinity;
+  for (let t = toMin(slot.start); t < toMin(slot.end); t += 30) {
+    const n = Object.values(dayShifts || {}).filter(sh => toMin(sh.start) <= t && toMin(sh.end) >= t + 30).length;
+    min = Math.min(min, n);
+  }
+  return min === Infinity ? 0 : min;
+}
+// 希望に合わせた自動作成（貪欲法）：時間帯ごとに不足があれば、出勤可で希望時間が枠を覆う人のうち週の労働時間が少ない人から割り当て
+function autoShiftWeek(st, ws) {
+  const hours = {}; st.staff.forEach(s => hours[s.id] = 0);
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), dw = dowOf(d);
+    const day = {};
+    SLOTS.forEach(slot => {
+      const need = st.needs[slot.id][dw];
+      let guard = 0;
+      while (coverage(day, slot) < need && guard++ < 10) {
+        const cands = st.staff.filter(s => s.avail[dw] && !day[s.id] && toMin(s.pref[0]) <= toMin(slot.start) && toMin(s.pref[1]) >= toMin(slot.end));
+        if (!cands.length) break;
+        cands.sort((a, b) => (hours[a.id] - hours[b.id]) || (a.wage - b.wage));
+        const s = cands[0];
+        day[s.id] = { start: s.pref[0], end: s.pref[1] };
+        hours[s.id] += shiftCalc(day[s.id], 0).work / 60;
+      }
+    });
+    st.shifts[d] = day;
+  }
+}
+function salesForecast(date) {
+  const r = S.sales[date];
+  if (r && r.sales && date <= TODAY) return { value: r.sales, actual: true };
+  return { value: forecast(date).fc * avgTicket(), actual: false };
+}
+function hygStatus(date) {
+  const rec = S.hygiene[date] || {};
+  const n = HYG.filter(h => rec[h.id]).length;
+  const ng = HYG.some(h => rec[h.id] && !rec[h.id].ok);
+  if (n === 0) return 'none';
+  if (ng) return 'ng';
+  return n === HYG.length ? 'done' : 'partial';
+}
+const HYG_ST_LABEL = { done: '完了', partial: '一部', none: '未記録', ng: '逸脱' };
+
+/* =========================================================
+   アイコン
+   ========================================================= */
+const I = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15" r="2.2"/></svg>',
+  prep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M2 11h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg>',
+  shift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="18" cy="15.5" r="4"/><path d="M18 13.5v2l1.4 1"/></svg>',
+  hygiene: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.2 8.4 7.5 9.9 4.3-1.5 7.5-5.3 7.5-9.9V5.6z"/><path d="m8.6 12 2.4 2.4 4.6-4.8"/></svg>',
+  sales: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18"/><rect x="5" y="11" width="3" height="7" rx=".8"/><rect x="10.5" y="7" width="3" height="11" rx=".8"/><rect x="16" y="4" width="3" height="14" rx=".8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  '晴': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+  '曇': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7 18.5z"/></svg>',
+  '雨': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',
+};
+
+/* =========================================================
+   画面切り替え
+   ========================================================= */
+const VIEWS = [
+  { id: 'today', name: '今日', icon: I.today },
+  { id: 'prep', name: '仕込み・発注', icon: I.prep },
+  { id: 'shift', name: 'シフト', icon: I.shift },
+  { id: 'hygiene', name: '衛生管理', icon: I.hygiene },
+  { id: 'sales', name: '売上・日報', icon: I.sales },
+];
+const UI = { view: 'today', weekStart: weekStart(TODAY), hygSel: TODAY, salesDate: TODAY, salesMonth: null, scrollTo: null };
+
+function renderNav() {
+  const orders = orderNeeds().filter(o => o.flag).length;
+  const rec = S.hygiene[TODAY] || {};
+  const hygLeft = HYG.filter(h => !rec[h.id]).length;
+  const badge = { prep: orders, hygiene: hygLeft };
+  document.getElementById('nav').innerHTML = VIEWS.map(v => `
+    <button class="navbtn" data-action="go" data-view="${v.id}" ${UI.view === v.id ? 'aria-current="page"' : ''}>
+      ${v.icon}<span>${v.name}</span>${badge[v.id] ? `<span class="dot" aria-label="${badge[v.id]}件">${badge[v.id]}</span>` : ''}
+    </button>`).join('');
+  document.getElementById('storeName').textContent = S.settings.storeName;
+  document.getElementById('todayLabel').textContent = fmtLong(TODAY);
+}
+function render() {
+  renderNav();
+  const main = document.getElementById('main');
+  main.innerHTML = ({ today: viewToday, prep: viewPrep, shift: viewShift, hygiene: viewHygiene, sales: viewSales })[UI.view]();
+  document.title = `${VIEWS.find(v => v.id === UI.view).name} ｜ ミセノテ デモ`;
+  if (UI.scrollTo) { const el = document.getElementById(UI.scrollTo); UI.scrollTo = null; if (el) el.scrollIntoView({ block: 'start' }); }
+}
+function go(view, anchor) {
+  UI.view = view; UI.scrollTo = anchor || null;
+  render();
+  if (!anchor) window.scrollTo(0, 0);
+  document.getElementById('main').focus({ preventScroll: true });
+}
+
+/* =========================================================
+   1. 今日（ダッシュボード）
+   ========================================================= */
+function viewToday() {
+  const plan = prepPlan();
+  const fc = plan.fc;
+  const w = S.weather[TODAY] || '晴';
+  const rec = S.sales[TODAY];
+  const salesNow = rec ? rec.sales : 0;
+  const target = S.settings.dailyTarget;
+  const prog = Math.min(1, salesNow / target);
+  const done = S.prepDone[TODAY] || {};
+  const todayShift = S.shifts[TODAY] || {};
+  const working = S.staff.filter(s => todayShift[s.id]).sort((a, b) => toMin(todayShift[a.id].start) - toMin(todayShift[b.id].start));
+  const hrec = S.hygiene[TODAY] || {};
+  const hygLeft = PHASES.map(p => ({ p, left: HYG.filter(h => h.phase === p.id && !hrec[h.id]).length, total: HYG.filter(h => h.phase === p.id).length }));
+  const hygLeftTotal = sum(hygLeft.map(x => x.left));
+  const hygBad = HYG.filter(h => hrec[h.id] && !hrec[h.id].ok).length;
+  const orders = orderNeeds().filter(o => o.flag);
+  const shortSlots = SLOTS.map(sl => ({ sl, have: coverage(todayShift, sl), need: S.needs[sl.id][dowOf(TODAY)] })).filter(x => x.have < x.need);
+  const prepDoneN = plan.items.filter(it => done[it.menu.id]).length;
+
+  return `
+  <div class="view-head"><h1>今日</h1><span class="sub">開店前にここだけ見れば、今日やることが分かります。</span></div>
+  <div class="grid dash">
+    <section class="card c4" aria-labelledby="h-date">
+      <h2 id="h-date">日付と天気</h2>
+      <div class="body">
+        <div class="date-big">${fmtMD(TODAY)}</div>
+        <div class="weather-big">${I[w]}<div><div class="mid">${w}</div><div class="small muted">来客予測の補正 ×${S.settings.weatherFactor[w].toFixed(2)}</div></div></div>
+        <div class="seg" role="group" aria-label="今日の天気">${WEATHERS.map(x => `<button data-action="weather" data-w="${x}" aria-pressed="${x === w}">${x}</button>`).join('')}</div>
+        <p class="small muted" style="margin:8px 0 0">天気は手動で選びます。来客予測と仕込み量にすぐ反映されます。</p>
+      </div>
+    </section>
+
+    <section class="card c4" aria-labelledby="h-fc">
+      <h2 id="h-fc">予約と来客予測</h2>
+      <div class="body">
+        <div class="kv">
+          <div><div class="k">本日の予約</div><div class="big">${fc.res}<small>人</small></div></div>
+          <div><div class="k">来客予測</div><div class="big" style="color:var(--ai)">${fc.fc}<small>人</small></div></div>
+        </div>
+        <p class="small muted" style="margin:8px 0 0">${fc.mode === 'res' ? `予約が通常予測（${fc.adj}人）を上回るため、予約${fc.res}人＋フリー客${fc.alpha}人で予測。` : `過去4週の${DOW[dowOf(TODAY)]}曜平均 ${round1(fc.base)}人 × ${w}補正 ${fc.f}。`}席数 ${S.settings.seats}席。</p>
+      </div>
+      <button class="link-btn" data-action="go" data-view="prep">予約数の入力・予測の内訳 <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="card c4" aria-labelledby="h-sales">
+      <h2 id="h-sales">売上目標の進捗</h2>
+      <div class="body">
+        <div class="kv"><div><div class="k">入力済み売上</div><div class="big">${yen(salesNow)}</div></div></div>
+        <div class="progress ${prog >= 1 ? 'done' : ''}" role="progressbar" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="目標達成率" style="margin:10px 0 6px"><i style="width:${prog * 100}%"></i></div>
+        <div class="row small"><span>目標 ${yen(target)}</span><span class="spacer"></span><b>${Math.round(salesNow / target * 100)}%</b></div>
+        <p class="small muted" style="margin:6px 0 0">${rec ? `客数 ${rec.guests}人・客単価 ${yen(rec.guests ? rec.sales / rec.guests : 0)}` : `まだ入力がありません。予測売上 ${yen(fc.fc * avgTicket())}`}</p>
+      </div>
+      <button class="link-btn" data-action="go" data-view="sales">売上・日報を入力 <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="card c6" aria-labelledby="h-prep">
+      <h2 id="h-prep">仕込みリスト（多い順）<span class="tag ${prepDoneN === plan.items.length ? 'ok' : 'ai'}">${prepDoneN}/${plan.items.length} 済</span></h2>
+      <div class="body">
+        <ul class="mini-list">${plan.items.slice(0, 5).map(it => `
+          <li><button class="chk" data-action="prepdone" data-id="${it.menu.id}" aria-pressed="${!!done[it.menu.id]}" aria-label="${esc(it.menu.name)}の仕込み済み">${I.check}</button>
+            <span>${esc(it.menu.name)}</span><span class="v">${it.servings}食分</span></li>`).join('')}
+        </ul>
+      </div>
+      <button class="link-btn" data-action="go" data-view="prep" data-anchor="sec-prep">仕込みリストをすべて見る <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="card c6" aria-labelledby="h-staff">
+      <h2 id="h-staff">本日の出勤スタッフ <span class="tag">${working.length}人</span>${shortSlots.length ? `<span class="tag ng">人手不足 ${shortSlots.map(x => x.sl.name).join('・')}</span>` : '<span class="tag ok">必要人数OK</span>'}</h2>
+      <div class="body">
+        <ul class="mini-list">${working.length ? working.map(s => `<li><span><b>${esc(s.name)}</b> <span class="small muted">${esc(s.role)}</span></span><span class="v">${todayShift[s.id].start}〜${todayShift[s.id].end}</span></li>`).join('') : '<li class="muted">本日の出勤予定はありません</li>'}</ul>
+      </div>
+      <button class="link-btn" data-action="go" data-view="shift">シフト表を開く <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="card c6" aria-labelledby="h-hyg">
+      <h2 id="h-hyg">衛生チェック</h2>
+      <div class="body">
+        <div class="kv"><div><div class="k">未完了</div><div class="big" style="color:${hygLeftTotal ? 'var(--shu)' : 'var(--ok)'}">${hygLeftTotal}<small>件 / ${HYG.length}件</small></div></div>
+        ${hygBad ? `<div><div class="k">基準外</div><div class="big" style="color:var(--shu)">${hygBad}<small>件</small></div></div>` : ''}</div>
+        <ul class="mini-list" style="margin-top:6px">${hygLeft.map(x => `<li>${x.p.name}<span class="v">${x.left ? `<span class="tag warn">残り${x.left}件</span>` : '<span class="tag ok">完了</span>'}</span></li>`).join('')}</ul>
+      </div>
+      <button class="link-btn" data-action="go" data-view="hygiene">衛生チェックを記録 <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="card c6" aria-labelledby="h-order">
+      <h2 id="h-order">発注が必要な食材 ${orders.length ? `<span class="tag ng">${orders.length}品</span>` : '<span class="tag ok">なし</span>'}</h2>
+      <div class="body">
+        <ul class="mini-list">${orders.length ? orders.slice(0, 5).map(o => `<li><span>${esc(o.ing.name)} <span class="small muted">${esc(supById(o.ing.supplierId).name)}</span></span>
+          <span class="v">${o.short ? '<span class="tag ng">本日不足</span>' : '<span class="tag warn">発注点割れ</span>'} 在庫 ${fmtQty(o.ing.stock, o.ing.unit)}${esc(o.ing.unit)}</span></li>`).join('') : '<li class="muted">在庫は足りています</li>'}
+          ${orders.length > 5 ? `<li class="muted small">ほか ${orders.length - 5}品</li>` : ''}</ul>
+      </div>
+      <button class="link-btn" data-action="go" data-view="prep" data-anchor="sec-inv">在庫と発注書へ <span aria-hidden="true">→</span></button>
+    </section>
+  </div>`;
+}
+
+/* =========================================================
+   2. 仕込み・発注
+   ========================================================= */
+function viewPrep() {
+  const plan = prepPlan();
+  const fc = plan.fc;
+  const done = S.prepDone[TODAY] || {};
+  const needs = orderNeeds();
+  const flagged = needs.filter(n => n.flag);
+  return `
+  <div class="view-head"><h1>仕込み・発注</h1><span class="sub">${fmtMD(TODAY)} の予測から仕込み量と発注を出します</span>
+    <div class="actions"><button class="btn primary" data-action="order" ${flagged.length ? '' : 'disabled'}>発注書を作成（${flagged.length}品）</button></div></div>
+
+  <section class="card" style="margin-bottom:14px" aria-labelledby="h-fc2">
+    <h2 id="h-fc2">来客予測</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="stack">
+        <div class="row">
+          <span class="small" style="font-weight:700">本日の予約数</span>
+          <div class="stepper">
+            <button data-action="res-step" data-d="-1" aria-label="予約を1人減らす">−</button>
+            <input type="number" min="0" max="200" inputmode="numeric" data-field="reservation" value="${fc.res}" aria-label="本日の予約数（人）">
+            <button data-action="res-step" data-d="1" aria-label="予約を1人増やす">＋</button>
+          </div><span>人</span>
+        </div>
+        <div class="row"><span class="small" style="font-weight:700">天気</span>
+          <div class="seg" role="group" aria-label="今日の天気">${WEATHERS.map(x => `<button data-action="weather" data-w="${x}" aria-pressed="${x === fc.w}">${x}</button>`).join('')}</div></div>
+      </div>
+      <div>
+        <div class="calc" aria-label="予測の計算式">
+          <span class="term">同曜日平均 <b>${round1(fc.base)}</b>人</span><span class="op">×</span>
+          <span class="term">${fc.w}補正 <b>${fc.f}</b></span><span class="op">＝</span>
+          <span class="term"><b>${fc.adj}</b>人</span>
+          ${fc.mode === 'res' ? `<span class="op">→ 予約が上回る：</span><span class="term">予約 <b>${fc.res}</b> ＋ フリー客 <b>${fc.alpha}</b></span>` : ''}
+          <span class="op">→</span><span class="term res">予測 <b>${fc.fc}</b>人</span>
+        </div>
+        <div class="samples small">${fc.samples.map(s => `<span class="tag">${fmtMD(s.date)} ${s.guests}人</span>`).join('')}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-prep" style="margin-bottom:14px" aria-labelledby="h-preplist">
+    <h2 id="h-preplist">仕込みリスト <span class="tag ai">${plan.items.filter(i => done[i.menu.id]).length}/${plan.items.length} 済</span></h2>
+    <p class="small muted" style="margin:0 0 10px">出数予測 ＝ 過去4週の出数比率（1人あたり何食出たか）× 予測客数 ${fc.fc}人。食材量はレシピから自動計算。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>済</th><th>メニュー</th><th class="r">出数比率</th><th class="r">予測出数</th><th>仕込む食材の量</th></tr></thead>
+      <tbody>${plan.items.map(it => `<tr>
+        <td><button class="chk" data-action="prepdone" data-id="${it.menu.id}" aria-pressed="${!!done[it.menu.id]}" aria-label="${esc(it.menu.name)}の仕込み済み">${I.check}</button></td>
+        <td><b>${esc(it.menu.name)}</b><div class="small muted">${yen(it.menu.price)}</div></td>
+        <td class="r num">${it.ratio.toFixed(2)}</td>
+        <td class="r num"><b style="font-size:18px">${it.servings}</b> 食</td>
+        <td class="small">${it.parts.map(p => `${esc(p.ing.name)} <b class="num">${fmtQty(p.amount, p.ing.unit)}</b>${esc(p.ing.unit)}`).join('、')}</td>
+      </tr>`).join('')}</tbody></table></div>
+  </section>
+
+  <section class="card" id="sec-inv" aria-labelledby="h-inv">
+    <h2 id="h-inv">在庫一覧 <span class="tag ${flagged.length ? 'ng' : 'ok'}">要発注 ${flagged.length}品</span></h2>
+    <p class="small muted" style="margin:0 0 10px">現在庫・発注点は入力欄を直接書き換えると保存されます。赤い行は発注点割れ、または本日の必要量に足りない食材です。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>食材</th><th>取引先</th><th class="r">単価</th><th class="r">現在庫</th><th class="r">発注点</th><th class="r">本日必要量</th><th>状態</th></tr></thead>
+      <tbody>${needs.map(n => `<tr class="${n.flag ? 'alert' : ''}">
+        <td><b>${esc(n.ing.name)}</b></td>
+        <td>${esc(supById(n.ing.supplierId).name)}</td>
+        <td class="r num">${yen(n.ing.price)}/${esc(n.ing.unit)}</td>
+        <td class="r"><span class="row" style="justify-content:flex-end;gap:4px;flex-wrap:nowrap"><input type="number" step="any" min="0" inputmode="decimal" data-field="stock" data-id="${n.ing.id}" value="${n.ing.stock}" aria-label="${esc(n.ing.name)}の現在庫"><span class="small unit">${esc(n.ing.unit)}</span></span></td>
+        <td class="r"><span class="row" style="justify-content:flex-end;gap:4px;flex-wrap:nowrap"><input type="number" step="any" min="0" inputmode="decimal" data-field="rp" data-id="${n.ing.id}" value="${n.ing.reorderPoint}" aria-label="${esc(n.ing.name)}の発注点"><span class="small unit">${esc(n.ing.unit)}</span></span></td>
+        <td class="r num">${fmtQty(n.need, n.ing.unit)}${esc(n.ing.unit)}</td>
+        <td>${n.short ? '<span class="tag ng">本日不足</span> ' : ''}${n.belowRP ? '<span class="tag warn">発注点割れ</span>' : ''}${!n.flag ? '<span class="tag ok">十分</span>' : ''}</td>
+      </tr>`).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn primary" data-action="order" ${flagged.length ? '' : 'disabled'}>発注書を作成（${flagged.length}品）</button></div>
+  </section>`;
+}
+
+let ORDER = null; // 発注書モーダルの作業データ
+function orderText(sp, lines) {
+  const tomorrow = addDays(TODAY, 1);
+  const st = S.settings;
+  const items = lines.filter(l => l.qty > 0);
+  if (sp.method === 'FAX') {
+    return [
+      '　　　　　　　　発　注　書',
+      '',
+      `${sp.full} ${sp.person}様`,
+      `発注日：${fmtLong(TODAY)}`,
+      `納品希望：${fmtLong(tomorrow)} 午前中`,
+      '',
+      '下記のとおり発注いたします。',
+      '──────────────────────',
+      ...items.map((l, i) => `${String(i + 1).padStart(2, ' ')}. ${l.ing.name}　${fmtQty(l.qty, l.ing.unit)} ${l.ing.unit}`),
+      '──────────────────────',
+      `計 ${items.length} 品目`,
+      '',
+      `${st.storeName}　担当：${st.orderPerson}`,
+      `TEL ${st.tel}`,
+    ].join('\n');
+  }
+  return [
+    `${sp.person}さん、いつもお世話になっております。${st.storeName}の${st.orderPerson}です。`,
+    `${fmtMD(tomorrow)}の朝の納品で、以下お願いできますでしょうか。`,
+    '',
+    ...items.map(l => `・${l.ing.name}　${fmtQty(l.qty, l.ing.unit)}${l.ing.unit}`),
+    '',
+    '品切れ・代替品がある場合はご連絡ください。よろしくお願いします。',
+  ].join('\n');
+}
+function openOrder() {
+  const flagged = orderNeeds().filter(n => n.flag);
+  const bySup = {};
+  flagged.forEach(n => { (bySup[n.ing.supplierId] = bySup[n.ing.supplierId] || []).push({ ing: n.ing, qty: n.qty, need: n.need }); });
+  ORDER = bySup;
+  const body = Object.keys(bySup).length ? S.suppliers.filter(sp => bySup[sp.id]).map(sp => `
+    <div class="order-sec" data-sup="${sp.id}">
+      <div class="row" style="margin-bottom:8px"><b style="font-size:17px">${esc(sp.full)}</b><span class="tag ai">${sp.method === 'FAX' ? `FAX ${esc(sp.fax || '')}` : 'LINE'}</span></div>
+      <div class="tbl-wrap" style="margin-bottom:10px"><table>
+        <thead><tr><th>食材</th><th class="r">在庫</th><th class="r">本日必要</th><th class="r">発注数</th></tr></thead>
+        <tbody>${bySup[sp.id].map((l, i) => `<tr><td>${esc(l.ing.name)}</td><td class="r num">${fmtQty(l.ing.stock, l.ing.unit)}</td><td class="r num">${fmtQty(l.need, l.ing.unit)}</td>
+          <td class="r"><span class="row" style="justify-content:flex-end;gap:4px;flex-wrap:nowrap"><input type="number" step="any" min="0" inputmode="decimal" data-oqty="${sp.id}:${i}" value="${l.qty}" aria-label="${esc(l.ing.name)}の発注数"><span class="small">${esc(l.ing.unit)}</span></span></td></tr>`).join('')}</tbody>
+      </table></div>
+      <label class="field"><span>${sp.method === 'FAX' ? 'FAX用' : 'LINE用'}の文面（プレビュー）</span><textarea readonly id="otext-${sp.id}" rows="10">${esc(orderText(sp, bySup[sp.id]))}</textarea></label>
+      <div class="row" style="margin-top:10px"><span class="spacer"></span><button class="btn primary" data-action="copy-order" data-sup="${sp.id}">文面をコピー</button></div>
+    </div>`).join('') : '<p>発注が必要な食材はありません。</p>';
+  openModal('発注書の作成', `<p class="small muted" style="margin-top:0">発注数 ＝ 本日の必要量＋発注点−現在庫（発注単位で切り上げ）。数量を直すと文面も変わります。</p>${body}`,
+    `<button class="btn" data-action="close-modal">閉じる</button>`);
+}
+async function copyText(text) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) { /* 下の方法を試す */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove(); return ok;
+}
+
+/* =========================================================
+   3. シフト
+   ========================================================= */
+function viewShift() {
+  const ws = UI.weekStart;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+  const staffRows = S.staff.map(s => {
+    let mins = 0, cost = 0;
+    const cells = days.map(d => {
+      const sh = (S.shifts[d] || {})[s.id];
+      const can = !!s.avail[dowOf(d)];
+      if (sh) { const c = shiftCalc(sh, s.wage); mins += c.work; cost += c.cost; }
+      const cls = sh ? (can ? 'on' : 'conflict') : (can ? 'off' : 'ng');
+      const label = sh ? `${sh.start}<br>〜${sh.end}` : (can ? '休み' : '×不可');
+      return `<td><button class="cell-btn ${cls}" data-action="edit-shift" data-date="${d}" data-sid="${s.id}" aria-label="${esc(s.name)} ${fmtMD(d)} ${sh ? sh.start + 'から' + sh.end : (can ? '休み' : '出勤不可')}">${label}${sh && !can ? '<span class="pref">希望は不可</span>' : ''}</button></td>`;
+    }).join('');
+    return { s, mins, cost, html: `<tr><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.role)}・${s.wage ? yen(s.wage) + '/時' : '対象外'}</div></td>${cells}<td class="r num">${round1(mins / 60)}h<div class="small muted">${yen(cost)}</div></td></tr>` };
+  });
+  const laborTotal = sum(staffRows.map(r => r.cost));
+  const hoursTotal = sum(staffRows.map(r => r.mins)) / 60;
+  const sf = days.map(d => salesForecast(d));
+  const salesTotal = sum(sf.map(x => x.value));
+  const ratio = laborTotal / salesTotal;
+  const covRows = SLOTS.map(sl => `<tr><td><b>${sl.name}</b><div class="small muted">${sl.start}〜${sl.end}</div></td>${days.map(d => {
+    const have = coverage(S.shifts[d] || {}, sl), need = S.needs[sl.id][dowOf(d)];
+    const cls = have < need ? 'short' : have > need ? 'over' : 'ok';
+    const txt = have < need ? `${need - have}人不足` : have > need ? `${have - need}人多い` : '適正';
+    return `<td class="c"><span class="cov ${cls}">${have}/${need}</span><div class="small" style="color:${cls === 'short' ? 'var(--shu)' : 'var(--muted)'};font-weight:${cls === 'short' ? 700 : 400}">${txt}</div></td>`;
+  }).join('')}<td></td></tr>`).join('');
+  const shortCount = SLOTS.reduce((a, sl) => a + days.filter(d => coverage(S.shifts[d] || {}, sl) < S.needs[sl.id][dowOf(d)]).length, 0);
+  const isThis = ws === weekStart(TODAY);
+  return `
+  <div class="view-head"><h1>シフト</h1><span class="sub">${fmtMD(days[0])} 〜 ${fmtMD(days[6])}${isThis ? '（今週）' : ''}</span>
+    <div class="actions">
+      <button class="btn" data-action="week" data-d="-7" aria-label="前の週">← 前週</button>
+      <button class="btn" data-action="week" data-d="0" ${isThis ? 'disabled' : ''}>今週</button>
+      <button class="btn" data-action="week" data-d="7" aria-label="次の週">次週 →</button>
+      <button class="btn primary" data-action="auto-shift">希望に合わせて自動作成</button>
+    </div></div>
+
+  <div class="kpis" style="margin-bottom:14px">
+    <div class="kpi"><div class="k">週の人件費</div><div class="v">${yen(laborTotal)}</div><div class="n">総労働 ${round1(hoursTotal)}時間（休憩控除後）</div></div>
+    <div class="kpi"><div class="k">週の売上予測</div><div class="v">${yen(salesTotal)}</div><div class="n">実績${sf.filter(x => x.actual).length}日＋予測${sf.filter(x => !x.actual).length}日</div></div>
+    <div class="kpi ${ratio <= 0.3 ? 'good' : ratio <= 0.35 ? 'mid' : 'bad'}"><div class="k">人件費率（予測比）</div><div class="v">${pct(ratio)}</div><div class="n">目安 30%以下</div></div>
+    <div class="kpi ${shortCount ? 'bad' : 'good'}"><div class="k">人手不足の時間帯</div><div class="v">${shortCount}<span style="font-size:16px">枠</span></div><div class="n">下の過不足表で赤い枠</div></div>
+  </div>
+
+  <section class="card" style="margin-bottom:14px" aria-labelledby="h-shift">
+    <h2 id="h-shift">シフト表 <span class="small muted" style="font-weight:400">セルをタップして編集</span></h2>
+    <div class="tbl-wrap"><table class="shift-tbl">
+      <thead><tr><th>スタッフ</th>${days.map(d => `<th class="c ${d === TODAY ? 'today-col' : ''}">${fmtMD(d)}</th>`).join('')}<th class="r">週計</th></tr></thead>
+      <tbody>${staffRows.map(r => r.html).join('')}</tbody>
+    </table></div>
+    <div class="legend"><span><i style="background:var(--ai-soft);border-color:#9DB0C9"></i>出勤</span><span><i style="background:#fff"></i>休み（出勤可）</span><span><i style="background:repeating-linear-gradient(135deg,#F2ECE0 0 4px,#E8E0D0 4px 8px)"></i>希望：出勤不可</span><span><i style="background:var(--shu-soft);border-color:var(--shu)"></i>不可の日に出勤</span><span>休憩：6時間超45分・8時間超60分を自動控除／22時以降は25%増</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-cov">
+    <h2 id="h-cov">時間帯ごとの必要人数との過不足</h2>
+    <div class="tbl-wrap"><table class="shift-tbl">
+      <thead><tr><th>時間帯</th>${days.map(d => `<th class="c ${d === TODAY ? 'today-col' : ''}">${fmtMD(d)}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${covRows}</tbody>
+    </table></div>
+    <div class="legend"><span class="cov short">不足</span><span class="cov ok">適正</span><span class="cov over">多い</span><span>「在籍/必要」。在籍は時間帯の中でいちばん人が少ない30分の人数です。</span></div>
+  </section>`;
+}
+function timeOptions(sel, from = 8 * 60, to = 24 * 60) {
+  let o = '';
+  for (let m = from; m <= to; m += 30) { const t = toTime(m); o += `<option value="${t}" ${t === sel ? 'selected' : ''}>${t}</option>`; }
+  return o;
+}
+function openShiftModal(date, sid) {
+  const s = staffById(sid);
+  const sh = (S.shifts[date] || {})[sid];
+  const can = !!s.avail[dowOf(date)];
+  const cur = sh || { start: s.pref[0], end: s.pref[1] };
+  const body = `
+    <div class="row" style="margin-bottom:12px"><span class="tag ${can ? 'ok' : 'ng'}">希望：${can ? '出勤可' : '出勤不可'}</span><span class="small muted">希望時間 ${s.pref[0]}〜${s.pref[1]}</span></div>
+    <div class="seg" role="group" aria-label="出勤するか" style="margin-bottom:14px">
+      <button data-action="sm-on" data-v="1" aria-pressed="${!!sh}">出勤</button><button data-action="sm-on" data-v="0" aria-pressed="${!sh}">休み</button>
+    </div>
+    <div id="smTimes" class="${sh ? '' : 'hide'}">
+      <div class="grid g2">
+        <label class="field"><span>開始</span><select id="smStart">${timeOptions(cur.start)}</select></label>
+        <label class="field"><span>終了</span><select id="smEnd">${timeOptions(cur.end, 8 * 60, 25 * 60)}</select></label>
+      </div>
+      <p id="smCalc" class="small" style="margin:10px 0 0"></p>
+    </div>
+    ${!can ? '<p class="small" style="color:var(--shu);font-weight:700">この日は出勤不可の希望が出ています。</p>' : ''}`;
+  openModal(`${s.name}　${fmtMD(date)}`, body,
+    `<button class="btn" data-action="close-modal">キャンセル</button><button class="btn primary" data-action="sm-save" data-date="${date}" data-sid="${sid}">保存</button>`, 'narrow');
+  const m = document.querySelector('.modal');
+  m.dataset.on = sh ? '1' : '0';
+  updShiftCalc(s);
+}
+function updShiftCalc(s) {
+  const st = document.getElementById('smStart'), en = document.getElementById('smEnd'), out = document.getElementById('smCalc');
+  if (!st || !out) return;
+  if (toMin(en.value) <= toMin(st.value)) { out.innerHTML = '<span style="color:var(--shu);font-weight:700">終了は開始より後にしてください</span>'; return; }
+  const c = shiftCalc({ start: st.value, end: en.value }, s.wage);
+  out.innerHTML = `拘束 ${round1(c.span / 60)}h − 休憩 ${c.brk}分 ＝ 実働 <b>${round1(c.work / 60)}h</b>${c.night ? `（うち22時以降 ${c.night}分）` : ''}　人件費 <b>${yen(c.cost)}</b>`;
+}
+
+/* =========================================================
+   4. 衛生管理
+   ========================================================= */
+function hygItemHTML(h, r) {
+  const rule = h.type === 'temp' ? TEMP_RULE[h.kind] : null;
+  const by = r ? staffById(r.by) : null;
+  const cls = r ? (r.ok ? 'done' : 'bad') : '';
+  let ctrl;
+  if (h.type === 'temp') {
+    ctrl = `<div class="ctrl"><input type="number" step="0.1" inputmode="decimal" id="t-${h.id}" value="${r && r.value != null ? r.value : ''}" placeholder="℃" aria-label="${esc(h.name)}（℃）"><span>℃</span>
+      <button class="btn ${r ? '' : 'primary'} sm" data-action="hyg-temp" data-id="${h.id}">${r ? '再記録' : '記録'}</button></div>`;
+  } else {
+    ctrl = `<div class="ctrl"><button class="chk" style="flex:1" data-action="hyg-check" data-id="${h.id}" aria-pressed="${!!r}">${I.check}${r ? '確認済み' : '確認した'}</button></div>`;
+  }
+  return `<div class="hitem ${cls}" id="hi-${h.id}">
+    <div class="name">${esc(h.name)}</div>
+    ${rule ? `<div class="crit">基準：${rule.label}</div>` : ''}
+    ${ctrl}
+    ${r && !r.ok ? `<div class="warnmsg">⚠ 基準外（${rule.label}）。是正措置を記録してください。</div>
+      <label class="field" style="margin-top:6px"><span>是正措置</span><input type="text" data-field="hyg-note" data-id="${h.id}" value="${esc(r.note || '')}" placeholder="例：食材を移し30分後に再測定"></label>` : ''}
+    ${r ? `<div class="meta"><span>${r.at} 記録</span><span>記録者：${esc(by ? by.name : '—')}</span>${h.type === 'temp' ? `<span class="tag ${r.ok ? 'ok' : 'ng'}">${r.value}℃ ${r.ok ? '基準内' : '基準外'}</span>` : ''}<button class="btn ghost sm" data-action="hyg-undo" data-id="${h.id}" aria-label="${esc(h.name)}の記録を取り消す">取り消し</button></div>` : ''}
+  </div>`;
+}
+function viewHygiene() {
+  const rec = S.hygiene[TODAY] || {};
+  const doneN = HYG.filter(h => rec[h.id]).length;
+  // 過去30日カレンダー
+  const start = addDays(TODAY, -29);
+  const lead = (dowOf(start) + 6) % 7;
+  const days = Array.from({ length: 30 }, (_, i) => addDays(start, i));
+  const stats = { done: 0, partial: 0, none: 0, ng: 0 };
+  days.forEach(d => { if (d !== TODAY) stats[hygStatus(d)]++; });
+  const cal = '月火水木金土日'.split('').map(x => `<div class="dh">${x}</div>`).join('') + '<div class="blank"></div>'.repeat(lead) +
+    days.map(d => { const st = hygStatus(d); const p = parse(d); return `<button class="${st} ${UI.hygSel === d ? 'sel' : ''}" data-action="hyg-day" data-date="${d}" aria-label="${fmtMD(d)} ${HYG_ST_LABEL[st]}"><span>${p.getMonth() + 1}/${p.getDate()}</span><span class="st">${d === TODAY ? '今日' : HYG_ST_LABEL[st]}</span></button>`; }).join('');
+  const sel = UI.hygSel, srec = S.hygiene[sel] || {};
+  const detail = `<div class="tbl-wrap"><table><thead><tr><th>区分</th><th>項目</th><th>結果</th><th>時刻</th><th>記録者</th></tr></thead><tbody>
+    ${HYG.map(h => { const r = srec[h.id]; return `<tr class="${r && !r.ok ? 'alert' : ''}"><td class="small" style="white-space:nowrap">${PHASES.find(p => p.id === h.phase).name}</td><td>${esc(h.name)}${r && r.note ? `<div class="small" style="color:var(--shu)">是正：${esc(r.note)}</div>` : ''}</td>
+      <td>${r ? (h.type === 'temp' ? `<b class="num">${r.value}℃</b>${r.ok ? '' : ' <span class="tag ng">基準外</span>'}` : '<span class="tag ok">✓ 確認</span>') : '<span class="tag ng">未記録</span>'}</td>
+      <td class="num">${r ? r.at : '—'}</td><td>${r ? esc((staffById(r.by) || {}).name || '—') : '—'}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+  const thisMonth = TODAY.slice(0, 7), prevMonth = ymd(new Date(parse(TODAY).getFullYear(), parse(TODAY).getMonth() - 1, 1)).slice(0, 7);
+  return `
+  <div class="view-head"><h1>衛生管理</h1><span class="sub">HACCPの考え方を取り入れた衛生管理（${fmtMD(TODAY)}）</span>
+    <div class="actions">
+      <label class="sr-only" for="printMonth">印刷する月</label>
+      <select id="printMonth" style="width:auto"><option value="${thisMonth}">${thisMonth.replace('-', '年')}月</option><option value="${prevMonth}">${prevMonth.replace('-', '年')}月</option></select>
+      <button class="btn" data-action="print-hyg">月次記録を印刷</button>
+    </div></div>
+
+  <section class="card" style="margin-bottom:14px">
+    <div class="row">
+      <label class="field" style="min-width:220px"><span>記録者（タップで記録すると、この人の名前と時刻が残ります）</span>
+        <select data-field="recorder">${S.staff.map(s => `<option value="${s.id}" ${S.hygRecorder === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+      <span class="spacer"></span>
+      <div style="min-width:220px;flex:1;max-width:420px">
+        <div class="row small"><b>今日の進捗</b><span class="spacer"></span><b class="num">${doneN}/${HYG.length}</b></div>
+        <div class="progress ${doneN === HYG.length ? 'done' : ''}" style="margin-top:4px"><i style="width:${doneN / HYG.length * 100}%"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hyg-cols" style="margin-bottom:14px">
+    ${PHASES.map(p => { const items = HYG.filter(h => h.phase === p.id); const left = items.filter(h => !rec[h.id]).length;
+      return `<section class="card" aria-labelledby="ph-${p.id}"><h2 class="phase-h" id="ph-${p.id}">${p.name}${left ? `<span class="tag warn">残り${left}</span>` : '<span class="tag ok">完了</span>'}</h2>${items.map(h => hygItemHTML(h, rec[h.id])).join('')}</section>`; }).join('')}
+  </div>
+
+  <div class="grid g2" style="align-items:start">
+    <section class="card" aria-labelledby="h-cal">
+      <h2 id="h-cal">過去30日の記録</h2>
+      <div class="cal">${cal}</div>
+      <div class="legend"><span class="tag ok">完了 ${stats.done}日</span><span class="tag warn">一部 ${stats.partial}日</span><span class="tag ng">未記録 ${stats.none}日</span><span class="tag ng">逸脱あり ${stats.ng}日</span></div>
+    </section>
+    <section class="card" aria-labelledby="h-det">
+      <h2 id="h-det">${fmtLong(sel)} の記録 <span class="tag ${{ done: 'ok', partial: 'warn', none: 'ng', ng: 'ng' }[hygStatus(sel)]}">${HYG_ST_LABEL[hygStatus(sel)]}</span></h2>
+      ${detail}
+    </section>
+  </div>`;
+}
+function recordHyg(id, value) {
+  const h = HYG.find(x => x.id === id);
+  const rec = S.hygiene[TODAY] = S.hygiene[TODAY] || {};
+  const prev = rec[id];
+  const ok = h.type === 'temp' ? TEMP_RULE[h.kind].ok(value) : true;
+  rec[id] = { value, ok, by: S.hygRecorder, at: nowHM(), note: prev && !ok ? prev.note || '' : '' };
+  save();
+  render();
+  const el = document.getElementById('hi-' + id);
+  if (el) el.scrollIntoView({ block: 'nearest' });
+  toast(ok ? `${h.name}を記録しました` : `基準外です（${TEMP_RULE[h.kind].label}）。是正措置を記録してください`);
+}
+function printHygiene(month) {
+  const [y, m] = month.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  const rows = [];
+  for (let d = 1; d <= last; d++) {
+    const ds = `${y}-${pad(m)}-${pad(d)}`;
+    const rec = S.hygiene[ds] || {};
+    const future = ds > TODAY;
+    const notes = HYG.filter(h => rec[h.id] && rec[h.id].note).map(h => `${h.short}:${rec[h.id].note}`).join(' ');
+    const names = [...new Set(HYG.filter(h => rec[h.id]).map(h => (staffById(rec[h.id].by) || {}).name).filter(Boolean))].map(n => n.split(' ')[1] || n).join('・');
+    rows.push(`<tr><td>${m}/${d}（${DOW[dowOf(ds)]}）</td>${HYG.map(h => { const r = rec[h.id]; if (future) return '<td></td>'; if (!r) return '<td>未</td>';
+      return `<td class="${r.ok ? '' : 'bad'}">${h.type === 'temp' ? r.value : '✓'}</td>`; }).join('')}<td style="text-align:left">${esc(names)}</td><td style="text-align:left">${esc(notes)}</td><td></td></tr>`);
+  }
+  document.getElementById('printArea').innerHTML = `
+    <h1>衛生管理記録（月次）　${y}年${m}月　${esc(S.settings.storeName)}</h1>
+    <div>基準：冷蔵10℃以下／冷凍-15℃以下／加熱品の中心温度75℃・1分以上。下線は基準外。「未」は未記録。</div>
+    <table><thead>
+      <tr><th rowspan="2">日付</th>${PHASES.map(p => `<th colspan="${HYG.filter(h => h.phase === p.id).length}">${p.name}</th>`).join('')}<th rowspan="2">記録者</th><th rowspan="2">是正措置</th><th rowspan="2">確認印</th></tr>
+      <tr>${HYG.map(h => `<th>${h.short}${h.type === 'temp' ? '℃' : ''}</th>`).join('')}</tr>
+    </thead><tbody>${rows.join('')}</tbody></table>
+    <div class="foot"><span>ミセノテで作成　出力日 ${fmtLong(TODAY)}</span><span>責任者確認：＿＿＿＿＿＿＿＿</span></div>`;
+  window.print();
+}
+
+/* =========================================================
+   5. 売上・日報
+   ========================================================= */
+function barChart({ data, target, yfmt = man, h = 240, id, w = 720 }) {
+  const W = w, H = h, L = 46, R = 12, T = 14, B = 28;
+  const maxV = Math.max(target || 0, ...data.map(d => d.value || 0), 1);
+  const step = niceStep(maxV * 1.12 / 4);
+  const top = Math.ceil(maxV * 1.12 / step) * step;
+  const pw = W - L - R, ph = H - T - B;
+  const bw = pw / data.length;
+  const barW = Math.max(4, Math.min(44, bw - 2));
+  const y = v => T + ph - v / top * ph;
+  let g = '<g class="grid">';
+  for (let v = 0; v <= top + 1e-6; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`;
+  g += '</g><g class="axis">';
+  for (let v = 0; v <= top + 1e-6; v += step) g += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${yfmt(v)}</text>`;
+  data.forEach((d, i) => { if (d.xlabel) g += `<text x="${L + bw * i + bw / 2}" y="${H - 8}" text-anchor="middle">${d.xlabel}</text>`; });
+  g += '</g>';
+  let bars = '';
+  data.forEach((d, i) => {
+    if (!d.value) return;
+    const x = L + bw * i + (bw - barW) / 2, yy = y(d.value), base = T + ph, r = Math.min(4, barW / 2, base - yy);
+    // 当たり判定は棒より広い列全体。ホバーで同じ列の棒を濃くする
+    bars += `<g class="bargrp"><rect x="${L + bw * i}" y="${T}" width="${bw}" height="${ph}" fill="transparent" data-tip="${esc(d.tip)}" data-hit="1"/><path class="bar ${d.cls || ''}" d="M${x},${base} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + barW - r} Q${x + barW},${yy} ${x + barW},${yy + r} V${base} Z"/></g>`;
+  });
+  const tl = target ? `<line class="target" x1="${L}" x2="${W - R}" y1="${y(target)}" y2="${y(target)}"/><text class="tlabel" x="${W - R}" y="${y(target) - 6}" text-anchor="end">目標 ${yfmt(target)}</text>` : '';
+  return `<div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="棒グラフ">${g}${bars}${tl}</svg><div class="tip hide"></div></div>`;
+}
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+function monthStats(month) {
+  const [y, m] = month.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  let sales = 0, guests = 0, purchase = 0, labor = 0, days = 0;
+  const list = [];
+  for (let d = 1; d <= last; d++) {
+    const ds = `${y}-${pad(m)}-${pad(d)}`;
+    const r = S.sales[ds];
+    list.push({ ds, d, r });
+    if (r && r.sales) { sales += r.sales; guests += r.guests; purchase += r.purchase || 0; labor += dayLabor(ds); days++; }
+  }
+  return { y, m, last, sales, guests, purchase, labor, days, list };
+}
+function viewSales() {
+  const thisMonth = TODAY.slice(0, 7);
+  if (!UI.salesMonth) {
+    // 月初でデータが少ないときは前月を初期表示
+    UI.salesMonth = monthStats(thisMonth).days < 7 ? ymd(new Date(parse(TODAY).getFullYear(), parse(TODAY).getMonth() - 1, 1)).slice(0, 7) : thisMonth;
+  }
+  const ms = monthStats(UI.salesMonth);
+  const d = UI.salesDate, r = S.sales[d] || {};
+  const ticket = r.guests ? r.sales / r.guests : 0;
+  const costR = ms.purchase / ms.sales, laborR = ms.labor / ms.sales, fl = costR + laborR;
+  const tgt = S.settings.dailyTarget;
+  const chartData = ms.list.map(x => ({
+    value: x.r ? x.r.sales : 0,
+    xlabel: (x.d === 1 || x.d % 5 === 0) ? String(x.d) : '',
+    cls: x.ds === UI.salesDate ? 'hl' : '',
+    tip: x.r ? `${ms.m}/${x.d}（${DOW[dowOf(x.ds)]}） ${yen(x.r.sales)}・${x.r.guests}人` : '',
+  }));
+  // 曜日別平均（直近8週）
+  const dowAgg = Array.from({ length: 7 }, () => ({ s: 0, g: 0, n: 0 }));
+  for (let i = 0; i < 56; i++) { const ds = addDays(TODAY, -i); const x = S.sales[ds]; if (x && x.sales) { const a = dowAgg[dowOf(ds)]; a.s += x.sales; a.g += x.guests; a.n++; } }
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const dowData = order.map(k => { const a = dowAgg[k]; const v = a.n ? a.s / a.n : 0; return { value: v, xlabel: DOW[k], tip: a.n ? `${DOW[k]}曜 平均${yen(v)}・${round1(a.g / a.n)}人（${a.n}日）` : '' }; });
+  const flCls = !ms.sales ? '' : fl <= 0.6 ? 'good' : fl <= 0.65 ? 'mid' : 'bad';
+  const monthLabel = `${ms.y}年${ms.m}月`;
+  const canNext = UI.salesMonth < thisMonth;
+  return `
+  <div class="view-head"><h1>売上・日報</h1><span class="sub">閉店後に3つの数字を入れるだけ。客単価や比率は自動計算します。</span></div>
+  <div class="grid g2" style="align-items:start;margin-bottom:14px">
+    <section class="card" aria-labelledby="h-input">
+      <h2 id="h-input">日報の入力</h2>
+      <div class="grid g2">
+        <label class="field"><span>日付</span><input type="date" data-field="sales-date" value="${d}" max="${TODAY}"></label>
+        <div class="field"><span class="small muted" style="font-weight:600">客単価（自動）</span><div class="mid" id="ticket" style="min-height:44px;display:flex;align-items:center">${ticket ? yen(ticket) : '—'}</div></div>
+        <label class="field"><span>売上（円・税込）</span><input type="number" min="0" inputmode="numeric" id="inSales" value="${r.sales ?? ''}" placeholder="例 152000"></label>
+        <label class="field"><span>客数（人）</span><input type="number" min="0" inputmode="numeric" id="inGuests" value="${r.guests ?? ''}" placeholder="例 38"></label>
+        <label class="field"><span>食材仕入れ額（円）</span><input type="number" min="0" inputmode="numeric" id="inPurchase" value="${r.purchase ?? ''}" placeholder="例 48000"></label>
+        <div class="field"><span class="small muted" style="font-weight:600">この日の原価率</span><div class="mid" id="dayCost" style="min-height:44px;display:flex;align-items:center">${r.sales ? pct((r.purchase || 0) / r.sales) : '—'}</div></div>
+      </div>
+      <label class="field" style="margin-top:10px"><span>日報メモ（お客様の声・気づき・引き継ぎ）</span><textarea id="inMemo" rows="3" placeholder="例：鯛めし完売。明日は仕込みを増やす">${esc(r.memo || '')}</textarea></label>
+      <div class="row" style="margin-top:12px"><span class="small muted">${S.sales[d] ? '入力済みの日です。上書き保存できます。' : '未入力の日です。'}</span><span class="spacer"></span><button class="btn primary" data-action="save-sales">保存する</button></div>
+    </section>
+    <section class="card" aria-labelledby="h-dow">
+      <h2 id="h-dow">曜日別の平均売上 <span class="small muted" style="font-weight:400">直近8週</span></h2>
+      ${barChart({ data: dowData, target: tgt, id: 'chDow', w: 440, h: 270 })}
+      <p class="small muted" style="margin:6px 0 0">棒にふれると金額と平均客数が出ます。点線は1日の売上目標。</p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="h-month">
+    <div class="row" style="margin-bottom:10px">
+      <h2 id="h-month" style="margin:0">${monthLabel}の売上推移</h2>
+      <span class="spacer"></span>
+      <button class="btn sm" data-action="month" data-d="-1" aria-label="前の月">← 前月</button>
+      <button class="btn sm" data-action="month" data-d="1" ${canNext ? '' : 'disabled'} aria-label="次の月">次月 →</button>
+    </div>
+    ${UI.salesMonth !== thisMonth ? `<p class="small" style="margin:0 0 10px;color:var(--warn);font-weight:700">今月のデータがまだ少ないため、${monthLabel}を表示しています。</p>` : ''}
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><div class="k">売上合計</div><div class="v">${yen(ms.sales)}</div><div class="n">営業${ms.days}日・目標比 ${ms.days ? pct(ms.sales / (tgt * ms.days), 0) : '—'}</div></div>
+      <div class="kpi"><div class="k">客数／客単価</div><div class="v">${ms.guests.toLocaleString()}<span style="font-size:15px">人</span></div><div class="n">客単価 ${ms.guests ? yen(ms.sales / ms.guests) : '—'}</div></div>
+      <div class="kpi ${!ms.sales ? '' : costR <= 0.33 ? 'good' : costR <= 0.36 ? 'mid' : 'bad'}"><div class="k">原価率（F）</div><div class="v">${pct(costR)}</div><div class="n">仕入 ${yen(ms.purchase)}</div></div>
+      <div class="kpi ${!ms.sales ? '' : laborR <= 0.3 ? 'good' : laborR <= 0.33 ? 'mid' : 'bad'}"><div class="k">人件費率（L）</div><div class="v">${pct(laborR)}</div><div class="n">シフトから ${yen(ms.labor)}</div></div>
+      <div class="kpi ${flCls}"><div class="k">FL比率</div><div class="v">${pct(fl)}</div><div class="n">${!ms.sales ? 'データなし' : fl <= 0.6 ? '✓ 目安60%以下を達成' : '⚠ 目安60%を超えています'}</div></div>
+    </div>
+    ${barChart({ data: chartData, target: tgt, id: 'chMonth', w: window.innerWidth < 760 ? 420 : 720, h: window.innerWidth < 760 ? 300 : 260 })}
+    <p class="small muted" style="margin:6px 0 0">棒にふれると日ごとの売上と客数。濃い棒は入力欄で選んでいる日。点線は目標 ${yen(tgt)}。</p>
+  </section>`;
+}
+
+/* =========================================================
+   設定
+   ========================================================= */
+function openSettings() {
+  const st = S.settings;
+  openModal('設定', `
+    <div class="grid g2">
+      <label class="field"><span>店名</span><input type="text" id="stName" value="${esc(st.storeName)}"></label>
+      <label class="field"><span>席数</span><input type="number" id="stSeats" min="1" value="${st.seats}"></label>
+      <label class="field"><span>1日の売上目標（円）</span><input type="number" id="stTarget" min="0" step="1000" value="${st.dailyTarget}"></label>
+      <label class="field"><span>フリー客の見込み（予約超過時、%）</span><input type="number" id="stWalk" min="0" max="100" value="${Math.round(st.walkinRate * 100)}"></label>
+    </div>
+    <p class="small muted">天気補正：晴 ×${st.weatherFactor['晴']}／曇 ×${st.weatherFactor['曇']}／雨 ×${st.weatherFactor['雨']}。店主（時給0円）は人件費の対象外です。</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <h3 style="margin:0 0 6px">サンプルデータ</h3>
+    <p class="small" style="margin:0 0 10px">入力した内容をすべて消して、「小料理 みのり」のサンプル（今日を基準に過去60日分）に戻します。</p>
+    <button class="btn danger" data-action="reset-ask">サンプルデータに戻す</button>
+    <div id="resetConfirm" class="hide" style="margin-top:10px;padding:12px;border:1px solid var(--shu);border-radius:10px;background:var(--shu-soft)">
+      <p style="margin:0 0 8px;font-weight:700;color:var(--shu)">本当に戻しますか？この操作は取り消せません。</p>
+      <div class="row"><button class="btn" data-action="reset-cancel">やめる</button><button class="btn danger" data-action="reset-do">戻す</button></div>
+    </div>`,
+    `<button class="btn" data-action="close-modal">キャンセル</button><button class="btn primary" data-action="save-settings">保存</button>`, 'narrow');
+}
+
+/* =========================================================
+   モーダル・トースト
+   ========================================================= */
+let lastFocus = null;
+function openModal(title, body, footer, size = '') {
+  lastFocus = document.activeElement;
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-back" data-action="backdrop"><div class="modal ${size}" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header><h2 id="mTitle">${esc(title)}</h2><button class="x" data-action="close-modal" aria-label="閉じる">×</button></header>
+    <div class="mbody">${body}</div><footer>${footer}</footer></div></div>`;
+  const f = document.querySelector('.modal .mbody button, .modal .mbody input, .modal .mbody select') || document.querySelector('.modal .x');
+  f && f.focus();
+}
+function closeModal() {
+  document.getElementById('modalRoot').innerHTML = '';
+  ORDER = null;
+  if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+}
+let toastTimer;
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('hide');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hide'), 2400);
+}
+
+/* =========================================================
+   イベント
+   ========================================================= */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const a = el.dataset.action;
+  if (a === 'backdrop') { if (e.target === el) closeModal(); return; }
+  switch (a) {
+    case 'go': go(el.dataset.view, el.dataset.anchor); break;
+    case 'settings': openSettings(); break;
+    case 'close-modal': closeModal(); break;
+    case 'weather': S.weather[TODAY] = el.dataset.w; save(); render(); toast(`天気を「${el.dataset.w}」にしました。予測を更新しました`); break;
+    case 'res-step': S.reservations[TODAY] = Math.max(0, (S.reservations[TODAY] || 0) + Number(el.dataset.d)); save(); render(); break;
+    case 'prepdone': { const d = S.prepDone[TODAY] = S.prepDone[TODAY] || {}; d[el.dataset.id] = !d[el.dataset.id]; save(); render(); break; }
+    case 'order': openOrder(); break;
+    case 'copy-order': {
+      const ok = await copyText(document.getElementById('otext-' + el.dataset.sup).value);
+      toast(ok ? `${supById(el.dataset.sup).name}宛ての文面をコピーしました` : 'コピーできませんでした。文面を長押しして選択してください');
+      if (ok) { el.textContent = 'コピーしました ✓'; }
+      break;
+    }
+    case 'week': UI.weekStart = el.dataset.d === '0' ? weekStart(TODAY) : addDays(UI.weekStart, Number(el.dataset.d)); render(); break;
+    case 'auto-shift':
+      openModal('シフトの自動作成', `<p style="margin-top:0">${fmtMD(UI.weekStart)}〜${fmtMD(addDays(UI.weekStart, 6))} のシフトを、スタッフの希望（出勤可の曜日・希望時間）に合わせて作り直します。</p><p class="small muted">時間帯ごとの必要人数を満たすまで、週の労働時間が少ない人から順に割り当てます。今のシフトは上書きされます。</p>`,
+        `<button class="btn" data-action="close-modal">キャンセル</button><button class="btn primary" data-action="auto-shift-do">作成する</button>`, 'narrow');
+      break;
+    case 'auto-shift-do': autoShiftWeek(S, UI.weekStart); save(); closeModal(); render(); toast('希望に合わせてシフトを作成しました'); break;
+    case 'edit-shift': openShiftModal(el.dataset.date, el.dataset.sid); break;
+    case 'sm-on': {
+      const on = el.dataset.v === '1';
+      document.querySelectorAll('[data-action="sm-on"]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
+      document.getElementById('smTimes').classList.toggle('hide', !on);
+      document.querySelector('.modal').dataset.on = on ? '1' : '0';
+      break;
+    }
+    case 'sm-save': {
+      const { date, sid } = el.dataset;
+      const on = document.querySelector('.modal').dataset.on === '1';
+      const day = S.shifts[date] = S.shifts[date] || {};
+      if (on) {
+        const st = document.getElementById('smStart').value, en = document.getElementById('smEnd').value;
+        if (toMin(en) <= toMin(st)) { toast('終了は開始より後にしてください'); return; }
+        day[sid] = { start: st, end: en };
+      } else delete day[sid];
+      save(); closeModal(); render(); toast('シフトを保存しました');
+      break;
+    }
+    case 'hyg-temp': {
+      const inp = document.getElementById('t-' + el.dataset.id);
+      const v = parseFloat(inp.value);
+      if (inp.value === '' || isNaN(v)) { toast('温度を入力してください'); inp.focus(); return; }
+      recordHyg(el.dataset.id, round1(v));
+      break;
+    }
+    case 'hyg-check': {
+      const rec = S.hygiene[TODAY] = S.hygiene[TODAY] || {};
+      if (rec[el.dataset.id]) { delete rec[el.dataset.id]; save(); render(); } else recordHyg(el.dataset.id, null);
+      break;
+    }
+    case 'hyg-undo': { const rec = S.hygiene[TODAY] || {}; delete rec[el.dataset.id]; save(); render(); toast('記録を取り消しました'); break; }
+    case 'hyg-day': UI.hygSel = el.dataset.date; render(); document.getElementById('h-det').scrollIntoView({ block: 'nearest' }); break;
+    case 'print-hyg': printHygiene(document.getElementById('printMonth').value); break;
+    case 'month': {
+      const [y, m] = UI.salesMonth.split('-').map(Number);
+      UI.salesMonth = ymd(new Date(y, m - 1 + Number(el.dataset.d), 1)).slice(0, 7);
+      render(); break;
+    }
+    case 'save-sales': {
+      const sales = Number(document.getElementById('inSales').value), guests = Number(document.getElementById('inGuests').value);
+      const purchase = Number(document.getElementById('inPurchase').value || 0), memo = document.getElementById('inMemo').value;
+      if (!(sales > 0) || !(guests > 0)) { toast('売上と客数を入力してください'); return; }
+      const prev = S.sales[UI.salesDate] || {};
+      S.sales[UI.salesDate] = { ...prev, sales, guests, purchase, memo };
+      UI.salesMonth = UI.salesDate.slice(0, 7);
+      save(); render(); toast(`${fmtMD(UI.salesDate)}の日報を保存しました（客単価 ${yen(sales / guests)}）`);
+      break;
+    }
+    case 'save-settings': {
+      const st = S.settings;
+      st.storeName = document.getElementById('stName').value.trim() || st.storeName;
+      st.seats = Math.max(1, Number(document.getElementById('stSeats').value) || st.seats);
+      st.dailyTarget = Math.max(0, Number(document.getElementById('stTarget').value) || st.dailyTarget);
+      st.walkinRate = Math.min(1, Math.max(0, Number(document.getElementById('stWalk').value) / 100));
+      save(); closeModal(); render(); toast('設定を保存しました');
+      break;
+    }
+    case 'reset-ask': document.getElementById('resetConfirm').classList.remove('hide'); break;
+    case 'reset-cancel': document.getElementById('resetConfirm').classList.add('hide'); break;
+    case 'reset-do':
+      S = genSample(); save();
+      Object.assign(UI, { view: 'today', weekStart: weekStart(TODAY), hygSel: TODAY, salesDate: TODAY, salesMonth: null });
+      closeModal(); render(); toast('サンプルデータに戻しました');
+      break;
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  const f = el.dataset.field;
+  if (el.id === 'smStart' || el.id === 'smEnd') { const sid = document.querySelector('[data-action="sm-save"]').dataset.sid; updShiftCalc(staffById(sid)); return; }
+  if (!f) return;
+  if (f === 'reservation') { S.reservations[TODAY] = Math.max(0, Math.round(Number(el.value) || 0)); save(); render(); }
+  else if (f === 'stock' || f === 'rp') {
+    const ing = ingById(el.dataset.id); const v = Math.max(0, Number(el.value) || 0);
+    if (f === 'stock') ing.stock = v; else ing.reorderPoint = v;
+    save(); render(); toast(`${ing.name}の${f === 'stock' ? '在庫' : '発注点'}を ${v}${ing.unit} にしました`);
+  }
+  else if (f === 'recorder') { S.hygRecorder = el.value; save(); toast(`記録者を ${staffById(el.value).name} にしました`); }
+  else if (f === 'hyg-note') { const r = (S.hygiene[TODAY] || {})[el.dataset.id]; if (r) { r.note = el.value; save(); toast('是正措置を記録しました'); } }
+  else if (f === 'sales-date') { if (el.value && el.value <= TODAY) { UI.salesDate = el.value; render(); } }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.oqty && ORDER) {
+    const [sp, i] = el.dataset.oqty.split(':');
+    ORDER[sp][Number(i)].qty = Math.max(0, Number(el.value) || 0);
+    document.getElementById('otext-' + sp).value = orderText(supById(sp), ORDER[sp]);
+  }
+  if (el.id === 'inSales' || el.id === 'inGuests' || el.id === 'inPurchase') {
+    const s = Number(document.getElementById('inSales').value), g = Number(document.getElementById('inGuests').value), p = Number(document.getElementById('inPurchase').value);
+    document.getElementById('ticket').textContent = s > 0 && g > 0 ? yen(s / g) : '—';
+    document.getElementById('dayCost').textContent = s > 0 && p >= 0 ? pct(p / s) : '—';
+  }
+});
+// 温度入力でEnterを押したら記録
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.querySelector('.modal')) closeModal();
+  if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('t-')) { e.preventDefault(); document.querySelector(`[data-action="hyg-temp"][data-id="${e.target.id.slice(2)}"]`).click(); }
+});
+// グラフのツールチップ（マウス・タップ両対応）
+function showTip(e) {
+  const tgt = e.target.closest && e.target.closest('[data-tip]');
+  document.querySelectorAll('.chart .tip').forEach(t => { if (!tgt || !t.parentNode.contains(tgt)) t.classList.add('hide'); });
+  document.querySelectorAll('.chart .bar.hover').forEach(b => b.classList.remove('hover'));
+  if (!tgt || !tgt.dataset.tip) return;
+  const chart = tgt.closest('.chart'), tip = chart.querySelector('.tip');
+  const cr = chart.getBoundingClientRect(), br = tgt.getBoundingClientRect();
+  tip.textContent = tgt.dataset.tip; tip.classList.remove('hide');
+  const x = Math.min(Math.max(br.left + br.width / 2 - cr.left, 70), cr.width - 70);
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY - cr.top) + 'px';
+}
+document.addEventListener('mousemove', showTip);
+document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') showTip(e); });
+
+let lastNarrow = window.innerWidth < 760;
+window.addEventListener('resize', () => { const n = window.innerWidth < 760; if (n !== lastNarrow) { lastNarrow = n; if (UI.view === 'sales') render(); } });
+
+/* 起動 */
+load();
+render();
+</script>
+</body>
+</html>
