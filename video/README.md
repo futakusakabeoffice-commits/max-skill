@@ -11,6 +11,7 @@ python3 video/make_lecture.py 台本.md 出力.mp4 --vertical   # 縦型 1080x19
 一緒に書き出されるもの:
 - `出力.jpg`: 1枚目を書き終えた画面（サムネイル用）
 - `出力.srt`: 字幕ファイル（`>` でナレーション文を書いたときだけ）
+- `出力.chapters.txt`: YouTube のチャプター（`[chapter]` を3つ以上付けたとき。説明欄にそのまま貼る）
 
 必要なもの: Python 3、numpy、Pillow、ffmpeg、`pip install pyopenjtalk-plus budoux`
 
@@ -35,7 +36,16 @@ bgm: music.mp3          ← BGM（任意）
 ---                     ← 次のスライド
 [instant]               ← このスライドは最初から書き終えた状態で表示
 [hold 3]                ← 書き終えてから3秒止める
+[chapter 作り方]         ← ここから章が始まる（YouTube のチャプター用）
 ```
+
+先頭の設定でよく使うもの: `end_screen: 12`（最後に12秒止める。YouTube の終了画面用）、`voice_speed: 1.0`（声の速さ）
+
+### 10分程度の授業を作るとき
+- 目安は、スライド18〜22枚、ナレーション2,300〜2,600字（声の速さ1.0のとき）。
+- 1枚の板書は短い言葉だけにし、説明はナレーションで話します。
+- 板書の行が続いた後に `>` を1つ書くと、その行をまとめて、1つのナレーションに合わせて書きます。
+- 書き出しには、動画の長さの1.5倍ほどの時間がかかります（10分の動画で約15分）。途中で残り時間が表示されます。
 
 文の中の色: `**黄色**` `==ピンク==` `__水色__`
 
@@ -71,7 +81,8 @@ bgm: music.mp3          ← BGM（任意）
 必要なもの（合成音声と改行位置の判定）: `pip install pyopenjtalk-plus budoux`
 
 ## サンプル
-- `samples/ai_video_lesson.md`: 横型の授業（4枚）
+- `samples/lesson01_full.md`: 横型の授業・約10分（19枚、7章）
+- `samples/ai_video_lesson.md`: 横型の授業・約1分（4枚）
 - `samples/shorts_sample.md`: 縦型のショート（3枚）
 
 どちらもナレーション入り。
