@@ -397,9 +397,10 @@ function clean(j){
   const b=seed();if(!j||typeof j!=='object'||j.v!==2)return b;
   const s={...b,...j};
   for(const k of ['orders','sales','calls','poLog','adjLog','log'])s[k]=Array.isArray(s[k])?s[k].filter(x=>k==='log'?typeof x==='string':x&&typeof x==='object'):b[k];
-  s.sales=s.sales.map(x=>({...x,amt:+x.amt||0,n:Math.max(1,+x.n||1),at:+x.at||Date.now(),pm:PMS.includes(x.pm)?x.pm:'現金',orders:Array.isArray(x.orders)?x.orders:[],lines:Array.isArray(x.lines)?x.lines.filter(l=>l&&M[l.m]):[]}));
-  s.calls=s.calls.filter(c=>c.t>0);s.poLog=s.poLog.map(p=>({...p,items:String(p.items||''),sup:String(p.sup||''),list:Array.isArray(p.list)?p.list:[]}));s.adjLog=s.adjLog.filter(a=>ING[a.i]);
+  s.sales=s.sales.map(x=>({...x,amt:+x.amt||0,n:Math.max(1,+x.n||1),at:+x.at||Date.now(),pm:PMS.includes(x.pm)?x.pm:'現金',orders:Array.isArray(x.orders)?x.orders:[],lines:Array.isArray(x.lines)?x.lines.filter(l=>l&&M[l.m]&&OPT[l.o||'']&&l.q>0).map(l=>({...l,q:+l.q,amt:+l.amt||0})):[]}));
+  s.calls=s.calls.filter(c=>c.t>0);s.poLog=s.poLog.map(p=>({...p,items:String(p.items||''),sup:String(p.sup||''),list:Array.isArray(p.list)?p.list.filter(x=>Array.isArray(x)&&ING[x[0]]&&+x[1]>0):[]}));s.adjLog=s.adjLog.filter(a=>ING[a.i]);
   if(typeof s.memo!=='string')s.memo='';
+  for(const k of Object.keys(s.opt))if(!M[k]||!OPT[s.opt[k]])delete s.opt[k];
   for(const k of ['cart','opt','off','prepDone','sold','stock'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=b[k];
   s.orders=s.orders.filter(o=>o&&Array.isArray(o.items)).map(o=>({...o,da:o.da||{},items:o.items.filter(it=>it&&M[it.m]&&OPT[it.o||'']&&it.q>0)})).filter(o=>o.items.length);
   for(const k of Object.keys(s.cart)){const [m,o='']=k.split(':');if(!M[m]||!OPT[o]||!(s.cart[k]>0))delete s.cart[k]}
@@ -480,8 +481,8 @@ function rKitchen(){
   $('recent').innerHTML=rec.length?rec.map(o=>`<p><span>テーブル${o.t}・No.${o.id}（${stItems(o).map(([it])=>M[it.m].n).join('、')}）${hm(o.da[S.st])}</span><button class="sm" data-back="${o.id}">戻す</button></p>`).join(''):'<p class="note">まだありません</p>';
   $('offs').innerHTML=MENU.filter(m=>station(m.id)===S.st).map(m=>`<button class="sm" data-off="${m.id}" aria-pressed="${!!S.off[m.id]}">${m.n}${S.off[m.id]?'（品切れ中）':''}</button>`).join('');
 }
-function serve(o){const st=S.st,its=stItems(o).map(([,i])=>i),prev=its.map(i=>o.items[i].d);its.forEach(i=>o.items[i].d=true);o.da={...o.da,[st]:Date.now()};S.log.unshift(`テーブル${o.t}に提供済（No.${o.id}）`);
-  const id=o.id;return ()=>{const x=S.orders.find(q=>q.id===id);if(!x)return;its.forEach((i,k)=>{if(x.items[i])x.items[i].d=prev[k]});delete x.da[st]}}
+function serve(o){const st=S.st,its=stItems(o).map(([it])=>it),prev=its.map(it=>it.d);its.forEach(it=>it.d=true);o.da={...o.da,[st]:Date.now()};S.log.unshift(`テーブル${o.t}に提供済（No.${o.id}）`);
+  const id=o.id;return ()=>{const x=S.orders.find(q=>q.id===id);if(!x)return;its.forEach((it,k)=>{if(x.items.includes(it))it.d=prev[k]});delete x.da[st]}}
 function cancelOne(o,i){
   const it=o.items[i];for(const [g,a] of Object.entries(use(it.m,it.o)))S.stock[g]+=a;S.sold[it.m]=Math.max(0,(S.sold[it.m]||0)-1);
   it.q--;if(it.q<=0)o.items.splice(i,1);if(!o.items.length)S.orders=S.orders.filter(x=>x!==o);
@@ -491,7 +492,7 @@ function cancelOne(o,i){
 function unpaid(t){return S.orders.filter(o=>o.t===t&&!o.paid)}
 function billOf(t){
   const os=unpaid(t),ag={};
-  for(const o of os)for(const it of o.items){const to=!!o.to&&!M[it.m].alc,k=`${it.m}:${it.o||''}:${to?1:0}`;ag[k]=ag[k]||{m:it.m,o:it.o||'',n:lineName(it)+(o.to?'・持帰':''),q:0,amt:0,to};ag[k].q+=it.q;ag[k].amt+=price(it.m,it.o)*it.q}
+  for(const o of os)for(const it of o.items){const to=!!o.to&&!M[it.m].alc,k=`${it.m}:${it.o||''}:${to?1:0}:${o.to?1:0}`;ag[k]=ag[k]||{m:it.m,o:it.o||'',n:lineName(it)+(o.to?'・持帰':''),q:0,amt:0,to};ag[k].q+=it.q;ag[k].amt+=price(it.m,it.o)*it.q}
   const lines=Object.values(ag),s10=lines.filter(l=>!l.to).reduce((a,l)=>a+l.amt,0),s8=lines.filter(l=>l.to).reduce((a,l)=>a+l.amt,0);
   return {os,lines,s10,s8,tot:s10+s8,cooking:os.some(o=>o.items.some(it=>!it.d))};
 }
