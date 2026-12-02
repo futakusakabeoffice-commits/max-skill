@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ひとて 飲食店アプリ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a busy small restaurant, sold to owners as a product demo
+   IDEA the kitchen order ticket (伝票) and the 帳場 counter: white slips, red stamp, pinned in a row
+   PICTURE the live working screens themselves: customer phone, ticket rail, bill, stock sheet
+   COLOUR white ground, sumi ink, tomato red accent, indigo noren for the bar, green/amber for stock state
+   TYPE Zen Kaku Gothic New 900 for headings and figures, 500 for text
+   LAYOUT top bar with tabs; each tab opens straight into its working screen; phones stack to one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141311);--ink:light-dark(#1b1a17,#f1efe9);--sub:light-dark(#66625a,#a8a398);--line:light-dark(#dedad2,#36332e);--panel:light-dark(#f4f2ee,#1e1c19);--slip:light-dark(#ffffff,#24221e);--red:light-dark(#d23b26,#ff6a50);--ai:light-dark(#1f3a5f,#2a4a74);--ok:light-dark(#2c8a4b,#5cc07c);--warn:light-dark(#b87800,#e8b040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:500;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--slip);padding:0 14px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--slip);padding:0 10px}
+header{background:var(--ai);color:#fff;padding:12px max(4vw,16px) 0}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.brand b{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.brand span{opacity:.85;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:700;opacity:.8}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:clamp(18px,3vw,36px) max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
+section{display:none}section.on{display:block}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:900;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;font-weight:900;margin:0 0 10px}
+.lead{color:var(--sub);margin:0 0 20px;max-width:62ch}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;font-weight:700;white-space:nowrap}
+.p-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.p-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.p-red{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.note{font-size:13px;color:var(--sub)}
+/* order */
+.ord{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:32px;align-items:start}
+.phone{border:10px solid var(--ink);border-radius:36px;overflow:hidden;background:var(--slip);display:flex;flex-direction:column;height:720px;max-height:82svh}
+.ph-top{background:var(--red);color:#fff;padding:14px 16px 10px}
+.ph-top b{font-size:20px;font-weight:900}
+.ph-top label{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:6px}
+.ph-top select{min-height:36px;color:var(--ink);background:#fff}
+.cats{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.cats button{flex:none;min-height:38px;border-radius:99px}
+.cats button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.items{flex:1;overflow-y:auto;padding:4px 14px}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it svg{width:52px;height:52px}
+.it .nm{font-weight:700}
+.it .pr{font-size:14px;color:var(--sub)}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:40px;min-height:40px;padding:0;border-radius:50%;font-size:20px;line-height:1}
+.stp .q{width:22px;text-align:center;font-weight:900}
+.cart{padding:12px 14px;border-top:1px solid var(--line);background:var(--panel)}
+.cart button{width:100%;font-size:17px}
+.flow{display:grid;gap:12px}
+.flow .st{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--slip)}
+.flow .st i{width:44px;height:44px;border-radius:50%;background:var(--ai);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:900}
+.log{font-size:14px;max-height:220px;overflow:auto;border-left:3px solid var(--red);padding-left:12px}
+.log p{margin:0 0 6px}
+/* kitchen */
+.batch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.batch div{background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 14px;font-weight:700}
+.batch div b{font-size:22px;font-weight:900;margin-left:6px}
+.rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;align-items:start}
+.tk{background:var(--slip);border:1px solid var(--line);border-top:8px solid var(--ok);border-radius:4px 4px 12px 12px;padding:12px 14px;box-shadow:0 2px 0 var(--line)}
+.tk.w{border-top-color:var(--warn)}.tk.l{border-top-color:var(--red)}
+.tk h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:900}
+.tk h3 small{font-size:14px;font-weight:700;color:var(--sub)}
+.tk ul{list-style:none;padding:0;margin:8px 0 10px}
+.tk li button{width:100%;display:flex;justify-content:space-between;text-align:left;border:0;border-bottom:1px dashed var(--line);border-radius:0;background:none;padding:0 2px;font-size:17px}
+.tk li.d button{text-decoration:line-through;color:var(--sub)}
+.tk>button{width:100%}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--sub)}
+/* register */
+.reg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tables button{min-height:76px;display:grid;text-align:left;padding:8px 12px;align-content:center}
+.tables button.on{outline:3px solid var(--red)}
+.tables button small{font-weight:500;color:var(--sub)}
+.bill{background:var(--slip);border:1px solid var(--line);border-radius:14px;padding:20px}
+.bill table,.st-t{width:100%;border-collapse:collapse}
+.bill td,.st-t td,.st-t th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.bill td:last-child,.st-t .r{text-align:right}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0;font-weight:900}
+.tot b{font-size:clamp(32px,5vw,44px);letter-spacing:-.02em}
+.payrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:12px}
+.payrow label{display:grid;gap:4px;font-size:14px;color:var(--sub)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chg{font-size:22px;font-weight:900;margin:6px 0 14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:20px}
+.kpi div{background:var(--panel);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;font-weight:900}
+/* stock */
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.scroll{overflow-x:auto}
+.st-t th{white-space:nowrap;font-size:13px;color:var(--sub);font-weight:700}
+.bar{height:8px;background:var(--panel);border-radius:4px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.prep label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prep input{min-height:24px;width:22px;height:22px;accent-color:var(--red)}
+.prep .dn span{text-decoration:line-through;color:var(--sub)}
+.po{background:var(--slip);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.po pre{white-space:pre-wrap;font:inherit;font-size:15px;background:var(--panel);border-radius:10px;padding:12px;margin:10px 0}
+.box{background:var(--panel);border-radius:14px;padding:18px;margin-bottom:20px}
+/* effect */
+.eff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.eff form{display:grid;gap:12px}
+.eff label{display:grid;grid-template-columns:minmax(0,1fr) 9em;gap:10px;align-items:center}
+.big{background:var(--red);color:#fff;border-radius:16px;padding:24px}
+.big b{display:block;font-size:clamp(44px,8vw,72px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.rows div{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.rows .bar i{background:#fff}.rows .bar{background:rgba(255,255,255,.25)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){.ord,.reg,.two,.eff{grid-template-columns:minmax(0,1fr)}.phone{height:640px}}
+@media(max-width:600px){.phone{border-width:0;border-radius:14px;border:1px solid var(--line);height:600px}.eff label{grid-template-columns:minmax(0,1fr) 7em}.st-t{font-size:13px}.st-t td,.st-t th{padding:6px 4px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>ひとて</b><span>注文・厨房・会計・在庫がつながる飲食店アプリ（デモ店舗：食堂こはる）</span></div>
+  <nav id="nav">
+    <a href="#order" data-v="order">お客様の注文</a>
+    <a href="#kitchen" data-v="kitchen">厨房</a>
+    <a href="#register" data-v="register">会計</a>
+    <a href="#stock" data-v="stock">仕込み・在庫・発注</a>
+    <a href="#effect" data-v="effect">導入効果</a>
+  </nav>
+</header>
+<main>
+<section id="v-order">
+  <h1>お客様が席のQRから注文</h1>
+  <p class="lead">店員さんが注文を聞きに行く・伝票を書く・厨房に伝える、がなくなります。材料が切れた料理は自動で「品切れ」になります。</p>
+  <div class="ord">
+    <div class="phone">
+      <div class="ph-top"><b>食堂こはる</b>
+        <label for="tbl">席の番号（QRで自動入力）<select id="tbl"></select></label></div>
+      <div class="cats" id="cats"></div>
+      <div class="items" id="items"></div>
+      <div class="cart"><button class="pri" id="send" disabled>注文する</button></div>
+    </div>
+    <div class="flow">
+      <h2>注文ボタンを押すと</h2>
+      <div class="st"><i>1</i><div><b>厨房の画面にすぐ届く</b><br><span class="note">席番号と時間つき。聞き間違い・書き間違いが起きません。</span></div></div>
+      <div class="st"><i>2</i><div><b>使う材料が在庫から自動で減る</b><br><span class="note">レシピ通りに差し引き、足りなくなる前に発注リストへ。</span></div></div>
+      <div class="st"><i>3</i><div><b>会計にそのまま載る</b><br><span class="note">レジ打ちの手間と打ち間違いがなくなります。</span></div></div>
+      <h2 style="margin-top:8px">いま起きたこと</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-kitchen">
+  <h1>厨房：届いた順に並ぶ伝票</h1>
+  <p class="lead">料理を押すと線が引かれ、全部できたら「提供済」。10分を超えると黄、15分を超えると赤になります。</p>
+  <h2>まとめて作れる数</h2>
+  <div class="batch" id="batch"></div>
+  <div class="rail" id="rail"></div>
+</section>
+
+<section id="v-register">
+  <h1>会計：席を選ぶだけ</h1>
+  <p class="lead">注文がそのまま明細になります。割り勘とおつりも自動で計算します。</p>
+  <div class="reg">
+    <div><h2>席</h2><div class="tables" id="tables"></div></div>
+    <div class="bill" id="bill"></div>
+  </div>
+  <div class="kpi" id="kpi"></div>
+</section>
+
+<section id="v-stock">
+  <h1>今日の仕込みと明日の発注</h1>
+  <p class="lead" id="stockLead"></p>
+  <div class="two">
+    <div>
+      <h2>在庫（注文ごとに自動で減ります）</h2>
+      <div class="scroll"><table class="st-t" id="stockT"></table></div>
+      <p class="note">数を数え直したら「実数」を直すと、見込みと発注リストもすぐ直ります。</p>
+    </div>
+    <div>
+      <div class="box prep"><h2>今日の仕込み（残りの見込み分）</h2><div id="prep"></div></div>
+      <h2>発注リスト（明日着）</h2>
+      <div id="po"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-effect">
+  <h1>お店でどれだけ楽になるか</h1>
+  <p class="lead">お店の数字を入れると、1か月で減る作業時間と人件費の目安が出ます。</p>
+  <div class="eff">
+    <form id="effF">
+      <label for="e1">1日の注文の回数<input id="e1" type="number" min="0" value="90"></label>
+      <label for="e2">注文を聞いて厨房に伝える（分/回）<input id="e2" type="number" min="0" step="0.1" value="1.5"></label>
+      <label for="e3">1日の会計の回数<input id="e3" type="number" min="0" value="60"></label>
+      <label for="e4">会計1回の時間（分）<input id="e4" type="number" min="0" step="0.1" value="2"></label>
+      <label for="e5">在庫確認・発注（分/日）<input id="e5" type="number" min="0" value="50"></label>
+      <label for="e6">営業日（日/月）<input id="e6" type="number" min="0" max="31" value="26"></label>
+      <label for="e7">時給（円）<input id="e7" type="number" min="0" step="10" value="1150"></label>
+      <p class="note">前提：注文取りはお客様のスマホに移るので9割減、会計は6割減、在庫・発注は7割減として計算しています。</p>
+    </form>
+    <div class="big" id="effOut"></div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<p class="note" style="text-align:center;padding:0 16px 24px">店名・メニュー・在庫・注文はすべて見本です。データはこのブラウザの中だけに保存されます。 <button id="reset" style="min-height:36px">見本の状態に戻す</button></p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const TABLES=8;
+const ING={
+  chicken:{n:'鶏もも',u:'kg',min:2.5,par:6,step:1,sup:'精肉の田中'},
+  pork:{n:'豚ロース',u:'kg',min:1.5,par:3,step:0.5,sup:'精肉の田中'},
+  salmon:{n:'鮭切身',u:'切',min:8,par:20,step:5,sup:'魚屋まるよし'},
+  rice:{n:'米',u:'kg',min:8,par:20,step:5,sup:'米穀店さとう'},
+  cabbage:{n:'キャベツ',u:'kg',min:1.5,par:4,step:1,sup:'青果やまだ'},
+  onion:{n:'玉ねぎ',u:'kg',min:1,par:3,step:1,sup:'青果やまだ'},
+  potato:{n:'じゃがいも',u:'kg',min:1,par:3,step:1,sup:'青果やまだ'},
+  egg:{n:'卵',u:'個',min:30,par:60,step:10,sup:'青果やまだ'},
+  tofu:{n:'豆腐',u:'丁',min:4,par:10,step:2,sup:'青果やまだ'},
+  miso:{n:'味噌',u:'kg',min:0.5,par:2,step:1,sup:'米穀店さとう'},
+  beer:{n:'生ビール',u:'L',min:15,par:40,step:10,sup:'酒屋いしい'},
+  oolong:{n:'ウーロン茶',u:'L',min:3,par:8,step:2,sup:'酒屋いしい'},
+  sour:{n:'サワーの素',u:'L',min:0.6,par:2,step:1,sup:'酒屋いしい'}};
+const MENU=[
+  {id:'karaage',n:'唐揚げ定食',c:'定食',p:980,col:'#c9772b',r:{chicken:.15,rice:.25,cabbage:.05,miso:.012},fc:24},
+  {id:'shoga',n:'生姜焼き定食',c:'定食',p:950,col:'#9a5a2e',r:{pork:.13,onion:.04,rice:.25,cabbage:.05,miso:.012},fc:18},
+  {id:'sake',n:'焼き鮭定食',c:'定食',p:1050,col:'#e2785e',r:{salmon:1,rice:.25,miso:.012},fc:12},
+  {id:'oyako',n:'親子丼',c:'定食',p:880,col:'#e3b23c',r:{chicken:.1,egg:2,onion:.05,rice:.3},fc:15},
+  {id:'dashi',n:'だし巻き卵',c:'一品',p:450,col:'#f0c53a',r:{egg:3},fc:10},
+  {id:'hiyayakko',n:'冷奴',c:'一品',p:300,col:'#e9e4d4',r:{tofu:.5},fc:8},
+  {id:'potesara',n:'ポテトサラダ',c:'一品',p:380,col:'#e8d48a',r:{potato:.1},fc:9},
+  {id:'beer',n:'生ビール',c:'ドリンク',p:550,col:'#e9a91b',r:{beer:.4},fc:30},
+  {id:'oolong',n:'ウーロン茶',c:'ドリンク',p:300,col:'#8a4b1e',r:{oolong:.3},fc:14},
+  {id:'lemon',n:'レモンサワー',c:'ドリンク',p:480,col:'#d9e26a',r:{sour:.05},fc:16}];
+const M=Object.fromEntries(MENU.map(m=>[m.id,m]));
+const DAYF=[1.2,.8,.85,.9,.95,1.25,1.35];
+const PREP=[
+  {k:'p1',t:'鶏ももを切って唐揚げの下味',f:r=>[r.karaage*.15,'kg']},
+  {k:'p2',t:'親子丼用の鶏もも・玉ねぎを切る',f:r=>[r.oyako*.1,'kg']},
+  {k:'p3',t:'千切りキャベツ',f:r=>[(r.karaage+r.shoga)*.05,'kg']},
+  {k:'p4',t:'ご飯を炊く',f:r=>[((r.karaage+r.shoga+r.sake)*.25+r.oyako*.3)/.15,'合']},
+  {k:'p5',t:'味噌汁',f:r=>[r.karaage+r.shoga+r.sake,'杯']},
+  {k:'p6',t:'ポテトサラダ',f:r=>[r.potesara,'人前']}];
+const fq=(q,u)=>(u==='kg'||u==='L'||u==='合')?(Math.round(q*10)/10).toFixed(1):String(Math.ceil(q-1e-9));
+
+function seed(){
+  const now=Date.now(),min=60000;
+  return {next:6,cat:'定食',table:4,cart:{},prepDone:{p1:true},paid:41280,paidN:19,adj:0,
+    sold:{karaage:11,shoga:8,sake:5,oyako:7,dashi:4,hiyayakko:3,potesara:4,beer:12,oolong:6,lemon:5},
+    stock:{chicken:5.6,pork:2.9,salmon:15,rice:18,cabbage:2.4,onion:2.6,potato:1.3,egg:26,tofu:3,miso:1.1,beer:31,oolong:7.5,sour:1.4},
+    orders:[
+      {id:2,t:3,at:now-17*min,st:'served',items:[{m:'karaage',q:2,d:true},{m:'beer',q:2,d:true}]},
+      {id:3,t:2,at:now-12*min,st:'cook',items:[{m:'shoga',q:1,d:true},{m:'oyako',q:1,d:false},{m:'oolong',q:2,d:true}]},
+      {id:4,t:5,at:now-6*min,st:'cook',items:[{m:'karaage',q:1,d:false},{m:'dashi',q:1,d:false},{m:'lemon',q:1,d:true}]},
+      {id:5,t:7,at:now-2*min,st:'cook',items:[{m:'sake',q:1,d:false},{m:'karaage',q:1,d:false},{m:'potesara',q:1,d:false},{m:'beer',q:1,d:false}]}],
+    log:['テーブル7から注文（焼き鮭定食ほか4点）','テーブル5から注文（唐揚げ定食ほか3点）']};
+}
+const KEY='hitote-demo-v1';
+let S;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(d){
+  if(d&&d.orders){S=d;return}
+  try{const j=JSON.parse(localStorage.getItem(KEY)||'null');S=j&&j.orders?j:seed()}catch(e){S=seed()}
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* how many more of a dish can be made, given stock and what is already in the cart */
+function canMake(id){
+  const use={};
+  for(const [m,q] of Object.entries(S.cart))for(const [i,a] of Object.entries(M[m].r))use[i]=(use[i]||0)+a*q;
+  let n=Infinity;
+  for(const [i,a] of Object.entries(M[id].r))n=Math.min(n,Math.floor(((S.stock[i]||0)-(use[i]||0)+1e-9)/a));
+  return Math.max(0,n);
+}
+function dishSvg(c){return `<svg viewBox="0 0 52 52" aria-hidden="true"><ellipse cx="26" cy="31" rx="24" ry="15" fill="var(--panel)"/><ellipse cx="26" cy="29" rx="24" ry="15" fill="var(--slip)" stroke="var(--line)"/><ellipse cx="26" cy="27" rx="15" ry="9" fill="${c}"/><ellipse cx="22" cy="24" rx="6" ry="2.5" fill="#fff" opacity=".35"/></svg>`}
+
+function rOrder(){
+  $('tbl').innerHTML=Array.from({length:TABLES},(_,i)=>`<option value="${i+1}" ${S.table==i+1?'selected':''}>テーブル ${i+1}</option>`).join('');
+  $('cats').innerHTML=['定食','一品','ドリンク'].map(c=>`<button data-cat="${c}" class="${S.cat===c?'on':''}">${c}</button>`).join('');
+  $('items').innerHTML=MENU.filter(m=>m.c===S.cat).map(m=>{
+    const q=S.cart[m.id]||0,left=canMake(m.id),out=left===0&&q===0;
+    return `<div class="it">${dishSvg(m.col)}<div><div class="nm">${m.n}</div><div class="pr"><span class="num">${yen(m.p)}</span>${out?' <span class="pill p-red">品切れ</span>':left<3?` <span class="pill p-warn">残り${left+q}</span>`:''}</div></div>
+      <div class="stp"><button data-dec="${m.id}" aria-label="${m.n}を減らす" ${q?'':'disabled'}>−</button><span class="q">${q}</span><button data-inc="${m.id}" aria-label="${m.n}を増やす" ${left?'':'disabled'}>＋</button></div></div>`}).join('');
+  const n=Object.values(S.cart).reduce((a,b)=>a+b,0),sum=Object.entries(S.cart).reduce((a,[m,q])=>a+M[m].p*q,0);
+  $('send').disabled=!n;$('send').textContent=n?`${n}点を注文する　${yen(sum)}`:'料理を選んでください';
+  $('log').innerHTML=S.log.slice(0,8).map(l=>`<p>${esc(l)}</p>`).join('');
+}
+function sendOrder(){
+  const items=Object.entries(S.cart).filter(([,q])=>q>0).map(([m,q])=>({m,q,d:false}));
+  if(!items.length)return;
+  for(const it of items){for(const [i,a] of Object.entries(M[it.m].r))S.stock[i]=Math.max(0,S.stock[i]-a*it.q);S.sold[it.m]=(S.sold[it.m]||0)+it.q}
+  S.orders.push({id:S.next++,t:S.table,at:Date.now(),st:'cook',items});
+  const cnt=items.reduce((a,b)=>a+b.q,0);
+  S.log.unshift(`テーブル${S.table}から注文（${M[items[0].m].n}${cnt>1?`ほか${cnt-1}点`:''}）`);
+  S.cart={};save();render();toast('厨房に届きました');
+}
+
+function rKitchen(){
+  const open=S.orders.filter(o=>o.st==='cook').sort((a,b)=>a.at-b.at);
+  const need={};for(const o of open)for(const it of o.items)if(!it.d&&M[it.m].c!=='ドリンク')need[it.m]=(need[it.m]||0)+it.q;
+  const bk=Object.entries(need).sort((a,b)=>b[1]-a[1]);
+  $('batch').innerHTML=bk.length?bk.map(([m,q])=>`<div>${M[m].n}<b class="num">×${q}</b></div>`).join(''):'<span class="note">作るものはありません</span>';
+  $('rail').innerHTML=open.length?open.map(o=>{
+    const mn=Math.floor((Date.now()-o.at)/60000),all=o.items.every(i=>i.d);
+    return `<div class="tk ${mn>=15?'l':mn>=10?'w':''}"><h3>テーブル${o.t}<small class="num">${mn}分前・No.${o.id}</small></h3><ul>${o.items.map((it,i)=>`<li class="${it.d?'d':''}"><button data-tk="${o.id}" data-i="${i}" aria-pressed="${it.d}"><span>${M[it.m].n}</span><span class="num">×${it.q}</span></button></li>`).join('')}</ul><button class="${all?'pri':''}" data-serve="${o.id}">${all?'提供済にする':'まとめて提供済'}</button></div>`}).join(''):'<div class="empty">注文はすべて提供済です</div>';
+}
+
+let selT=null;
+function unpaid(t){return S.orders.filter(o=>o.t===t&&o.st!=='paid')}
+function rRegister(){
+  $('tables').innerHTML=Array.from({length:TABLES},(_,i)=>{const t=i+1,os=unpaid(t),sum=os.reduce((a,o)=>a+o.items.reduce((b,it)=>b+M[it.m].p*it.q,0),0),cook=os.some(o=>o.st==='cook');
+    return `<button data-t="${t}" class="${selT===t?'on':''}" ${os.length?'':'disabled'}>テーブル${t}<small class="num">${os.length?yen(sum)+(cook?'・調理中あり':''):'空席'}</small></button>`}).join('');
+  const os=selT?unpaid(selT):[];
+  if(!os.length){$('bill').innerHTML='<div class="empty">左から会計する席を選んでください</div>'}
+  else{
+    const ag={};for(const o of os)for(const it of o.items)ag[it.m]=(ag[it.m]||0)+it.q;
+    const tot=Object.entries(ag).reduce((a,[m,q])=>a+M[m].p*q,0);
+    $('bill').innerHTML=`<h2>テーブル${selT}の明細</h2><table>${Object.entries(ag).map(([m,q])=>`<tr><td>${M[m].n}</td><td class="num">×${q}</td><td class="num">${yen(M[m].p*q)}</td></tr>`).join('')}</table>
+      <div class="tot"><span>合計（税込）</span><b class="num">${yen(tot)}</b></div><p class="note" style="margin-top:-8px">うち消費税10% <span class="num">${yen(Math.floor(tot*10/110))}</span></p>
+      <div class="payrow"><label for="split">割り勘の人数<input id="split" type="number" min="1" max="20" value="1"></label><label for="recv">お預かり（円）<input id="recv" type="number" min="0" step="1" inputmode="numeric"></label></div>
+      <div class="quick"><button data-q="0">ちょうど</button><button data-q="1000">千円</button><button data-q="5000">5千円</button><button data-q="10000">1万円</button></div>
+      <div class="chg" id="chg"></div><button class="pri" id="pay" style="width:100%">会計を完了する</button>`;
+    $('bill').dataset.tot=tot;updChange();
+  }
+  const open=S.orders.filter(o=>o.st!=='paid').reduce((a,o)=>a+o.items.reduce((b,it)=>b+M[it.m].p*it.q,0),0);
+  $('kpi').innerHTML=`<div>今日の売上（会計済）<b class="num">${yen(S.paid)}</b></div><div>会計の回数<b class="num">${S.paidN}回</b></div><div>客単価<b class="num">${yen(S.paidN?S.paid/S.paidN:0)}</b></div><div>まだ会計していない分<b class="num">${yen(open)}</b></div>`;
+}
+function updChange(){
+  const tot=+$('bill').dataset.tot,n=Math.max(1,+$('split').value||1),per=Math.ceil(tot/n),rv=+$('recv').value||0;
+  $('chg').innerHTML=(n>1?`1人あたり <span class="num">${yen(per)}</span>（${n}人）<br>`:'')+(rv?(rv>=per?`おつり <span class="num">${yen(rv-per)}</span>`:`<span style="color:var(--red)">あと <span class="num">${yen(per-rv)}</span> 足りません</span>`):'お預かり金額を入れるとおつりを出します');
+}
+
+function remaining(){const r={};for(const m of MENU)r[m.id]=Math.max(0,Math.round(m.fc*DAYF[new Date().getDay()])-(S.sold[m.id]||0));return r}
+function rStock(){
+  const rem=remaining(),need={};
+  for(const m of MENU)for(const [i,a] of Object.entries(m.r))need[i]=(need[i]||0)+a*rem[m.id];
+  const day='日月火水木金土'[new Date().getDay()];
+  const short=Object.keys(ING).filter(i=>S.stock[i]<need[i]);
+  $('stockLead').textContent=`${day}曜日の売れ方から、今日あと何食出るかを見込んで計算しています。`+(short.length?`今日の営業中に足りなくなりそうなもの：${short.map(i=>ING[i].n).join('、')}。`:'今日の営業中に足りなくなるものはありません。');
+  $('stockT').innerHTML=`<thead><tr><th>材料</th><th class="r">いまの在庫</th><th class="hide-s">適正在庫まで</th><th class="r">今日の残り見込み</th><th>状態</th><th class="r">実数</th></tr></thead><tbody>`+Object.entries(ING).map(([i,g])=>{
+    const s=S.stock[i],pct=Math.min(100,s/g.par*100),st=s<need[i]?'<span class="pill p-red">今日足りない</span>':s-need[i]<g.min?'<span class="pill p-warn">発注</span>':'<span class="pill p-ok">足りている</span>';
+    return `<tr><td>${g.n}</td><td class="r num">${fq(s,g.u)} ${g.u}</td><td class="hide-s"><div class="bar"><i style="width:${pct}%;background:${s<g.min?'var(--red)':pct<60?'var(--warn)':'var(--ok)'}"></i></div></td><td class="r num">${fq(need[i],g.u)} ${g.u}</td><td>${st}</td><td class="r"><input type="number" step="${g.u==='kg'||g.u==='L'?0.1:1}" min="0" data-cnt="${i}" aria-label="${g.n}の実数" style="width:5.5em" value="${fq(s,g.u)}"></td></tr>`}).join('')+'</tbody>';
+  $('prep').innerHTML=PREP.map(p=>{const [q,u]=p.f(rem);if(q<=0)return'';const dn=!!S.prepDone[p.k];return `<label class="${dn?'dn':''}"><input type="checkbox" data-prep="${p.k}" ${dn?'checked':''}><span>${p.t}</span><b class="num">${fq(q,u)} ${u}</b></label>`}).join('')||'<p class="note">今日の仕込みは終わっています</p>';
+  const bySup={};
+  for(const [i,g] of Object.entries(ING)){const after=Math.max(0,S.stock[i]-need[i]);if(after<g.min){const q=Math.ceil((g.par-after)/g.step-1e-9)*g.step;(bySup[g.sup]=bySup[g.sup]||[]).push([g.n,q,g.u])}}
+  const tm=new Date(Date.now()+864e5),dt=`${tm.getMonth()+1}月${tm.getDate()}日`;
+  $('po').innerHTML=Object.keys(bySup).length?Object.entries(bySup).map(([sup,l],k)=>{
+    const txt=`${sup} 様\nいつもお世話になっております。食堂こはるです。\n${dt}の納品で、以下をお願いいたします。\n`+l.map(([n,q,u])=>`・${n} ${fq(q,u)}${u}`).join('\n')+'\nよろしくお願いいたします。';
+    return `<div class="po"><b>${esc(sup)}</b> <span class="pill p-warn">${l.length}品</span><pre id="po${k}">${esc(txt)}</pre><button data-copy="po${k}">文面をコピー（LINE・メール用）</button></div>`}).join(''):'<div class="empty">明日発注するものはありません</div>';
+}
+
+function rEffect(){
+  const v=k=>Math.max(0,+$(k).value||0);
+  const a=v('e1')*v('e2')*.9,b=v('e3')*v('e4')*.6,c=v('e5')*.7,day=a+b+c,mh=day*v('e6')/60,money=mh*v('e7');
+  const mx=Math.max(a,b,c,1);
+  $('effOut').innerHTML=`<span>1か月で減る作業</span><b class="num">${(Math.round(mh*10)/10).toFixed(1)}時間</b><p style="margin:4px 0 16px;font-weight:700">人件費にして約 <span class="num">${yen(money)}</span>／月（1日 <span class="num">${Math.round(day)}分</span>）</p>
+    <div class="rows">${[['注文取り',a],['会計',b],['在庫・発注',c]].map(([n,x])=>`<div><span>${n}</span><div class="bar"><i style="width:${x/mx*100}%"></i></div><span class="num">${Math.round(x)}分/日</span></div>`).join('')}</div>`;
+}
+
+const R={order:rOrder,kitchen:rKitchen,register:rRegister,stock:rStock,effect:rEffect};
+function view(){const h=location.hash.slice(1);return R[h]?h:'order'}
+function render(){
+  const v=view();
+  for(const k in R)$('v-'+k).classList.toggle('on',k===v);
+  for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.v===v);
+  R[v]();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.cat){S.cat=d.cat;save();rOrder()}
+  else if(d.inc){S.cart[d.inc]=(S.cart[d.inc]||0)+1;rOrder()}
+  else if(d.dec){S.cart[d.dec]=Math.max(0,(S.cart[d.dec]||0)-1);if(!S.cart[d.dec])delete S.cart[d.dec];rOrder()}
+  else if(b.id==='send')sendOrder();
+  else if(d.tk){const o=S.orders.find(o=>o.id==d.tk);o.items[d.i].d=!o.items[d.i].d;save();rKitchen()}
+  else if(d.serve){const o=S.orders.find(o=>o.id==d.serve);o.items.forEach(i=>i.d=true);o.st='served';S.log.unshift(`テーブル${o.t}に提供済（No.${o.id}）`);save();rKitchen();toast(`テーブル${o.t}に提供済`)}
+  else if(d.t){selT=+d.t;rRegister()}
+  else if(d.q!==undefined){const tot=+$('bill').dataset.tot,n=Math.max(1,+$('split').value||1);$('recv').value=d.q==='0'?Math.ceil(tot/n):d.q;updChange()}
+  else if(b.id==='pay'){const tot=+$('bill').dataset.tot;unpaid(selT).forEach(o=>o.st='paid');S.paid+=tot;S.paidN++;S.log.unshift(`テーブル${selT}の会計完了（${yen(tot)}）`);toast(`テーブル${selT}の会計が終わりました`);selT=null;save();rRegister()}
+  else if(d.copy){const t=$(d.copy).textContent;try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした。文面を長押しして選んでください'))}catch(err){toast('コピーできませんでした')}}
+  else if(b.id==='reset'){S=seed();selT=null;save();render();toast('見本の状態に戻しました')}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='tbl'){S.table=+t.value;save()}
+  else if(t.dataset.prep){S.prepDone[t.dataset.prep]=t.checked;save();rStock()}
+  else if(t.dataset.cnt){const v=Math.max(0,+t.value||0);S.stock[t.dataset.cnt]=v;save();rStock();toast(`${ING[t.dataset.cnt].n}の在庫を${fq(v,ING[t.dataset.cnt].u)}${ING[t.dataset.cnt].u}に直しました`)}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='split'||e.target.id==='recv')updChange();
+  else if(e.target.closest('#effF'))rEffect();
+});
+addEventListener('hashchange',render);
+const start=d=>{load(d);render();setInterval(()=>{if(view()==='kitchen')rKitchen()},30000)};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
