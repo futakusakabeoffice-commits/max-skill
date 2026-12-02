@@ -11,7 +11,8 @@ python3 video/make_lecture.py 台本.md 出力.mp4 --vertical   # 縦型 1080x19
 一緒に書き出されるもの:
 - `出力.jpg`: 1枚目を書き終えた画面（サムネイル用）
 - `出力.srt`: 字幕ファイル（`>` でナレーション文を書いたときだけ）
-- `出力.chapters.txt`: YouTube のチャプター（`[chapter]` を3つ以上付けたとき。説明欄にそのまま貼る）
+- `出力.chapters.txt`: YouTube のチャプター（`[chapter]` を3つ以上付けたとき）
+- `出力.description.txt`: YouTube の説明欄の下書き（タイトル・目次・声やフォントのクレジット・AI使用の注記）
 
 必要なもの: Python 3、numpy、Pillow、ffmpeg、`pip install pyopenjtalk-plus budoux`
 
@@ -48,6 +49,13 @@ bgm: music.mp3          ← BGM（ナレーションがあれば内蔵のピア�
 （例：「知識はいりません」は「知識入りません」と読まれるので「知識は、いりません」と読点を入れる）
 
 先頭の設定でよく使うもの: `end_screen: 12`（最後に12秒止める。YouTube の終了画面用）、`voice_speed: 1.0`（声の速さ）
+
+### 毎回の作り方（5手順）
+1. 台本を書く（`samples/lesson01_full.md` をコピーして書き換える）
+2. `--check-reading` で読み仮名を確かめ、誤読は `{表記|読み}` で直す
+3. （声を良くしたいとき）`--export-say` の文を VOICEVOX で書き出し、`voice_dir` に指定。説明欄用に `voice_credit: VOICEVOX:〇〇` も書く
+4. 見せたい画面（AIとのやり取り、編集アプリ、完成品など）をスマホで撮って `@image` / `@clip` で貼る。通知や個人情報はぼかす
+5. 書き出して、`出力.description.txt` を説明欄に貼る
 
 ### 10分程度の授業を作るとき
 - 目安は、スライド22〜26枚、ナレーション2,700〜2,900字（声の速さは標準の1.15）。

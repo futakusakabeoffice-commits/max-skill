@@ -453,8 +453,7 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
         s = Stroke("l", box, weight, kind, (x0, y0), (x1, y1))
         strokes.append(s)
 
-    y += y_off
-    # ---- 見出し
+    # ---- 見出し（位置は常に上で固定。下げるのは本文だけ）
     if slide.get("heading"):
         size = L.body * 1.45 * scale
         font = ImageFont.truetype(FONT, int(size))
@@ -471,6 +470,7 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
                            audio=slide.get("heading_audio"), pause=0.35))
         y = uy + size * 0.55
 
+    y += y_off
     # ---- 本文
     centered = False
     media_y = y
@@ -482,7 +482,8 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
                 mx0, my0, mx1, my1 = L.pad_l, y, W - L.pad_r, min(L.bottom, y + (W - L.pad_l - L.pad_r) * 0.75)
                 y = my1 + L.body * 0.5
             else:
-                mx0, my0, mx1, my1 = media_x0, media_y + L.body * 0.2, W - L.pad_r, L.bottom - L.body * 0.3
+                top_m = L.top if it.get("aspect", 4 / 3) < 1 else media_y + L.body * 0.2
+                mx0, my0, mx1, my1 = media_x0, top_m, W - L.pad_r, L.bottom - L.body * 0.1
             st = Stroke("m", (int(mx0), int(my0), int(mx1), int(my1)), 0.35, "media")
             st.media = it
             groups.append(dict(strokes=[st], say=it.get("say"), audio=it.get("audio"),
@@ -509,21 +510,23 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
             bh = size * 1.25 + pad
             y0, y1 = y + fb[1] - pad * 0.7, y + fb[1] - pad * 0.7 + bh
             bc = it.get("box_color", "blue")
-            lw = max(3, size / 15)
+            lw = max(4, size / 11)
             for k_, t in enumerate(it["flow"]):
                 bx0, bx1 = x, x + widths[k_]
+                # 人が書く順番：先に文字、あとで囲む
+                text_line(parse_inline(t, "white"), bx0 + pad, y, size, strokes)
                 chalk_line(bx0, y0, bx1, y0, bc, lw, 0.2, strokes)
                 chalk_line(bx1, y0, bx1, y1, bc, lw, 0.1, strokes)
                 chalk_line(bx1, y1, bx0, y1, bc, lw, 0.2, strokes)
                 chalk_line(bx0, y1, bx0, y0, bc, lw, 0.1, strokes)
-                text_line(parse_inline(t, "white"), bx0 + pad, y, size, strokes)
                 x = bx1
                 if k_ < n - 1:
                     ay = (y0 + y1) / 2
-                    ax0, ax1 = x + arrow * 0.18, x + arrow * 0.82
-                    chalk_line(ax0, ay, ax1, ay, "yellow", lw, 0.15, strokes)
-                    chalk_line(ax1 - size * 0.3, ay - size * 0.25, ax1, ay, "yellow", lw, 0.08, strokes)
-                    chalk_line(ax1 - size * 0.3, ay + size * 0.25, ax1, ay, "yellow", lw, 0.08, strokes)
+                    ax0, ax1 = x + arrow * 0.15, x + arrow * 0.85
+                    aw = lw * 1.5
+                    chalk_line(ax0, ay, ax1, ay, "yellow", aw, 0.15, strokes)
+                    chalk_line(ax1 - size * 0.35, ay - size * 0.3, ax1, ay, "yellow", aw, 0.08, strokes)
+                    chalk_line(ax1 - size * 0.35, ay + size * 0.3, ax1, ay, "yellow", aw, 0.08, strokes)
                     x += arrow
             y = y1 + size * 0.7
             if it.get("join") and len(groups) > (1 if slide.get("heading") else 0):
@@ -623,7 +626,7 @@ def place_slide(slide, L, scale, page_label):
     if L.vertical:
         y_off = max(0.0, (L.bottom - L.top - h) * 0.4)
     elif h < (L.bottom - L.top) * 0.6 and not has_media:
-        y_off = (L.bottom - L.top - h) * 0.22
+        y_off = (L.bottom - L.top - h) * 0.2
     return layout_slide(slide, L, scale, page_label, y_off)
 
 
@@ -773,57 +776,70 @@ def build_sfx(timeline, total, rng, sweeps=7):
 
 
 def builtin_bgm(seconds, seed=5):
-    """著作権の心配がない、やわらかいピアノ風のBGMをその場で作る（80BPM・4小節のくり返し）。"""
+    """著作権の心配がない、やわらかいピアノ風のBGMをその場で作る。
+    80BPM・16小節で1周し、8小節ごとに伴奏の型や音域を変えて単調さを減らす。"""
     bpm = 80
     beat = 60 / bpm
-    # C - Am - F - G（各1小節）
-    chords = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]]
     bar = beat * 4
-    loop = np.zeros(int(SR * bar * 4) + SR * 3)
+    prog = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67],   # C Am F G
+            [52, 55, 60, 64], [57, 60, 64, 69], [50, 53, 57, 62], [55, 59, 62, 67],   # Em Am Dm G
+            [53, 57, 60, 65], [55, 59, 62, 67], [52, 55, 60, 64], [57, 60, 64, 69],   # F G Em Am
+            [50, 53, 57, 62], [55, 59, 62, 67], [53, 57, 60, 65], [55, 59, 62, 65]]   # Dm G F G7
+    patterns = [[0, 2, 1, 3, 2, 1, 3, 2], [0, 1, 2, 3, 2, 1, 2, 3],
+                [1, 3, 2, 3, 0, 3, 2, 3], [0, 2, 3, 2, 1, 2, 3, 1]]
+    n_bars = len(prog)
+    L = int(SR * bar * n_bars)
+    loop = np.zeros(L + SR * 3)
     rng = np.random.default_rng(seed)
 
     def note(midi, dur, amp):
         f = 440 * 2 ** ((midi - 69) / 12)
         n = int(SR * dur)
         t = np.arange(n) / SR
-        env = np.exp(-t / (dur * 0.45)) * np.minimum(1, t / 0.008)
-        tone = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t) * np.exp(-t / 0.3) \
-            + 0.12 * np.sin(6 * np.pi * f * t) * np.exp(-t / 0.15)
+        env = np.exp(-t / (dur * 0.45)) * np.minimum(1, t / 0.006)
+        tone = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(4 * np.pi * f * t) * np.exp(-t / 0.3) \
+            + 0.1 * np.sin(6 * np.pi * f * t) * np.exp(-t / 0.12)
         return tone * env * amp
 
-    pattern = [0, 2, 1, 3, 2, 1, 3, 2]  # 8分音符のアルペジオ
-    for b, ch in enumerate(chords):
-        t0 = b * bar
-        bass = note(ch[0] - 12, bar * 0.95, 0.5)
+    def put(x, t0):
         i = int(t0 * SR)
-        loop[i:i + len(bass)] += bass
-        for k, idx in enumerate(pattern):
-            nt = note(ch[idx] + (12 if k == 7 else 0), beat * 1.6, 0.22 * rng.uniform(0.8, 1.0))
-            i = int((t0 + k * beat / 2 + rng.uniform(0, 0.01)) * SR)
-            loop[i:i + len(nt)] += nt
-    L = int(SR * bar * 4)
+        loop[i:i + len(x)] += x[: len(loop) - i]
+
+    for b, ch in enumerate(prog):
+        t0 = b * bar
+        section = b // 4
+        pat = patterns[section % len(patterns)]
+        if section != 1:  # 2つ目の4小節はベースを抜いて軽く
+            put(note(ch[0] - 12, bar * 0.95, 0.45), t0)
+        octave = 12 if section == 2 else 0
+        for k, idx in enumerate(pat):
+            if section == 3 and k % 4 == 3:
+                continue  # 休符で息つぎ
+            nt = note(ch[idx] + octave, beat * 1.5, 0.2 * rng.uniform(0.75, 1.0))
+            put(nt, t0 + k * beat / 2 + rng.uniform(0, 0.012))
+        if b % 4 == 3:  # 4小節ごとに高い音を1つ
+            put(note(ch[3] + 12, beat * 2, 0.1), t0 + beat * 3)
     tail = loop[L:]
     loop = loop[:L].copy()
     loop[: len(tail)] += tail  # くり返しのつなぎ目を自然に
     reps = int(seconds * SR / L) + 2
     out = np.tile(loop, reps)[: int(seconds * SR)]
-    # ふわっとしたこもり（簡単なローパス）
-    out = np.convolve(out, np.ones(6) / 6, "same")
     return out / max(1e-6, np.abs(out).max())
 
 
-def duck_gain(voice, base, duck=0.4):
+def duck_gain(voice, base, duck=0.3):
     """話している間だけ BGM を下げる音量カーブ。"""
     hop = SR // 100
     n = len(voice) // hop + 1
     env = np.array([np.abs(voice[i * hop:(i + 1) * hop]).max() if i * hop < len(voice) else 0
                     for i in range(n)])
-    active = (np.convolve(env > 0.02, np.ones(30), "same") > 0).astype(float)
+    # 文と文の短い間では戻さない（約0.7秒続けて無音のときだけ戻す）
+    active = (np.convolve(env > 0.02, np.ones(70), "same") > 0).astype(float)
     g = np.empty(n)
     cur = 1.0
     for i in range(n):
         tgt = duck if active[i] else 1.0
-        rate = 0.12 if tgt < cur else 0.03  # 下げるのは速く、戻すのはゆっくり
+        rate = 0.12 if tgt < cur else 0.008  # 下げるのは速く、戻すのはゆっくり
         cur += (tgt - cur) * rate
         g[i] = cur
     return np.repeat(g, hop)[: len(voice)] * base
@@ -985,6 +1001,9 @@ def make_media(item, box, base_dir, fps, seed):
     else:
         img = Image.open(path).convert("RGB")
         sw, sh = img.size
+    phone = sh > sw  # 縦長はスマホの画面のように見せる
+    if phone:
+        border = max(10, int(bw * 0.035))
     k = min((bw - border * 2 - 16) / sw, (bh - border * 2 - 16) / sh)
     cw, ch = int(sw * k) // 2 * 2, int(sh * k) // 2 * 2
     fw, fh = cw + border * 2, ch + border * 2
@@ -998,11 +1017,17 @@ def make_media(item, box, base_dir, fps, seed):
     sh_ = sh_.filter(ImageFilter.GaussianBlur(9))
     frame.putalpha(sh_)
     d = ImageDraw.Draw(frame)
-    d.rectangle((pad, pad, pad + fw - 1, pad + fh - 1), fill=(244, 242, 236, 255))
-    mag = max(10, border * 1.3)
-    for mx, col in [(pad + fw * 0.18, (220, 70, 70)), (pad + fw * 0.82, (60, 120, 210))]:
-        d.ellipse((mx - mag, pad - mag * 0.6, mx + mag, pad + mag * 1.4), fill=col + (255,))
-        d.ellipse((mx - mag * 0.45, pad - mag * 0.3, mx, pad + mag * 0.2), fill=(255, 255, 255, 120))
+    if phone:  # 黒い縁・角丸のスマホ
+        d.rounded_rectangle((pad, pad, pad + fw - 1, pad + fh - 1), radius=int(border * 1.8),
+                            fill=(22, 22, 26, 255), outline=(90, 90, 96, 255), width=2)
+        d.rounded_rectangle((pad + fw * 0.38, pad + border * 0.3, pad + fw * 0.62, pad + border * 0.75),
+                            radius=int(border * 0.3), fill=(8, 8, 10, 255))
+    else:  # マグネットで留めた写真
+        d.rectangle((pad, pad, pad + fw - 1, pad + fh - 1), fill=(244, 242, 236, 255))
+        mag = max(10, border * 1.3)
+        for mx, col in [(pad + fw * 0.18, (220, 70, 70)), (pad + fw * 0.82, (60, 120, 210))]:
+            d.ellipse((mx - mag, pad - mag * 0.6, mx + mag, pad + mag * 1.4), fill=col + (255,))
+            d.ellipse((mx - mag * 0.45, pad - mag * 0.3, mx, pad + mag * 0.2), fill=(255, 255, 255, 120))
     base = np.asarray(frame).astype(np.float32)
     m = dict(x=ox - pad, y=oy - pad, base=base, inner=(pad + border, pad + border, cw, ch),
              cx=ox + fw / 2, kind=item.get("kind", "image"))
@@ -1316,12 +1341,12 @@ def render(lesson, out, base_dir):
                        a[1] + (b[1] - a[1]) * u - math.sin(u * math.pi) * H * 0.02)
             else:
                 # 説明している間は、チョークを文字から少し離して軽く揺らす。長いときはチョーク受けへ
-                tray = gap > 4.0
+                tray = gap > 1.5
                 rest = (W * 0.86, H * 0.985) if tray else \
-                    (min(W * 0.95, a[0] + W * 0.04), min(H * 0.95, a[1] + H * 0.12))
+                    (min(W * 0.88, a[0] + W * 0.03), min(H * 0.85, a[1] + H * 0.06))
                 since, until = lt - end_t, next_start.start - lt
-                if since < 0.45:
-                    u = smoothstep(0, 1, since / 0.45)
+                if since < 0.5:
+                    u = smoothstep(0, 1, since / 0.5)
                     pen = (a[0] + (rest[0] - a[0]) * u, a[1] + (rest[1] - a[1]) * u)
                 elif until < 0.7:
                     u = smoothstep(0, 1, 1 - until / 0.7)
@@ -1424,6 +1449,24 @@ def render(lesson, out, base_dir):
         with open(stem + ".chapters.txt", "w", encoding="utf-8") as f:
             for a, title in chapters:
                 f.write(f"{fmt_clock(a)} {title}\n")
+
+    # ---- 説明欄の下書き（YouTube にそのまま貼れる）
+    desc = []
+    if lesson.get("title"):
+        desc += [lesson["title"], ""]
+    if lesson.get("description"):
+        desc += [lesson["description"], ""]
+    if len(chapters) >= 3:
+        desc += ["■ 目次"] + [f"{fmt_clock(a)} {t}" for a, t in chapters] + [""]
+    credits = []
+    if has_voice and not lesson.get("voice_dir") and lesson.get("voice", "openjtalk") == "openjtalk":
+        credits.append('音声合成: Open JTalk / HTS Voice "Mei" (c) Nagoya Institute of Technology (CC BY 3.0)')
+    if lesson.get("voice_credit"):
+        credits.append(lesson["voice_credit"])
+    credits.append("フォント: Klee One (SIL Open Font License 1.1)")
+    desc += ["■ クレジット"] + credits + ["", "※ この動画は、AIによる音声合成と自動生成の映像を使って作っています。"]
+    with open(stem + ".description.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(desc) + "\n")
 
     # ---- 音：チョーク音・黒板消し音・ナレーションを1本にまとめる
     timeline = []
