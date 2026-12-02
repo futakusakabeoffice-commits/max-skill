@@ -100,11 +100,11 @@ bgm: music.mp3          ← BGM（ナレーションがあれば内蔵のピア�
 必要なもの（合成音声と改行位置の判定）: `pip install pyopenjtalk-plus budoux`
 
 ## サンプル
-- `samples/lesson01_full.md`: 横型の授業・約10分（22枚、8章）
+- `samples/lesson01_full.md`: 横型の授業・約10分（28枚、14章）
 - `samples/ai_video_lesson.md`: 横型の授業・約1分（4枚）
 - `samples/shorts_sample.md`: 縦型のショート（3枚）
 
-どちらもナレーション入り。
+どれもナレーション入り。
 
 ## フォント
 Klee One（SIL Open Font License 1.1、`fonts/OFL-KleeOne.txt`）。動画への使用・商用利用ができます。
