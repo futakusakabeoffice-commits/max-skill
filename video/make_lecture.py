@@ -127,8 +127,22 @@ def chalk_texture(H, W, seed):
 
 
 # ================================================================ 台本の読み込み
+READING = re.compile(r"\{([^{}|]+)\|([^{}]+)\}")
+
+
+def display_text(t):
+    """{表記|読み} → 表記"""
+    return READING.sub(r"\1", t)
+
+
+def speech_text(t):
+    """{表記|読み} → 読み（合成音声に渡す文）"""
+    return READING.sub(r"\2", t)
+
+
 def parse_inline(text, base):
     """**黄色**  ==ピンク==  __水色__ の色指定を (文字, 色) の列にする。"""
+    text = display_text(text)
     out, color = [], base
     tokens = re.split(r"(\*\*|==|__)", text)
     state = None
@@ -143,7 +157,7 @@ def parse_inline(text, base):
 
 
 def plain(text):
-    return re.sub(r"\*\*|==|__", "", text)
+    return re.sub(r"\*\*|==|__", "", display_text(text))
 
 
 def load_markdown(path):
@@ -186,6 +200,9 @@ def load_markdown(path):
                 parts = opt.split()
                 if parts[0] == "instant":
                     slide["instant"] = True
+                elif parts[0] == "thumbnail":  # 動画には入れず、サムネイル画像だけ作る
+                    slide["thumbnail"] = True
+                    slide["instant"] = True
                 elif parts[0] == "chapter":  # [chapter] / [chapter タイトル]
                     slide["chapter"] = " ".join(parts[1:]) or True
                 elif len(parts) > 1:
@@ -205,6 +222,16 @@ def load_markdown(path):
             else:
                 slide["heading_say"] = (slide.get("heading_say", "") + s[2:]).strip()
             continue
+        if s.startswith("@image ") or s.startswith("@clip "):
+            # @image 画像.png  /  @clip 動画.mp4 3-9 （3秒目から9秒目まで）
+            kind, rest = s.split(" ", 1)
+            parts = rest.strip().split()
+            item = {"text": "", "media": parts[0], "kind": kind[1:]}
+            if kind == "@clip" and len(parts) > 1 and "-" in parts[1]:
+                a, b = parts[1].split("-")
+                item["range"] = (float(a), float(b))
+            slide["items"].append(item)
+            continue
         if s.startswith("@audio "):
             if slide["items"]:
                 slide["items"][-1]["audio"] = s[7:].strip()
@@ -215,6 +242,8 @@ def load_markdown(path):
             slide["heading"] = s[2:]
         elif s.startswith("+ "):
             slide["items"].append({"text": s[2:], "color": "orange", "size": "L"})
+        elif s.startswith("-> "):  # 流れ図： -> A | B | C
+            slide["items"].append({"text": "", "flow": [x.strip() for x in s[3:].split("|")]})
         elif s.startswith("- "):
             slide["items"].append({"text": s[2:], "indent": 1})
         elif s.startswith("! "):
@@ -368,6 +397,12 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
     groups = []  # [{strokes, audio, say, pause}]
     track = 0.94
     maxw = W - L.pad_l - L.pad_r
+    has_media = any(isinstance(it, dict) and it.get("media") for it in slide.get("items", []))
+    if has_media:  # 写真・動画は右側に貼る。文字は左側に書く
+        media_x0 = L.pad_l + maxw * (0.5 if not L.vertical else 0.0)
+        maxw_text = maxw * 0.47 if not L.vertical else maxw
+    else:
+        maxw_text = maxw
     y = L.top
     rng = np.random.default_rng(len(slide.get("heading", "")) + 7)
 
@@ -375,8 +410,12 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
         font = ImageFont.truetype(FONT, int(size))
         cx = x
         bottom = y
+        prev = ""
         for ch, col in chars:
             cw = font.getlength(ch)
+            if prev == "・" and ch in "「『（":  # 「・「」の二重の空きを詰める
+                cx -= cw * 0.45
+            prev = ch
             if ch.strip():
                 td.text((cx, y), ch, font=font, fill=CHALK[col] + (255,))
                 bb = td.textbbox((cx, y), ch, font=font)
@@ -426,9 +465,65 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
 
     # ---- 本文
     centered = False
+    media_y = y
     for it in slide.get("items", []):
         if isinstance(it, str):
             it = {"text": it}
+        if it.get("media"):  # 写真・動画（マグネットで留めた写真の見た目）
+            if L.vertical:
+                mx0, my0, mx1, my1 = L.pad_l, y, W - L.pad_r, min(L.bottom, y + (W - L.pad_l - L.pad_r) * 0.75)
+                y = my1 + L.body * 0.5
+            else:
+                mx0, my0, mx1, my1 = media_x0, media_y + L.body * 0.2, W - L.pad_r, L.bottom - L.body * 0.3
+            st = Stroke("m", (int(mx0), int(my0), int(mx1), int(my1)), 0.35, "media")
+            st.media = it
+            groups.append(dict(strokes=[st], say=it.get("say"), audio=it.get("audio"),
+                               pause=it.get("pause", 0.5)))
+            continue
+        if it.get("flow"):  # 流れ図：箱を矢印でつなぐ
+            size = L.body * scale * 0.95
+            font = ImageFont.truetype(FONT, int(size))
+            n = len(it["flow"])
+            arrow = size * 1.6
+            pad = size * 0.45
+            widths = [font.getlength(display_text(t)) * track + pad * 2 for t in it["flow"]]
+            total_w = sum(widths) + arrow * (n - 1)
+            if total_w > maxw_text:  # 入りきらないときは小さくする
+                k = maxw_text / total_w
+                size *= k
+                font = ImageFont.truetype(FONT, int(size))
+                arrow, pad = arrow * k, pad * k
+                widths = [w * k for w in widths]
+                total_w = maxw_text
+            x = L.pad_l + (maxw_text - total_w) / 2
+            fb = font.getbbox("あ")
+            strokes = []
+            bh = size * 1.25 + pad
+            y0, y1 = y + fb[1] - pad * 0.7, y + fb[1] - pad * 0.7 + bh
+            bc = it.get("box_color", "blue")
+            lw = max(3, size / 15)
+            for k_, t in enumerate(it["flow"]):
+                bx0, bx1 = x, x + widths[k_]
+                chalk_line(bx0, y0, bx1, y0, bc, lw, 0.2, strokes)
+                chalk_line(bx1, y0, bx1, y1, bc, lw, 0.1, strokes)
+                chalk_line(bx1, y1, bx0, y1, bc, lw, 0.2, strokes)
+                chalk_line(bx0, y1, bx0, y0, bc, lw, 0.1, strokes)
+                text_line(parse_inline(t, "white"), bx0 + pad, y, size, strokes)
+                x = bx1
+                if k_ < n - 1:
+                    ay = (y0 + y1) / 2
+                    ax0, ax1 = x + arrow * 0.18, x + arrow * 0.82
+                    chalk_line(ax0, ay, ax1, ay, "yellow", lw, 0.15, strokes)
+                    chalk_line(ax1 - size * 0.3, ay - size * 0.25, ax1, ay, "yellow", lw, 0.08, strokes)
+                    chalk_line(ax1 - size * 0.3, ay + size * 0.25, ax1, ay, "yellow", lw, 0.08, strokes)
+                    x += arrow
+            y = y1 + size * 0.7
+            if it.get("join") and len(groups) > (1 if slide.get("heading") else 0):
+                groups[-1]["strokes"] += strokes
+            else:
+                groups.append(dict(strokes=strokes, say=it.get("say"), audio=it.get("audio"),
+                                   pause=it.get("pause", 0.5)))
+            continue
         sz = it.get("size", "M")
         size = L.body * scale * (SIZES[sz] if isinstance(sz, str) else sz / 0.072)
         font = ImageFont.truetype(FONT, int(size))
@@ -444,7 +539,7 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
         if it.get("box"):
             indent += size * 0.35
         x = L.pad_l + indent
-        lines = wrap_chars(chars, font, maxw - indent - (size * 0.4 if it.get("box") else 0), track)
+        lines = wrap_chars(chars, font, maxw_text - indent - (size * 0.4 if it.get("box") else 0), track)
         strokes = []
         top_y = y
         right = x
@@ -459,7 +554,7 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
             r, b = text_line(line, lx, y, size, strokes)
             spans.append((lx, r, b))
             right, bottom = max(right, r), b
-            y += size * 1.38
+            y += size * 1.3
         if it.get("underline"):
             for lx, r, b in spans:  # 行ごとに下線
                 uy = b + size * 0.12
@@ -477,7 +572,7 @@ def layout_slide(slide, L, scale, page_label=None, y_off=0.0):
             chalk_line(x1, y1, x0, y1, bc, w, 0.25, strokes)
             chalk_line(x0, y1, x0, y0, bc, w, 0.14, strokes)
             y = y1 + size * 0.45
-        y += size * it.get("gap", 0.3)
+        y += size * it.get("gap", 0.22)
         if it.get("join") and len(groups) > (1 if slide.get("heading") else 0):
             groups[-1]["strokes"] += strokes  # 前の行と同じナレーションで書く
         else:
@@ -511,11 +606,15 @@ def max_scale(slide, L):
 
 
 def place_slide(slide, L, scale, page_label):
-    """縦型は、板書のかたまりを安全領域の上下中央より少し上に置く。"""
+    """縦型は、板書のかたまりを安全領域の上下中央より少し上に置く。
+    横型も、板書が少ないときは少し下げて、黒板の下が空きすぎないようにする。"""
     y_off = 0.0
+    h = layout_slide(slide, L, scale)[4] - L.top
+    has_media = any(isinstance(it, dict) and it.get("media") for it in slide.get("items", []))
     if L.vertical:
-        h = layout_slide(slide, L, scale)[4] - L.top
         y_off = max(0.0, (L.bottom - L.top - h) * 0.4)
+    elif h < (L.bottom - L.top) * 0.6 and not has_media:
+        y_off = (L.bottom - L.top - h) * 0.22
     return layout_slide(slide, L, scale, page_label, y_off)
 
 
@@ -579,19 +678,28 @@ def paste_chalk(frame, sprite, tip, x, y):
     paste_sprite(frame, sprite, x - tip[0], y - tip[1])
 
 
-def eraser_path(er, W, H):
-    """0..1 の進み具合 → 黒板消しの中心。縦に往復しながら右へ。"""
+def erase_sweeps(W, H, var=0):
+    return max(4, math.ceil(1.1 * W / (min(W, H) * 0.26 * 0.8))) + (var % 3) - 1
+
+
+def eraser_path(er, W, H, var=0):
+    """0..1 の進み具合 → 黒板消しの中心。上下に1往復するごとに右へずれる。
+    var でスライドごとに往復回数・振れ方を少し変える。"""
     ew = min(W, H) * 0.26
-    sweeps = max(4, math.ceil(1.1 * W / (ew * 0.8)))
-    x = W * (-0.03 + 1.1 * er)
-    ph = (er * sweeps) % 2
-    tri = ph if ph < 1 else 2 - ph
+    sweeps = erase_sweeps(W, H, var)
+    k = er * sweeps
+    step = math.floor(k)
+    frac = k - step
+    # 往復の終わり際に次の列へ移る（拭き残しの三角形を作らない）
+    shift = smoothstep(0.75, 1.0, frac)
+    x = -0.03 * W + (step + float(shift)) * (1.1 * W / sweeps) + ew * 0.35
+    tri = frac * 2 if frac < 0.5 else 2 - frac * 2
     tri = tri * tri * (3 - 2 * tri)
-    y = H * (0.08 + 0.84 * tri)
+    if step % 2 == 1:
+        tri = 1 - tri
+    wob = 0.015 * math.sin(var * 1.7 + k * 2.1)
+    y = H * (0.03 + 0.94 * tri + wob)
     return x, y
-
-
-ERASE_SWEEPS = lambda W, H: max(4, math.ceil(1.1 * W / (min(W, H) * 0.26 * 0.8)))
 
 
 # ================================================================ 音（チョーク・黒板消し）
@@ -645,13 +753,71 @@ def build_sfx(timeline, total, rng, sweeps=7):
             i = int(t0 * SR)
             out[i:i + n] += (hp * env * g)[: len(out) - i] * 0.06
         elif kind == "erase":
-            s = eraser_sound(rng, dur, sweeps)
+            sw = sweeps(t0) if callable(sweeps) else sweeps
+            s = eraser_sound(rng, dur, sw) * rng.uniform(0.85, 1.1)
             i = int(t0 * SR)
-            out[i:i + len(s)] += s[: len(out) - i] * 0.12 * min(1.0, dur / 1.7)
+            out[i:i + len(s)] += s[: len(out) - i] * 0.2 * min(1.0, dur / 1.3)
     # 教室の空気感（ごく小さいノイズ）で完全な無音をなくす
     room = np.convolve(rng.normal(0, 1, len(out)), np.ones(60) / 60, "same")
-    out += room * 0.012
+    out += room * 0.035
     return out
+
+
+def builtin_bgm(seconds, seed=5):
+    """著作権の心配がない、やわらかいピアノ風のBGMをその場で作る（80BPM・4小節のくり返し）。"""
+    bpm = 80
+    beat = 60 / bpm
+    # C - Am - F - G（各1小節）
+    chords = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]]
+    bar = beat * 4
+    loop = np.zeros(int(SR * bar * 4) + SR * 3)
+    rng = np.random.default_rng(seed)
+
+    def note(midi, dur, amp):
+        f = 440 * 2 ** ((midi - 69) / 12)
+        n = int(SR * dur)
+        t = np.arange(n) / SR
+        env = np.exp(-t / (dur * 0.45)) * np.minimum(1, t / 0.008)
+        tone = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t) * np.exp(-t / 0.3) \
+            + 0.12 * np.sin(6 * np.pi * f * t) * np.exp(-t / 0.15)
+        return tone * env * amp
+
+    pattern = [0, 2, 1, 3, 2, 1, 3, 2]  # 8分音符のアルペジオ
+    for b, ch in enumerate(chords):
+        t0 = b * bar
+        bass = note(ch[0] - 12, bar * 0.95, 0.5)
+        i = int(t0 * SR)
+        loop[i:i + len(bass)] += bass
+        for k, idx in enumerate(pattern):
+            nt = note(ch[idx] + (12 if k == 7 else 0), beat * 1.6, 0.22 * rng.uniform(0.8, 1.0))
+            i = int((t0 + k * beat / 2 + rng.uniform(0, 0.01)) * SR)
+            loop[i:i + len(nt)] += nt
+    L = int(SR * bar * 4)
+    tail = loop[L:]
+    loop = loop[:L].copy()
+    loop[: len(tail)] += tail  # くり返しのつなぎ目を自然に
+    reps = int(seconds * SR / L) + 2
+    out = np.tile(loop, reps)[: int(seconds * SR)]
+    # ふわっとしたこもり（簡単なローパス）
+    out = np.convolve(out, np.ones(6) / 6, "same")
+    return out / max(1e-6, np.abs(out).max())
+
+
+def duck_gain(voice, base, duck=0.4):
+    """話している間だけ BGM を下げる音量カーブ。"""
+    hop = SR // 100
+    n = len(voice) // hop + 1
+    env = np.array([np.abs(voice[i * hop:(i + 1) * hop]).max() if i * hop < len(voice) else 0
+                    for i in range(n)])
+    active = (np.convolve(env > 0.02, np.ones(30), "same") > 0).astype(float)
+    g = np.empty(n)
+    cur = 1.0
+    for i in range(n):
+        tgt = duck if active[i] else 1.0
+        rate = 0.12 if tgt < cur else 0.03  # 下げるのは速く、戻すのはゆっくり
+        cur += (tgt - cur) * rate
+        g[i] = cur
+    return np.repeat(g, hop)[: len(voice)] * base
 
 
 def write_wav(path, x):
@@ -675,7 +841,7 @@ def srt_time(t):
 
 
 def subtitle_image(text, W, H, vertical):
-    size = int(W * 0.052) if vertical else int(H * 0.045)
+    size = int(W * 0.062) if vertical else int(H * 0.045)
     font = ImageFont.truetype(FONT, size)
     maxw = W * (0.8 if vertical else 0.7)
     lines = ["".join(c for c, _ in l) for l in wrap_chars([(c, None) for c in text], font, maxw, 1.0)][:2]
@@ -684,7 +850,7 @@ def subtitle_image(text, W, H, vertical):
     bw, bh = int(lw + pad * 2), int(len(lines) * size * 1.35 + pad * 1.4)
     im = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=int(size * 0.3), fill=(0, 0, 0, 120))
+    d.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=int(size * 0.3), fill=(0, 0, 0, 150))
     for i, l in enumerate(lines):
         x = (bw - font.getlength(l)) / 2
         y = pad * 0.6 + i * size * 1.35
@@ -714,7 +880,8 @@ def trim_silence(src, dst):
 
 def tts_openjtalk(text, path, speed, pitch):
     import pyopenjtalk
-    x, sr = pyopenjtalk.tts(plain(text).replace("|", ""), speed=speed, half_tone=pitch)
+    x, sr = pyopenjtalk.tts(re.sub(r"\*\*|==|__", "", speech_text(text)).replace("|", ""),
+                            speed=speed, half_tone=pitch)
     x = x / max(1e-6, np.abs(x).max()) * 0.85
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
@@ -744,7 +911,7 @@ def prepare_voice(lesson, base_dir, out):
             print(f"警告: ナレーション文は{len(items)}個、音声ファイルは{len(files)}個です。"
                   "順番に割り当てます", file=sys.stderr)
     engine = lesson.get("voice", "openjtalk")
-    speed = float(lesson.get("voice_speed", 1.1))
+    speed = float(lesson.get("voice_speed", 1.15))
     pitch = float(lesson.get("voice_pitch", 0.0))
     for n, (d, sk, ak) in enumerate(items):
         src = None
@@ -790,6 +957,80 @@ def paste_chalk_u8(frame, sprite, shadow, tip, x, y):
     paste_u8(frame, sprite, x - tip[0], y - tip[1])
 
 
+def probe_size(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=width,height", "-of", "csv=p=0", path],
+                         capture_output=True, text=True, check=True)
+    w, h = out.stdout.strip().split("\n")[0].split(",")[:2]
+    return int(w), int(h)
+
+
+def make_media(item, box, base_dir, fps, seed):
+    """写真・動画を、白い縁・影・マグネットつきの「黒板に貼った写真」にする。"""
+    path = os.path.join(base_dir, item["media"])
+    bx0, by0, bx1, by1 = box
+    bw, bh = bx1 - bx0, by1 - by0
+    border = max(8, int(min(bw, bh) * 0.025))
+    if item.get("kind") == "clip":
+        sw, sh = probe_size(path)
+    else:
+        img = Image.open(path).convert("RGB")
+        sw, sh = img.size
+    k = min((bw - border * 2 - 16) / sw, (bh - border * 2 - 16) / sh)
+    cw, ch = int(sw * k) // 2 * 2, int(sh * k) // 2 * 2
+    fw, fh = cw + border * 2, ch + border * 2
+    ox = bx0 + (bw - fw) / 2
+    oy = by0 + (bh - fh) / 2
+    # 影 + 白い縁 + マグネット
+    pad = 30
+    frame = Image.new("RGBA", (fw + pad * 2, fh + pad * 2), (0, 0, 0, 0))
+    sh_ = Image.new("L", frame.size, 0)
+    ImageDraw.Draw(sh_).rectangle((pad + 6, pad + 10, pad + fw + 6, pad + fh + 10), fill=110)
+    sh_ = sh_.filter(ImageFilter.GaussianBlur(9))
+    frame.putalpha(sh_)
+    d = ImageDraw.Draw(frame)
+    d.rectangle((pad, pad, pad + fw - 1, pad + fh - 1), fill=(244, 242, 236, 255))
+    mag = max(10, border * 1.3)
+    for mx, col in [(pad + fw * 0.18, (220, 70, 70)), (pad + fw * 0.82, (60, 120, 210))]:
+        d.ellipse((mx - mag, pad - mag * 0.6, mx + mag, pad + mag * 1.4), fill=col + (255,))
+        d.ellipse((mx - mag * 0.45, pad - mag * 0.3, mx, pad + mag * 0.2), fill=(255, 255, 255, 120))
+    base = np.asarray(frame).astype(np.float32)
+    m = dict(x=ox - pad, y=oy - pad, base=base, inner=(pad + border, pad + border, cw, ch),
+             cx=ox + fw / 2, kind=item.get("kind", "image"))
+    if m["kind"] == "clip":
+        a, b = item.get("range", (0.0, 8.0))
+        out = subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-ss", str(a), "-t", str(b - a), "-i", path,
+             "-vf", f"scale={cw}:{ch},fps={fps}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+            capture_output=True, check=True)
+        m["frames"] = np.frombuffer(out.stdout, np.uint8).reshape(-1, ch, cw, 3)
+    else:
+        m["frames"] = np.asarray(img.resize((cw, ch), Image.LANCZOS))[None]
+    return m
+
+
+def draw_media(frame, m, t_since, appear=0.35, fps=30):
+    """貼った写真・動画を描く。t_since は貼ってからの秒数。"""
+    r = min(1.0, max(0.0, t_since / appear))
+    e = 1 - (1 - r) ** 3
+    dy = (1 - e) * -40
+    spr = m["base"].copy()
+    if r < 1:
+        spr[..., 3] *= e
+    paste_u8(frame, spr, m["x"], m["y"] + dy)
+    fi_ = min(len(m["frames"]) - 1, int(max(0.0, t_since) * fps))
+    ix, iy, cw, ch = m["inner"]
+    x0, y0 = int(m["x"] + ix), int(m["y"] + iy + dy)
+    H, W = frame.shape[:2]
+    if 0 <= y0 and y0 + ch <= H and 0 <= x0 and x0 + cw <= W:
+        img = m["frames"][fi_]
+        if r < 1:
+            reg = frame[y0:y0 + ch, x0:x0 + cw].astype(np.float32)
+            frame[y0:y0 + ch, x0:x0 + cw] = (reg * (1 - e) + img * e).astype(np.uint8)
+        else:
+            frame[y0:y0 + ch, x0:x0 + cw] = img
+
+
 def fmt_clock(t):
     t = int(t)
     return f"{t // 3600}:{t // 60 % 60:02d}:{t % 60:02d}" if t >= 3600 else f"{t // 60}:{t % 60:02d}"
@@ -831,7 +1072,9 @@ def render(lesson, out, base_dir):
     cshadow[..., :3] = 0
     cshadow[..., 3] *= 0.3
     es, ew, eh = eraser_sprite(W, H)
-    erase_t = float(lesson.get("erase_time", 1.0 if vertical else 2.0))
+    erase_t = float(lesson.get("erase_time", 1.0 if vertical else 1.3))
+    thumb_slides = [sl for sl in lesson["slides"] if sl.get("thumbnail")]
+    lesson["slides"] = [sl for sl in lesson["slides"] if not sl.get("thumbnail")]
     slides = lesson["slides"]
     n_sl = len(slides)
     show_pages = lesson.get("page_numbers", n_sl > 1 and not vertical)
@@ -883,7 +1126,7 @@ def render(lesson, out, base_dir):
             for s, bd in zip(g["strokes"], base_durs):
                 s.start = t if not instant else 0.0
                 s.dur = bd * factor if not instant else 0.0
-                if not instant:
+                if not instant and s.kind != "media":
                     timeline.append(("char" if s.kind == "char" else "line", t, s.dur))
                     t += s.dur + s.gap / speed * factor
             if instant:  # 板書は最初からあるが、ナレーションは順に流す
@@ -891,13 +1134,13 @@ def render(lesson, out, base_dir):
             else:
                 g_end = max(t, g_start + adur) + (0.35 if adur else g["pause"] / speed)
             if g.get("say"):
-                srt.append([g_start, max(g_end, g_start + adur) - 0.05, g["say"]])
+                srt.append([g_start, max(g_end, g_start + adur) - 0.05, g["say"], g])
             g["start"] = g_start
             t = g_end
         for s in pstrokes:
             s.start, s.dur = 0.0, 0.0
         any_voice = any(g.get("audio") for g in groups)
-        default_hold = 1.2 if any_voice else (1.5 if vertical else 2.2)
+        default_hold = 0.5 if any_voice else (1.5 if vertical else 2.2)
         hold = float(slide.get("hold", default_hold))
         if instant and not any_voice:
             hold = float(slide.get("hold", 3.0))
@@ -913,13 +1156,24 @@ def render(lesson, out, base_dir):
         t += p["dur"] + (erase_t if i < len(plan) - 1 else 0)
     total = t + 0.3
     nframes = int(total * fps)
+    # 次のスライドの最初のナレーションは、黒板消しの途中から話し始める
+    lead_t = float(lesson.get("voice_lead", erase_t * 0.6))
+    for i, p in enumerate(plan):
+        if i == 0:
+            continue
+        for g in p["groups"]:
+            if g.get("audio"):
+                if g["start"] < 1.0:
+                    g["lead"] = lead_t
+                break
     print(f"動画の長さ: {fmt_clock(total)}（{n_sl}枚）", file=sys.stderr)
 
     # 焼き込み字幕（縦型は標準でオン）
     subs = []
     if lesson.get("subtitles", vertical):
         for i, p in enumerate(plan):
-            for a, b, text in p["srt"]:
+            for a, b, text, g in p["srt"]:
+                a, b = a - g.get("lead", 0), b - g.get("lead", 0)
                 img = subtitle_image(plain(text).replace("|", ""), W, H, vertical)
                 subs.append((starts[i] + a, starts[i] + b, img, (W - img.shape[1]) / 2,
                              H * (0.745 if vertical else 0.84)))
@@ -943,6 +1197,8 @@ def render(lesson, out, base_dir):
     t_begin = _time.time()
 
     def stroke_pen(s, end):
+        if s.kind == "media":
+            return (s.box[0] + 20, s.box[1] + 20)
         if s.kind == "char":
             x0, y0, x1, y1 = s.box
             return ((x1 if end else x0 + (x1 - x0) * 0.1), (y0 + y1) / 2)
@@ -967,6 +1223,8 @@ def render(lesson, out, base_dir):
             erase_mask = np.zeros((H, W), np.float32)
             erase_prev = 0.0
             pen = None
+            medias = [(st, make_media(st.media, st.box, base_dir, fps, cur))
+                      for st in plan[cur]["strokes"] if st.kind == "media"]
         si = cur
         p = plan[si]
         lt = ft - starts[si]
@@ -996,6 +1254,11 @@ def render(lesson, out, base_dir):
             if lt < s.start:
                 break
             r_ = 1.0 if s.dur <= 0 else min(1.0, (lt - s.start) / s.dur)
+            if s.kind == "media":  # 写真・動画は上から重ねて描く
+                if r_ >= 1.0:
+                    applied += 1
+                    continue
+                break
             x0, y0, x1, y1 = s.box
             x0, y0 = max(0, x0), max(0, y0)
             if r_ >= 1.0:
@@ -1036,11 +1299,28 @@ def render(lesson, out, base_dir):
             a, b = stroke_pen(last_end, True), stroke_pen(next_start, False)
             end_t = last_end.start + last_end.dur
             gap = next_start.start - end_t
-            mv = min(gap, 0.7)
-            u = float(np.clip((lt - (next_start.start - mv)) / max(mv, 1e-3), 0, 1))
-            u = u * u * (3 - 2 * u)
-            pen = (a[0] + (b[0] - a[0]) * u,
-                   a[1] + (b[1] - a[1]) * u - math.sin(u * math.pi) * H * 0.02)
+            if gap <= 1.2:
+                mv = min(gap, 0.7)
+                u = float(np.clip((lt - (next_start.start - mv)) / max(mv, 1e-3), 0, 1))
+                u = u * u * (3 - 2 * u)
+                pen = (a[0] + (b[0] - a[0]) * u,
+                       a[1] + (b[1] - a[1]) * u - math.sin(u * math.pi) * H * 0.02)
+            else:
+                # 説明している間は、チョークを文字から少し離して軽く揺らす。長いときはチョーク受けへ
+                tray = gap > 4.0
+                rest = (W * 0.86, H * 0.985) if tray else \
+                    (min(W * 0.95, a[0] + W * 0.04), min(H * 0.95, a[1] + H * 0.12))
+                since, until = lt - end_t, next_start.start - lt
+                if since < 0.45:
+                    u = smoothstep(0, 1, since / 0.45)
+                    pen = (a[0] + (rest[0] - a[0]) * u, a[1] + (rest[1] - a[1]) * u)
+                elif until < 0.7:
+                    u = smoothstep(0, 1, 1 - until / 0.7)
+                    pen = (rest[0] + (b[0] - rest[0]) * u, rest[1] + (b[1] - rest[1]) * u)
+                elif tray:
+                    pen = None
+                else:
+                    pen = (rest[0] + math.sin(lt * 2.4) * 3, rest[1] + math.sin(lt * 1.7) * 4)
         elif last_end is not None and next_start is None and last_end.dur > 0:
             # 書き終えたらチョーク受けに戻す
             a, b = stroke_pen(last_end, True), (W * 0.86, H * 0.985)
@@ -1055,13 +1335,13 @@ def render(lesson, out, base_dir):
             er = min(1.0, (lt - p["dur"]) / erase_t)
             for k in range(12):
                 u = erase_prev + (er - erase_prev) * (k + 1) / 12
-                ex, ey = eraser_path(u, W, H)
+                ex, ey = eraser_path(u, W, H, si)
                 ey0, ey1 = int(max(0, ey - eh * 0.6)), int(min(H, ey + eh * 0.6))
                 ex0, ex1 = int(max(0, ex - ew * 0.5)), int(min(W, ex + ew * 0.5))
                 erase_mask[ey0:ey1, ex0:ex1] = 1.0
             erase_prev = er
             E = blur(erase_mask, min(W, H) * 0.025, down=4)
-            E = np.maximum(E, smoothstep(0.93, 1.0, er))  # 最後は確実に消す
+            E = np.maximum(E, smoothstep(0.97, 1.0, er))  # 最後は確実に消す
             vis = 1 - E
             mt, ml = done_t * vis, done_l * vis
             f = board_cur * (1 - E[..., None]) + board_next * E[..., None]
@@ -1071,10 +1351,16 @@ def render(lesson, out, base_dir):
             ta = (P["ta"] * mt)[..., None]
             f = f * (1 - ta) + P["trgb"] * ta
             frame = np.clip(f, 0, 255).astype(np.uint8)
-            ex, ey = eraser_path(er, W, H)
+            ex, ey = eraser_path(er, W, H, si)
+            for st, m in medias:  # 黒板消しが通ったら写真を外す
+                if lt >= st.start and ex < m["cx"]:
+                    draw_media(frame, m, lt - st.start, fps=fps)
             paste_u8(frame, es, ex - es.shape[1] / 2, ey - es.shape[0] / 2)
         else:
             frame = canvas.copy()
+            for st, m in medias:
+                if lt >= st.start:
+                    draw_media(frame, m, lt - st.start, fps=fps)
             if pen is not None:
                 paste_chalk_u8(frame, cs, cshadow, ctip, pen[0], pen[1])
         while sub_i < len(subs) and subs[sub_i][1] <= ft:
@@ -1083,7 +1369,7 @@ def render(lesson, out, base_dir):
             _, _, img, ox, oy = subs[sub_i]
             paste_u8(frame, img, ox, oy)
         if si == 0 and thumb is None and lt >= p["dur"] - 0.05:
-            thumb = canvas.copy()
+            thumb = frame.copy() if not subs else canvas.copy()
         ff.stdin.write(frame.tobytes())
         if fi % (fps * 10) == 0 and fi:
             el = _time.time() - t_begin
@@ -1094,12 +1380,25 @@ def render(lesson, out, base_dir):
     print(f"\r描画完了（{fmt_clock(_time.time() - t_begin)}）            ", file=sys.stderr)
 
     stem = os.path.splitext(out)[0]
+    if thumb_slides:  # サムネイル専用のスライド
+        ts = thumb_slides[0]
+        tl, ll, groups, _, _ = place_slide(ts, L, max_scale(ts, L), None)
+        P = slide_layers((tl, ll, tex))
+        f = board * (1 - P["shadow"][..., None])
+        f = f * (1 - P["la"][..., None]) + P["lrgb"] * P["la"][..., None]
+        f = f * (1 - P["ta"][..., None]) + P["trgb"] * P["ta"][..., None]
+        thumb = np.clip(f, 0, 255).astype(np.uint8)
+        for g in groups:
+            for st in g["strokes"]:
+                if st.kind == "media":
+                    draw_media(thumb, make_media(st.media, st.box, base_dir, fps, 0), 9.0, fps=fps)
     if thumb is not None:
         Image.fromarray(thumb).save(stem + ".jpg", quality=92)
 
     # ---- 字幕ファイル
-    srt_items = [(starts[i] + a, starts[i] + b, plain(text).replace("|", ""))
-                 for i, p in enumerate(plan) for a, b, text in p["srt"]]
+    srt_items = [(starts[i] + a - g.get("lead", 0), starts[i] + b - g.get("lead", 0),
+                  plain(text).replace("|", ""))
+                 for i, p in enumerate(plan) for a, b, text, g in p["srt"]]
     if srt_items:
         with open(stem + ".srt", "w", encoding="utf-8") as f:
             for n, (a, b, text) in enumerate(srt_items, 1):
@@ -1124,31 +1423,37 @@ def render(lesson, out, base_dir):
         if i < len(plan) - 1:
             timeline.append(("erase", starts[i] + p["dur"], erase_t))
     mix = np.zeros(int(SR * (total + 1)))
+    voice_track = np.zeros_like(mix)
+    erase_var = {round(starts[i] + p["dur"], 3): i for i, p in enumerate(plan)}
     if lesson.get("chalk_sound", True):
-        sfx = build_sfx(timeline, total, rng, ERASE_SWEEPS(W, H))
+        sfx = build_sfx(timeline, total, rng,
+                        lambda t0: erase_sweeps(W, H, erase_var.get(round(t0, 3), 0)))
         mix[: len(sfx)] += sfx[: len(mix)] * float(lesson.get("chalk_volume", 0.25 if has_voice else 1.0))
     for i, p in enumerate(plan):
         for g in p["groups"]:
             if g.get("audio"):
                 v = load_audio(g["audio"])
-                a = int((starts[i] + g["start"]) * SR)
+                a = int((starts[i] + g["start"] - g.get("lead", 0)) * SR)
                 n = min(len(v), len(mix) - a)
                 if n > 0:
-                    mix[a:a + n] += v[:n]
+                    voice_track[a:a + n] += v[:n]
+    mix += voice_track
+    # BGM（標準は内蔵のやわらかいピアノ。bgm: none で無し、bgm: 曲.mp3 で差し替え）
+    bgm = lesson.get("bgm", "builtin" if has_voice else "none")
+    if bgm and bgm != "none":
+        music = builtin_bgm(len(mix) / SR) if bgm == "builtin" else \
+            np.resize(load_audio(os.path.join(base_dir, bgm)), len(mix))
+        music = music[: len(mix)] / max(1e-6, np.abs(music).max())
+        level = float(lesson.get("bgm_volume", 0.07))
+        g = duck_gain(voice_track, level) if has_voice else level
+        fade = np.minimum(1, np.arange(len(mix)) / SR / 2.0) * \
+            np.minimum(1, (total - np.arange(len(mix)) / SR).clip(0) / 3.0)
+        mix += music * g * fade
     mix_path = stem + ".mix.wav"
     write_wav(mix_path, mix * 0.9)
-    inputs = ["-i", mix_path]
-    chain = "[1:a]anull[m]"
-    labels = "[m]"
-    if lesson.get("bgm"):
-        inputs += ["-stream_loop", "-1", "-i", os.path.join(base_dir, lesson["bgm"])]
-        chain += f";[2:a]volume={lesson.get('bgm_volume', 0.06)}[bgm]"
-        labels += "[bgm]"
     lufs = -14 if has_voice else -20
-    n_in = labels.count("[")
-    mixf = f"amix=inputs={n_in}:normalize=0," if n_in > 1 else ""
-    chain += f";{labels}{mixf}loudnorm=I={lufs}:TP=-1.5:LRA=11,aresample={SR}[aout]"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp_video, *inputs,
+    chain = f"[1:a]loudnorm=I={lufs}:TP=-1.5:LRA=11,aresample={SR}[aout]"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp_video, "-i", mix_path,
                     "-filter_complex", chain, "-map", "0:v", "-map", "[aout]",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2",
                     "-t", f"{total:.2f}", out], check=True)
@@ -1176,6 +1481,15 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             for d, sk, _ in say_items(lesson):
                 f.write(plain(d[sk]).replace("|", "") + "\n")
+        print(f"書き出しました: {path}", file=sys.stderr)
+        return
+    if "--check-reading" in flags:  # 合成音声の読み方を一覧にする（誤読の確認用）
+        import pyopenjtalk
+        path = os.path.splitext(out)[0] + ".reading.txt"
+        with open(path, "w", encoding="utf-8") as f:
+            for n, (d, sk, _) in enumerate(say_items(lesson), 1):
+                text = re.sub(r"\*\*|==|__", "", speech_text(d[sk])).replace("|", "")
+                f.write(f"{n:03d} {plain(d[sk]).replace('|', '')}\n    {pyopenjtalk.g2p(text, kana=True)}\n")
         print(f"書き出しました: {path}", file=sys.stderr)
         return
     if "--horizontal" in flags:
