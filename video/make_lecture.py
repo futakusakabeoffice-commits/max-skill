@@ -1495,7 +1495,7 @@ def render(lesson, out, base_dir):
     if bgm and bgm != "none":
         music = builtin_bgm(len(mix) / SR) if bgm == "builtin" else \
             np.resize(load_audio(os.path.join(base_dir, bgm)), len(mix))
-        music = music[: len(mix)] / max(1e-6, np.abs(music).max())
+        music = np.resize(music, len(mix)) / max(1e-6, np.abs(music).max())
         level = float(lesson.get("bgm_volume", 0.07))
         g = duck_gain(voice_track, level) if has_voice else level
         fade = np.minimum(1, np.arange(len(mix)) / SR / 2.0) * \
