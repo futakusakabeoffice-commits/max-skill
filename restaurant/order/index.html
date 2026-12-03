@@ -374,6 +374,18 @@ body.modal-open #toast-root{bottom:110px}
 .pin-wait{color:var(--shu-dark);font-weight:700}
 .prep-passed{color:var(--ok);font-weight:700}
 .cline .cl-acc{margin-top:8px}
+.demo-entry{border-top:1px solid var(--line,#d9d2c5);margin-top:20px;padding-top:16px;text-align:left}
+.demo-entry h2{font-size:1.05rem;margin:0 0 4px}
+.demo-entry .tbl-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.demo-entry .tbl-pick .btn{min-height:48px;font-size:17px;padding:0 4px;white-space:nowrap;min-width:0}
+.demo-entry .btn.wide{width:100%}
+/* スマホ：モーダル・ドロワーの上にトースト1枚分の余白を残す */
+@media (max-width:560px){
+  .m{max-height:calc(100dvh - 72px)}
+  .m-back.drawer{align-items:flex-end}
+  .m-back.drawer .m{height:calc(100dvh - 72px);border-radius:16px 16px 0 0}
+}
+#toast-root.tight .toast{font-size:14px;padding:8px 12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -390,7 +402,7 @@ body.modal-open #toast-root{bottom:110px}
 /* ================= 定数 ================= */
 var STORE_KEY = 'minori-order-v1';
 var STAFF_KEY = 'minori-order-staff';
-var PINLOCK_KEY = 'minori-order-pinlock';
+var PINLOCK_KEY = 'minori-order-pin';
 var PIN = '1234';
 var TABLES = 8;
 var STORE_NAME = '小料理 みのり';
@@ -539,7 +551,7 @@ function sampleState(){
       photo:null, art:r[8] || '', alcohol:!!r[9], sort:counters[r[0]] };
   });
   var carts = {}, cartMeta = {};
-  for (var t=1; t<=TABLES; t++) { carts[t] = []; cartMeta[t] = {u:0, ageOk:false}; }
+  for (var t=1; t<=TABLES; t++) { carts[t] = []; cartMeta[t] = {u:0, ageOk:false, ageU:0, clearedAt:0, del:{}}; }
   return { v:2, rev:0, epoch:'sample', epochAt:0, menu:menu, orders:[], calls:[], sales:[], carts:carts, cartMeta:cartMeta, seq:{order:1}, gone:{} };
 }
 
@@ -551,6 +563,11 @@ function normalize(s){
   for (var t=1; t<=TABLES; t++) {
     if (!Array.isArray(s.carts[t])) s.carts[t] = [];
     if (!s.cartMeta[t] || typeof s.cartMeta[t] !== 'object') s.cartMeta[t] = {u:0, ageOk:false};
+    var cm = s.cartMeta[t];
+    if (typeof cm.clearedAt !== 'number') cm.clearedAt = 0;
+    if (!cm.del || typeof cm.del !== 'object') cm.del = {};
+    if (typeof cm.ageU !== 'number') cm.ageU = 0;
+    s.carts[t].forEach(function(l){ if (typeof l.u !== 'number') l.u = 1; });
   }
   if (!s.seq || typeof s.seq !== 'object') s.seq = {order:1};
   if (!s.gone || typeof s.gone !== 'object') s.gone = {};
@@ -580,7 +597,7 @@ function mergeState(a, b){
   var gone = {}, k;
   for (k in a.gone) gone[k] = a.gone[k];
   for (k in b.gone) gone[k] = Math.max(gone[k] || 0, b.gone[k]);
-  var cut = Date.now() - 3 * 86400000;
+  var cut = Date.now() - 14 * 86400000;
   for (k in gone) if (gone[k] < cut) delete gone[k];
   function list(x, y){
     var map = {}, order = [];
@@ -593,16 +610,17 @@ function mergeState(a, b){
     return order.map(function(id){ return map[id]; });
   }
   var out = { v:2, rev:Math.max(a.rev || 0, b.rev || 0), epoch:a.epoch, epochAt:a.epochAt, gone:gone };
+  // 会計済みの注文は、売上履歴に残っている間は墓標が消えても復活させない
+  var closed = {};
+  a.sales.concat(b.sales).forEach(function(x){ if (x && Array.isArray(x.orders) && !gone[x.id]) x.orders.forEach(function(o){ closed[o.id] = 1; }); });
   out.menu = list(a.menu, b.menu);
-  out.orders = list(a.orders, b.orders).sort(function(p, q){ return p.at - q.at || (p.id < q.id ? -1 : 1); });
+  out.orders = list(a.orders, b.orders).filter(function(o){ return !closed[o.id]; }).sort(function(p, q){ return p.at - q.at || (p.id < q.id ? -1 : 1); });
   out.calls = list(a.calls, b.calls).sort(function(p, q){ return p.at - q.at || (p.id < q.id ? -1 : 1); });
   out.sales = list(a.sales, b.sales).sort(function(p, q){ return p.closedAt - q.closedAt || (p.id < q.id ? -1 : 1); });
   out.carts = {}; out.cartMeta = {};
   for (var t=1; t<=TABLES; t++) {
-    var ma = a.cartMeta[t] || {u:0}, mb = b.cartMeta[t] || {u:0};
-    var useB = (mb.u || 0) >= (ma.u || 0);
-    out.carts[t] = useB ? b.carts[t] : a.carts[t];
-    out.cartMeta[t] = useB ? mb : ma;
+    var mc = mergeCart(a.carts[t] || [], a.cartMeta[t] || {}, b.carts[t] || [], b.cartMeta[t] || {});
+    out.carts[t] = mc.lines; out.cartMeta[t] = mc.meta;
   }
   var maxNo = 0;
   out.orders.forEach(function(o){ if (o.no > maxNo) maxNo = o.no; });
@@ -615,11 +633,36 @@ function mergeState(a, b){
   });
   return out;
 }
+/* カートは行（品と選択肢）ごとに統合する。削除は del、注文・会計で空にしたときは clearedAt で伝える */
+function mergeCart(la, ma, lb, mb){
+  var clearedAt = Math.max(ma.clearedAt || 0, mb.clearedAt || 0);
+  var del = {}, k;
+  [ma.del || {}, mb.del || {}].forEach(function(d){ for (k in d) if (d[k] > clearedAt) del[k] = Math.max(del[k] || 0, d[k]); });
+  var map = {}, order = [];
+  lb.concat(la).forEach(function(l){
+    if (!l || !l.key) return;
+    var cur = map[l.key];
+    if (!cur) { map[l.key] = l; order.push(l.key); }
+    else if ((l.u || 0) > (cur.u || 0)) map[l.key] = l;
+  });
+  var lines = order.map(function(key){ return map[key]; }).filter(function(l){ return (l.u || 0) > clearedAt && !(del[l.key] >= (l.u || 0)); });
+  var ageFromB = (mb.ageU || 0) >= (ma.ageU || 0);
+  var meta = { u: Math.max(ma.u || 0, mb.u || 0), clearedAt: clearedAt, del: del,
+    ageOk: !!(ageFromB ? mb.ageOk : ma.ageOk), ageU: Math.max(ma.ageU || 0, mb.ageU || 0) };
+  return { lines: lines, meta: meta };
+}
+function cartPut(s, t, line){ line.u = stamp(); var c = s.carts[t] || (s.carts[t] = []); if (c.indexOf(line) < 0) c.push(line); touch(s.cartMeta[t]); }
+function cartDel(s, t, key){ var m = s.cartMeta[t]; s.carts[t] = (s.carts[t] || []).filter(function(l){ return l.key !== key; }); m.del = m.del || {}; m.del[key] = stamp(); touch(m); }
+function cartClear(s, t){ var m = s.cartMeta[t]; s.carts[t] = []; m.clearedAt = stamp(); m.del = {}; touch(m); }
+function setAge(s, t, v){ var m = s.cartMeta[t]; m.ageOk = !!v; m.ageU = stamp(); touch(m); }
 function sig(s){
   if (!s) return '';
   var p = [s.epoch, s.seq && s.seq.order];
   ['menu','orders','calls','sales'].forEach(function(k){ p.push(k + ':' + s[k].map(function(e){ return e.id + '@' + (e.u || 0); }).sort().join(',')); });
-  for (var t=1; t<=TABLES; t++) p.push('c' + t + '@' + ((s.cartMeta[t] || {}).u || 0));
+  for (var t=1; t<=TABLES; t++) {
+    var cm = s.cartMeta[t] || {};
+    p.push('c' + t + ':' + (s.carts[t] || []).map(function(l){ return l.key + '@' + (l.u || 0) + 'x' + l.qty; }).sort().join(',') + '/' + (cm.clearedAt || 0) + '/' + Object.keys(cm.del || {}).sort().join(',') + '/' + (cm.ageU || 0));
+  }
   p.push('g' + Object.keys(s.gone || {}).sort().join(','));
   return p.join('|');
 }
@@ -798,7 +841,9 @@ function cartInfo(t, s){
   var count = lines.reduce(function(x,c){ return x + c.line.qty; }, 0);
   var limit = '';
   if (count > MAX_COUNT) limit = '1回のご注文は' + MAX_COUNT + '点までです。数量を減らしてください。';
-  else if (total > MAX_TOTAL) limit = '1回のご注文は' + yen(MAX_TOTAL) + 'までです。分けてご注文ください。';
+  else if (total > MAX_TOTAL) limit = lines.some(function(c){ return c.ok && c.unit * c.line.qty > MAX_TOTAL; })
+    ? '1回のご注文の上限（' + yen(MAX_TOTAL) + '）を超える品があります。お手数ですが店員にお声がけください。'
+    : '1回のご注文は' + yen(MAX_TOTAL) + 'までです。分けてご注文ください。';
   var alc = lines.some(function(c){ return c.m && c.m.alcohol; });
   return {lines:lines, bad:bad, total:total, count:count, limit:limit, alc:alc};
 }
@@ -812,8 +857,27 @@ function toast(msg, kind){
   el.className = 'toast' + (kind ? ' ' + kind : '');
   el.textContent = msg;
   root.appendChild(el);
+  placeToast();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ el.style.opacity = '0'; setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 350); }, kind === 'err' ? 5000 : 3200);
+}
+/* モーダル・ドロワーが開いているときは、その上端より上に出す（隙間がなければ画面の最上部） */
+function placeToast(){
+  var root = document.getElementById('toast-root');
+  if (!root) return;
+  root.classList.remove('tight'); root.style.top = ''; root.style.bottom = ''; root.style.left = ''; root.style.width = '';
+  var top = topModal();
+  if (!top || !root.firstChild) return;
+  var box = top.el.querySelector('.m').getBoundingClientRect();
+  root.style.bottom = 'auto';
+  var h = root.offsetHeight;
+  if (box.top - 12 >= h) { root.style.top = Math.round(box.top - h - 8) + 'px'; return; }
+  if (box.left >= 320) {
+    // 右側のドロワー：左の空いているところに出す
+    root.style.left = Math.round(box.left / 2) + 'px'; root.style.width = Math.min(560, Math.round(box.left - 24)) + 'px'; root.style.top = '12px'; return;
+  }
+  root.classList.add('tight'); h = root.offsetHeight;
+  root.style.top = Math.max(4, Math.round(box.top - h - 6)) + 'px';
 }
 var audioCtx = null;
 function audioReady(){ return !!audioCtx && audioCtx.state === 'running'; }
@@ -861,6 +925,7 @@ function openModal(o){
   });
   updateInert();
   paintModal(m, true);
+  placeToast();
   return m;
 }
 function paintModal(m, first){
@@ -879,6 +944,7 @@ function paintModal(m, first){
     var f = m.el.querySelector('[data-autofocus]') || m.el.querySelector('.xbtn');
     if (f) try { f.focus({preventScroll:true}); } catch (e) { f.focus(); }
   } else restoreFocus(m.el, keep);
+  if (!first && m === topModal()) placeToast();
 }
 function closeModal(m){
   var i = modals.indexOf(m);
@@ -899,6 +965,7 @@ function updateInert(){
   if (modals.length) app.setAttribute('aria-hidden', 'true'); else app.removeAttribute('aria-hidden');
   modals.forEach(function(m, i){ m.el.inert = i < modals.length - 1; });
   document.body.classList.toggle('modal-open', modals.length > 0);
+  placeToast();
 }
 function repaintLiveModals(){ modals.forEach(function(m){ if (m.o.live) paintModal(m, false); }); }
 function focusKey(scope){
@@ -957,11 +1024,17 @@ function applyRoute(){
   render(changed);
   if (changed) {
     var mainEl = document.getElementById('main');
-    if (route.view === 'lock') { var pin = document.getElementById('pin-in'); if (pin && !pin.disabled) pin.focus(); }
+    if (route.view === 'lock') { if (Date.now() < pinGet().until) startPinTimer(); var pin = document.getElementById('pin-in'); if (pin && !pin.disabled) pin.focus(); }
     else if (mainEl.querySelector('.s-main')) mainEl.querySelector('.s-main').scrollTop = 0;
   }
 }
 window.addEventListener('hashchange', applyRoute);
+window.addEventListener('storage', function(e){
+  if (e.key !== PINLOCK_KEY || !route || route.view !== 'lock') return;
+  var was = pinLockUntil; render(false);
+  if (Date.now() < pinLockUntil) startPinTimer();
+  else if (was > Date.now()) { var i = document.getElementById('pin-in'); if (i) i.focus(); }
+});
 window.addEventListener('popstate', applyRoute);
 
 /* ================= 描画 ================= */
@@ -1045,7 +1118,10 @@ function unsetHTML(){
   return storageBanner() + '<div class="lock"><div class="lock-card"><div style="color:var(--ai)">' + ICON.warn + '</div><h1>テーブルが設定されていません</h1>' +
     '<p style="margin:6px 0 14px">このタブレットではご注文いただけません。<br>お手数ですが、店員にお声がけください。</p>' +
     '<button type="button" class="btn primary wide" data-act="to-staff">店員用：テーブルを設定する</button>' +
-    '<p class="demo-pin">店員画面でテーブルを選ぶと、お客様画面になります（デモ用PIN：1234）</p></div></div>';
+    '<p class="demo-pin">店員画面でテーブルを選ぶと、お客様画面になります（デモ用PIN：1234）</p>' +
+    '<div class="demo-entry"><h2>デモ用の入口</h2><p class="small muted" style="margin:0 0 8px">卓を選ぶとお客様画面を開きます。別のタブで店員画面を開くと、注文がすぐに届きます。</p><div class="tbl-pick">' +
+    [1,2,3,4,5,6,7,8].map(function(t){ return '<button type="button" class="btn" data-act="demo-table" data-id="' + t + '">' + t + '番卓</button>'; }).join('') +
+    '</div><button type="button" class="btn wide" data-act="to-staff" style="margin-top:8px">' + ICON.lock + '店員画面（PIN 1234）</button></div></div></div>';
 }
 
 /* ---------- お客様画面 ---------- */
@@ -1184,7 +1260,7 @@ function openItem(id){
     changes: { 'opt': function(el, md){ md.data.opt = el.value; md.data.note = ''; paintModal(md, false); } }
   });
 }
-function addToCart(md, setAge){
+function addToCart(md, withAge){
   if (md.busy) return;
   md.busy = true;
   var d = md.data, t = route.table;
@@ -1194,19 +1270,20 @@ function addToCart(md, setAge){
     if (!orderable(mm)) { reason = 'この商品は現在ご注文いただけません'; return false; }
     var opt = mm.options.filter(function(o){ return o.name === d.opt; })[0];
     if (mm.options.length && !opt) { reason = '選択肢を選び直してください'; return false; }
-    if (mm.alcohol && !setAge && !ageOk(t, s)) { reason = '年齢の確認が必要です'; return false; }
+    if (mm.alcohol && !withAge && !ageOk(t, s)) { reason = '年齢の確認が必要です'; return false; }
     var key = mm.id + '|' + (opt ? opt.name : '');
     var unit = mm.price + (opt ? opt.price : 0);
     var cart = s.carts[t] || (s.carts[t] = []);
     var ex = cart.filter(function(l){ return l.key === key; })[0];
     var count = cart.reduce(function(a, l){ return a + l.qty; }, 0);
+    var amount = cart.reduce(function(a, l){ return a + l.unit * l.qty; }, 0);
+    if (unit * d.qty > MAX_TOTAL) { reason = '1回のご注文は' + yen(MAX_TOTAL) + 'までです。この数量でのご注文は、店員にお声がけください。'; return false; }
     if (ex && ex.qty + d.qty > MAX_QTY) { reason = '1品' + MAX_QTY + '個までです（カートにすでに' + ex.qty + '個あります）'; return false; }
     if (count + d.qty > MAX_COUNT) { reason = '1回のご注文は' + MAX_COUNT + '点までです（カートに' + count + '点あります）'; return false; }
-    if (ex) { ex.qty += d.qty; ex.unit = unit; ex.name = mm.name; }
-    else cart.push({ key:key, menuId:mm.id, name:mm.name, opt:opt ? opt.name : '', unit:unit, qty:d.qty });
-    var meta = s.cartMeta[t] || (s.cartMeta[t] = {});
-    if (setAge) meta.ageOk = true;
-    touch(meta);
+    if (amount + unit * d.qty > MAX_TOTAL) { reason = '1回のご注文は' + yen(MAX_TOTAL) + 'までです。先にカートの分をご注文いただくか、店員にお声がけください。'; return false; }
+    if (ex) { ex.qty += d.qty; ex.unit = unit; ex.name = mm.name; cartPut(s, t, ex); }
+    else cartPut(s, t, { key:key, menuId:mm.id, name:mm.name, opt:opt ? opt.name : '', unit:unit, qty:d.qty });
+    if (withAge) setAge(s, t, true);
   }, {sync:true}).then(function(res){
     md.busy = false;
     if (res.ok) { closeModal(md); toast('「' + menuById(d.id).name + '」をカートに入れました', 'ok'); }
@@ -1234,15 +1311,16 @@ function changeCartQty(key, delta, remove){
     var cart = s.carts[t] || [];
     var i = -1; cart.forEach(function(l, j){ if (l.key === key) i = j; });
     if (i < 0) return false;
-    if (remove) cart.splice(i, 1);
+    if (remove) cartDel(s, t, key);
     else {
       var q = cart[i].qty + delta;
       if (q < 1) return false;
       if (q > MAX_QTY) { msg = '1品' + MAX_QTY + '個までです'; return false; }
       if (delta > 0 && cart.reduce(function(a, l){ return a + l.qty; }, 0) + delta > MAX_COUNT) { msg = '1回のご注文は' + MAX_COUNT + '点までです'; return false; }
+      if (delta > 0 && cart.reduce(function(a, l){ return a + l.unit * l.qty; }, 0) + cart[i].unit * delta > MAX_TOTAL) { msg = '1回のご注文は' + yen(MAX_TOTAL) + 'までです。店員にお声がけください'; return false; }
       cart[i].qty = q;
+      cartPut(s, t, cart[i]);
     }
-    touch(s.cartMeta[t]);
   }, {sync:true}).then(function(){ if (msg) toast(msg, 'err'); });
 }
 function acceptPrice(key){
@@ -1254,7 +1332,7 @@ function acceptPrice(key){
     var c = checkLine(l, s.menu);
     if (!c.priceChanged) return false;
     l.unit = c.unit;
-    touch(s.cartMeta[t]);
+    cartPut(s, t, l);
   }, {sync:true});
 }
 
@@ -1271,15 +1349,21 @@ function checkout(){
   var t = route.table, ci = cartInfo(t);
   if (!ci.lines.length) return;
   if (ci.bad || ci.limit) { toast('カートの内容をご確認ください', 'err'); return; }
-  if (ci.alc && !ageOk(t)) { openAgeCheck(function(){ mutate(function(s){ s.cartMeta[t].ageOk = true; touch(s.cartMeta[t]); }).then(function(r){ if (r.ok) checkout(); }); }); return; }
+  if (ci.alc && !ageOk(t)) { openAgeCheck(function(){ mutate(function(s){ setAge(s, t, true); }).then(function(r){ if (r.ok) checkout(); }); }); return; }
   openModal({
     live:true, title:'ご注文の確認', alert:true, cls:'center-sm', backdropClose:false,
     body: function(){
       var c2 = cartInfo(t);
       var h = '<p style="margin-top:0">以下の内容で注文します。よろしいですか？</p><ul class="mini-list">';
-      c2.lines.forEach(function(c){ h += '<li><span>' + esc(c.name) + (c.line.opt ? '（' + esc(c.line.opt) + '）' : '') + ' × ' + c.line.qty + (c.ok ? '' : ' <b style="color:var(--shu-dark)">要確認</b>') + '</span><span class="num">' + (c.ok ? yen(c.unit * c.line.qty) : '—') + '</span></li>'; });
-      h += '</ul><div class="total-row" style="margin-top:10px"><span>合計（税込）</span><span class="amt">' + yen(c2.total) + '</span></div>';
-      if (c2.bad || c2.limit) h += '<div class="alert err" role="alert" style="margin-top:10px">' + ICON.warn + '<span>' + esc(c2.limit || '確認が必要な商品があります。カートに戻ってご確認ください。') + '</span></div>';
+      var changed = c2.lines.some(function(c){ return c.priceChanged; });
+      c2.lines.forEach(function(c){
+        var right = c.ok ? yen(c.unit * c.line.qty) : (c.priceChanged ? '<s>' + yen(c.oldUnit * c.line.qty) + '</s> → <b style="color:var(--shu-dark)">' + yen(c.unit * c.line.qty) + '</b>' : '—');
+        h += '<li><span>' + esc(c.name) + (c.line.opt ? '（' + esc(c.line.opt) + '）' : '') + ' × ' + c.line.qty + (c.ok ? '' : ' <b style="color:var(--shu-dark)">' + (c.priceChanged ? '価格変更' : '要確認') + '</b>') + '</span><span class="num">' + right + '</span></li>';
+      });
+      h += '</ul>';
+      if (c2.bad) h += '<div class="total-row" style="margin-top:10px"><span>合計（税込）</span><span class="muted" style="font-size:17px">カートで確認後に確定します</span></div>';
+      else h += '<div class="total-row" style="margin-top:10px"><span>合計（税込）</span><span class="amt">' + yen(c2.total) + '</span></div>';
+      if (c2.bad || c2.limit) h += '<div class="alert err" role="alert" style="margin-top:10px">' + ICON.warn + '<span>' + esc(c2.limit || (changed ? '価格が変わりました。カートに戻って新しい価格をご確認ください。' : '確認が必要な商品があります。カートに戻ってご確認ください。')) + '</span></div>';
       h += '<p class="note-line">ご注文後の取り消し・変更は、店員にお声がけください。</p>';
       return h;
     },
@@ -1308,8 +1392,11 @@ function placeOrder(confirmModal){
     s.seq.order = no + 1;
     made = touch({ id:uid(), no:no, table:t, at:Date.now(), ack:false, items:items });
     s.orders.push(made);
+    // 注文した版の行だけを消す（別の端末が同時に足した行は残す）
+    var m = s.cartMeta[t]; m.del = m.del || {};
+    cart.forEach(function(l){ m.del[l.key] = Math.max(m.del[l.key] || 0, l.u || 0); });
     s.carts[t] = [];
-    touch(s.cartMeta[t]);
+    touch(m);
   }, { verify: function(back){ return made && back.orders.some(function(o){ return o.id === made.id; }); } }).then(function(res){
     if (modals.indexOf(confirmModal) >= 0) closeModal(confirmModal);
     if (!res.ok) {
@@ -1453,10 +1540,14 @@ function aggregate(items){
 }
 
 /* ---------- PIN ---------- */
-var pinFails = 0;
-var pinLockUntil = Number(ssGet(PINLOCK_KEY) || 0);
+/* PINの失敗回数と待ち時間は、タブやリロードをまたいで共有する（localStorage。使えなければメモリ） */
+var pinMem = {fails:0, until:0};
+function pinGet(){ var raw = lsGet(PINLOCK_KEY); if (raw) { try { var o = JSON.parse(raw); return {fails:Number(o.fails)||0, until:Number(o.until)||0}; } catch (e) {} } return lsOK ? {fails:0, until:0} : pinMem; }
+function pinPut(o){ pinMem = o; lsSet(PINLOCK_KEY, JSON.stringify(o)); }
+var pinLockUntil = pinGet().until;
 var pinTimer = null;
 function lockHTML(){
+  pinLockUntil = pinGet().until;
   var wait = Math.max(0, Math.ceil((pinLockUntil - Date.now()) / 1000));
   return storageBanner() + '<div class="lock"><form class="lock-card" id="pin-form" autocomplete="off" novalidate>' +
     '<div style="color:var(--ai)">' + ICON.lock + '</div><h1>店員用画面</h1><p class="muted" style="margin:0">PIN（4桁）を入力してください</p>' +
@@ -1472,18 +1563,19 @@ function startPinTimer(){
   pinTimer = setInterval(function(){
     if (!route || route.view !== 'lock') { clearInterval(pinTimer); return; }
     var rest = pinLockUntil - Date.now();
-    if (rest <= 0) { clearInterval(pinTimer); pinFails = 0; render(false); var i = document.getElementById('pin-in'); if (i) i.focus(); return; }
+    if (rest <= 0) { clearInterval(pinTimer); pinPut({fails:0, until:0}); render(false); var i = document.getElementById('pin-in'); if (i) i.focus(); return; }
     var e = document.getElementById('pin-err'); if (e) e.innerHTML = '<span class="pin-wait">5回続けて間違えたため、' + Math.ceil(rest / 1000) + '秒お待ちください</span>';
   }, 500);
 }
 function tryPin(){
   var inp = document.getElementById('pin-in');
   if (!inp || inp.disabled) return;
-  if (Date.now() < pinLockUntil) return;
+  var pl = pinGet(); pinLockUntil = pl.until;
+  if (Date.now() < pinLockUntil) { render(false); startPinTimer(); return; }
   var v = toHalf(inp.value).replace(/\D/g, '');
   var err = document.getElementById('pin-err');
   if (v === PIN) {
-    pinFails = 0;
+    pinPut({fails:0, until:0});
     staffOK = true; ssSet(STAFF_KEY, '1'); primeAudio();
     var tab = route.want || 'orders';
     go(tab === 'orders' ? 'staff' : 'staff-' + tab);
@@ -1491,14 +1583,15 @@ function tryPin(){
   } else {
     inp.value = '';
     if (v.length < 4) { err.textContent = '4桁のPINを入力してください'; inp.focus(); return; }
-    pinFails++;
-    if (pinFails >= 5) {
-      pinLockUntil = Date.now() + 30000; ssSet(PINLOCK_KEY, String(pinLockUntil));
+    var fails = (pl.until && pl.until <= Date.now() ? 0 : pl.fails) + 1;
+    if (fails >= 5) {
+      pinLockUntil = Date.now() + 30000; pinPut({fails:0, until:pinLockUntil});
       render(false); startPinTimer();
       return;
     }
+    pinPut({fails:fails, until:0});
     inp.setAttribute('aria-invalid', 'true');
-    err.textContent = 'PINが違います（あと' + (5 - pinFails) + '回まで）';
+    err.textContent = 'PINが違います（あと' + (5 - fails) + '回まで）';
     inp.focus();
   }
 }
@@ -1640,10 +1733,20 @@ function setStatus(id, v, time){
     if (v === 'prep') { m.prepTime = time || ''; m.prepUntil = time ? calcPrepUntil(time, Date.now()) : 0; }
     touch(m);
   }).then(function(r){
-    if (r.ok && name) toast('「' + name + '」を' + (v === 'prep' && time ? '仕込み中（' + time + 'から）' : MSTAT.filter(function(x){ return x.id === v; })[0].label) + 'にしました');
+    var mm = menuById(id);
+    if (r.ok && name) toast('「' + name + '」を' + (v === 'prep' && time && mm ? '仕込み中（' + prepLabel(mm).replace('仕込み中・', '') + '）' : MSTAT.filter(function(x){ return x.id === v; })[0].label) + 'にしました');
   });
 }
 
+function prepHint(md){
+  var inp = md.el.querySelector('#prep-time'), hint = md.el.querySelector('#prep-hint');
+  if (!inp || !hint) return;
+  var v = (inp.value || '').trim();
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) { hint.classList.add('hide'); return; }
+  var until = calcPrepUntil(v, Date.now());
+  if (!sameDay(until, Date.now())) { hint.textContent = '過ぎた時刻のため明日になります（明日' + v + 'から提供）。'; hint.classList.remove('hide'); }
+  else { hint.textContent = ''; hint.classList.add('hide'); }
+}
 function openPrepTime(id){
   var m = menuById(id);
   if (!m) return;
@@ -1651,12 +1754,14 @@ function openPrepTime(id){
     title:'仕込み中にする', backdropClose:false, cls:'center-sm',
     body: function(){
       return '<p style="margin-top:0">「' + esc(m.name) + '」の提供開始時刻を入力してください。お客様画面に「仕込み中・00:00から」と表示され、その時刻になると自動で注文を受け付けます。<br><span class="small muted">今より前の時刻は、翌日の時刻として扱います。</span></p>' +
-        '<div class="field"><label for="prep-time">提供開始時刻</label><input id="prep-time" class="in" type="time" value="' + esc(m.prepTime || '17:00') + '" data-autofocus aria-describedby="prep-err"><div class="ferr" id="prep-err"></div></div>' +
+        '<div class="field"><label for="prep-time">提供開始時刻</label><input id="prep-time" class="in" type="time" data-act-change="prep" value="' + esc(m.prepTime || '17:00') + '" data-autofocus aria-describedby="prep-err"><div class="ferr" id="prep-err"></div><div class="alert warn hide" id="prep-hint" role="status" style="margin-top:6px"></div></div>' +
         '<div class="time-quick">' + ['17:00','17:30','18:00','18:30','19:00'].map(function(t){ return '<button type="button" class="btn sm" data-act="tq" data-v="' + t + '">' + t + '</button>'; }).join('') + '</div>';
     },
     foot: function(){ return '<button type="button" class="btn" data-close>キャンセル</button><button type="button" class="btn primary" data-act="prep-ok">仕込み中にする</button>'; },
+    onPaint: function(md){ prepHint(md); },
+    changes: { 'prep': function(el, md){ prepHint(md); } },
     actions: {
-      'tq': function(el, md){ md.el.querySelector('#prep-time').value = el.getAttribute('data-v'); },
+      'tq': function(el, md){ md.el.querySelector('#prep-time').value = el.getAttribute('data-v'); prepHint(md); },
       'prep-ok': function(el, md){
         var inp = md.el.querySelector('#prep-time'), v = (inp.value || '').trim();
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) { inp.setAttribute('aria-invalid', 'true'); md.el.querySelector('#prep-err').textContent = '時刻を「18:00」の形で入力してください'; inp.focus(); return; }
@@ -1697,7 +1802,7 @@ function openMenuForm(id){
       h += '<div class="field"><label for="f-name">名前<span class="req">必須</span></label><input id="f-name" class="in" type="text" maxlength="40" value="' + esc(src.name) + '" aria-describedby="e-name" data-autofocus><div class="ferr" id="e-name"></div></div>';
       h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px">';
       h += '<div class="field"><label for="f-cat">カテゴリ</label><select id="f-cat" class="in">' + CATS.map(function(c){ return '<option value="' + c.id + '"' + (c.id === src.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>';
-      h += '<div class="field"><label for="f-price">税込価格（円）<span class="req">必須</span></label><input id="f-price" class="in" type="text" inputmode="numeric" value="' + esc(String(src.price)) + '" placeholder="例：780" aria-describedby="e-price"><div class="ferr" id="e-price"></div></div>';
+      h += '<div class="field"><label for="f-price">税込価格（円）<span class="req">必須</span></label><input id="f-price" class="in" type="text" inputmode="numeric" value="' + esc(String(src.price)) + '" placeholder="例：780" aria-describedby="e-price"><div class="hint">0〜' + yen(MAX_TOTAL).slice(1) + '円</div><div class="ferr" id="e-price"></div></div>';
       h += '</div>';
       h += '<div class="field"><label for="f-desc">説明</label><textarea id="f-desc" class="in" maxlength="200" aria-describedby="e-desc">' + esc(src.desc) + '</textarea><div class="hint">200文字まで。改行はそのまま表示されます。</div><div class="ferr" id="e-desc"></div></div>';
       h += '<div class="field"><label class="ck" style="display:inline-flex"><input type="checkbox" id="f-alc"' + (src.alcohol ? ' checked' : '') + '>酒類（注文時に20歳以上・運転しないことを確認します）</label></div>';
@@ -1781,7 +1886,7 @@ function saveMenuForm(md, id){
   var pm = '';
   if (String(priceIn.value).trim() === '') pm = '価格を入力してください';
   else if (isNaN(price)) pm = '価格は0以上の整数（半角数字）で入力してください';
-  else if (price > 999999) pm = '価格は999,999円までです';
+  else if (price > MAX_TOTAL) pm = '価格は' + yen(MAX_TOTAL).slice(1) + '円まで（1回の注文の上限）です';
   setErr(priceIn, 'e-price', pm);
   var desc = descIn.value.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   setErr(descIn, 'e-desc', desc.length > 200 ? '説明は200文字までです' : '');
@@ -1800,6 +1905,7 @@ function saveMenuForm(md, id){
   });
   q('#e-opts').textContent = optErr;
   if (optErr) errs.push(firstBad);
+  if (!optErr && !isNaN(price) && opts.some(function(o){ return price + o.price > MAX_TOTAL; })) { q('#e-opts').textContent = '価格と追加料金の合計は' + yen(MAX_TOTAL).slice(1) + '円までです'; errs.push(md.el.querySelector('.optrow .o-price')); }
   if (opts.length === 1 && !optErr) { q('#e-opts').textContent = '選択肢は2つ以上にしてください（1つだけなら説明に書いてください）'; errs.push(md.el.querySelector('.optrow .o-name')); }
   if (errs.length) { var f = errs.filter(Boolean)[0]; if (f && f.focus) f.focus(); return; }
   var cat = q('#f-cat').value;
@@ -1929,8 +2035,8 @@ function closeTable(t){
         s.orders = s.orders.filter(function(o){ return o.table !== t; });
         s.calls.forEach(function(c){ if (c.table === t && !c.done) { c.done = true; c.doneAt = now; touch(c); } });
         s.calls = s.calls.filter(function(c){ var keep = !c.done || now - (c.doneAt||0) < 6*3600*1000; if (!keep) s.gone[c.id] = now; return keep; });
-        s.carts[t] = [];
-        s.cartMeta[t] = touch({ ageOk:false });
+        cartClear(s, t);
+        setAge(s, t, false);
       }).then(function(r){
         md.busy = false;
         if (r.ok) { modals.slice().forEach(function(m){ closeModal(m); }); toast(t + '番テーブルを会計済みにしました（' + yen(rec.total) + '）', 'ok'); }
@@ -1941,9 +2047,19 @@ function closeTable(t){
   });
 }
 
+function tableInUse(t, s){
+  s = s || state;
+  return s.orders.some(function(o){ return o.table === t; }) || (s.carts[t] || []).length > 0 || !!pendingCall(t, 'call', s) || !!pendingCall(t, 'bill', s);
+}
+function busyMsg(t){ return t + '番は新しいお客様が利用中のため、この会計は元に戻せません。'; }
 function undoClose(saleId){
   var sale = state.sales.filter(function(s){ return s.id === saleId; })[0];
   if (!sale) return;
+  if (tableInUse(sale.table)) {
+    openModal({ title:'会計を元に戻せません', alert:true, cls:'center-sm', body:function(){ return '<div class="alert warn">' + ICON.warn + '<span>' + esc(busyMsg(sale.table)) + '<br>（注文・カート・呼び出しのいずれかがあります）</span></div>'; }, foot:function(){ return '<button type="button" class="btn primary" data-close data-autofocus>閉じる</button>'; } });
+    return;
+  }
+  var busy = false;
   confirmBox({
     title:'会計を元に戻す', ok:'元に戻す',
     html:'<p style="margin-top:0">' + hm(sale.closedAt) + ' に会計済みにした ' + sale.table + '番テーブル（' + yen(sale.total) + '）を、会計前の状態に戻します。売上履歴からは取り除かれます。</p>',
@@ -1951,6 +2067,7 @@ function undoClose(saleId){
       mutate(function(s){
         var x = s.sales.filter(function(y){ return y.id === saleId; })[0];
         if (!x || !Array.isArray(x.orders)) return false;
+        if (tableInUse(x.table, s)) { busy = true; return false; }
         s.sales = s.sales.filter(function(y){ return y.id !== saleId; });
         s.gone[saleId] = Date.now();
         var maxNo = 0; s.orders.forEach(function(o){ if (o.no > maxNo) maxNo = o.no; });
@@ -1959,7 +2076,7 @@ function undoClose(saleId){
           c.items.forEach(function(it){ it.id = uid(); });
           touch(c); s.orders.push(c);
         });
-      }).then(function(r){ if (r.ok) toast(sale.table + '番テーブルの会計を元に戻しました', 'ok'); });
+      }).then(function(r){ if (r.ok) toast(sale.table + '番テーブルの会計を元に戻しました', 'ok'); else if (busy) toast(busyMsg(sale.table), 'err'); });
     }
   });
 }
@@ -1996,6 +2113,7 @@ var ACTIONS = {
   'bill': function(){ closeAllModals(); openBill(); },
   'call': function(){ openCall(); },
   'to-staff': function(){ go('staff'); },
+  'demo-table': function(el){ go('table-' + el.getAttribute('data-id')); },
   'to-customer-last': function(){ if (lastTable) go('table-' + lastTable); else go('start'); },
   'pin-key': function(el){ var i = document.getElementById('pin-in'); if (i && !i.disabled && i.value.length < 4) { i.value += el.getAttribute('data-v'); i.removeAttribute('aria-invalid'); document.getElementById('pin-err').textContent = ''; if (i.value.length === 4) tryPin(); } },
   'pin-clear': function(){ var i = document.getElementById('pin-in'); if (i && !i.disabled) { i.value = ''; i.focus(); } },
@@ -2070,6 +2188,7 @@ document.addEventListener('change', function(e){
 document.addEventListener('input', function(e){
   var t = e.target;
   if (t && t.getAttribute && t.getAttribute('aria-invalid') === 'true' && t.classList.contains('in')) t.removeAttribute('aria-invalid');
+  if (t && t.id === 'prep-time') { var pm = topModal(); if (pm) prepHint(pm); }
   if (t && t.id === 'pin-in') {
     t.value = toHalf(t.value).replace(/\D/g, '').slice(0, 4);
     t.removeAttribute('aria-invalid');
@@ -2112,7 +2231,7 @@ setInterval(function(){
   if (route && route.view === 'staff' && route.tab === 'orders' && !modals.some(function(m){ return !m.o.live; })) render(false);
 }, 15000);
 
-if (Date.now() < pinLockUntil) startPinTimer();
+if (Date.now() < pinGet().until) startPinTimer();
 applyRoute();
 })();
 </script>
