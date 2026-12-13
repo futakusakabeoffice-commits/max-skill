@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111111,#eef0f3);--mute:light-dark(#555b63,#a3aab4);
 --rule:light-dark(#e2e4e8,#262b33);--soft:light-dark(#f3f4f6,#171b22);
---blue:light-dark(#0a5cff,#4d8bff);--red:light-dark(#e6261f,#ff5a4f);--amber:#ffb400;--green:light-dark(#00a05a,#2fc77f)}
+--blue:light-dark(#0a5cff,#4d8bff);--red:light-dark(#e6261f,#ff5a4f);--amber:#ffb400;--green:light-dark(#007a45,#2fc77f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -29,12 +29,12 @@ header p{margin:6px 0 0;color:var(--mute)}
 .stat b{display:block;font-size:34px;line-height:1;font-weight:800}
 .stat span{font-size:14px;color:var(--mute)}
 .stat.u b{color:var(--blue)}.stat.c b{color:var(--red)}
-main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+main .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
 @media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
 .map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 @media(max-width:420px){.map{grid-template-columns:minmax(0,1fr)}}
 .line h2{font-size:18px;margin:0 0 4px;font-weight:800;display:flex;gap:8px;align-items:center}
-.line h2 i{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-size:15px;display:grid;place-items:center}
+.line h2 i{width:28px;height:28px;border-radius:50%;background:var(--c);color:light-dark(#fff,#0e1116);font-style:normal;font-size:15px;display:grid;place-items:center}
 .line>p{margin:0 0 12px;font-size:14px;color:var(--mute);line-height:1.5}
 .line ol{list-style:none;margin:0;padding:0;position:relative}
 .line ol::before{content:"";position:absolute;left:13px;top:18px;bottom:18px;width:8px;border-radius:4px;background:var(--c)}
@@ -48,7 +48,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:cl
 .st .sc{font-size:13px;color:var(--green);font-weight:700}
 #panel{position:sticky;top:12px}
 @media(max-width:860px){#panel{position:static}}
-.crumb{display:inline-block;color:#fff;background:var(--c);font-weight:700;font-size:14px;padding:2px 12px;border-radius:999px;margin:0}
+.crumb{display:inline-block;color:light-dark(#fff,#0e1116);background:var(--c);font-weight:700;font-size:14px;padding:2px 12px;border-radius:999px;margin:0}
 #lt{font-size:clamp(26px,3.6vw,38px);line-height:1.15;margin:10px 0 6px;font-weight:800}
 #ld{margin:0 0 16px;color:var(--mute)}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--rule);overflow-x:auto}
@@ -63,9 +63,10 @@ main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:cl
 select,textarea{font-size:16px;background:var(--bg);border:2px solid var(--rule);border-radius:10px;padding:8px 10px;min-height:44px}
 textarea{width:100%;resize:vertical;min-height:110px}
 .seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
-.seg button{background:none;border:0;padding:8px 14px;min-height:40px;font-weight:700}
+.seg button{background:none;border:0;padding:8px 14px;min-height:44px;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .out{font-size:16px;max-width:68ch}
+.out,.msg,.q,.rv,.why,#lt{overflow-wrap:anywhere}
 .out h3{font-size:19px;margin:22px 0 6px;font-weight:800}
 .out h3:first-child{margin-top:0}
 .out p{margin:0 0 10px}
@@ -81,10 +82,11 @@ textarea{width:100%;resize:vertical;min-height:110px}
 .q p{font-weight:700;margin:0 0 10px}
 .q label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;min-height:44px;border-radius:8px;cursor:pointer}
 .q label:hover{background:var(--soft)}
+.q label em{font-style:normal;font-weight:700;font-size:14px;margin-left:auto;flex:none;padding-left:8px}
 .q input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--blue)}
 .q .ok{background:light-dark(#dff5e9,#12301f)}
 .q .ng{background:light-dark(#ffe3e1,#3a1513)}
-.why{font-size:15px;margin:8px 0 0;padding-left:12px;border-left:4px solid var(--amber)}
+.why{font-weight:400;font-size:15px;margin:8px 0 0;padding-left:12px;border-left:4px solid var(--amber)}
 .score{font-size:40px;font-weight:800;line-height:1}
 .err{color:var(--red);font-weight:700}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:2px solid var(--rule)}
@@ -116,11 +118,12 @@ textarea{width:100%;resize:vertical;min-height:110px}
 <main class="band"><div class="wrap">
   <nav class="map" id="map" aria-label="学習の路線図"></nav>
 
-  <section id="panel" aria-live="polite">
+  <section id="panel">
     <p class="crumb" id="crumb"></p>
     <h2 id="lt"></h2>
     <p id="ld"></p>
-    <div id="aiwarn" hidden></div>
+    <div id="aiwarn" hidden aria-live="polite"></div>
+    <p class="note" id="aiwait" aria-live="polite" style="margin:0 0 12px">AI講師を準備しています…</p>
     <div class="tabs" role="tablist">
       <button role="tab" id="t-exp" data-tab="exp">解説</button>
       <button role="tab" id="t-chat" data-tab="chat">質問</button>
@@ -211,7 +214,9 @@ const ST = [
   ["c","拡散モデル","ノイズから画像を作る生成AIの仕組み"],
   ["c","AIの評価と限界","ベンチマークの読み方と、まだできないこと"]
 ];
-const S = ST.map(([ln, t, d], i) => ({ id: ln + (ST.slice(0, i).filter(x => x[0] === ln).length + 1), ln, t, d }));
+const IDS = ["u-genai", "u-prompt", "u-halluc", "u-law", "u-writing", "u-services", "u-media", "u-data", "u-nocode", "u-api", "u-rag", "u-agent", "u-redesign", "s-ml", "s-types", "s-loss", "s-gd", "s-nn", "s-backprop", "s-overfit", "s-cnn", "s-embed", "s-rnn", "s-attention", "s-transformer", "s-pretrain", "s-rlhf", "s-diffusion", "s-eval"];
+const S = ST.map(([ln, t, d], i) => ({ id: IDS[i], ln, t, d }));
+if (IDS.length !== ST.length) console.error("IDSとSTの数が違います");
 const LV = ["やさしく", "ふつう", "くわしく"];
 const LVTXT = [
   "中学生にも分かる言葉で。専門用語はできるだけ使わず、使うときは必ず言い換える。数式は使わない。",
@@ -288,7 +293,9 @@ function renderAI() {
   if (aiState === "off") { w.hidden = false; w.textContent = "この画面ではAI講師を呼べません。claude.ai でこのページを開くと使えます。路線図と記録は見られます。" }
   else if (aiState === "denied") { w.hidden = false; w.textContent = "AIの利用が許可されていません。許可するとAI講師が使えます。" }
   else w.hidden = true;
-  document.querySelectorAll(".ai").forEach(b => b.disabled = aiState !== "ok" || busy);
+  $("aiwait").hidden = aiState !== "wait";
+  const off = aiState === "off" || aiState === "denied";
+  document.querySelectorAll(".ai").forEach(b => { b.hidden = off; b.disabled = aiState !== "ok" || busy });
 }
 function aiErr(e, el) {
   if (e?.code === "not_granted") { aiState = "denied"; renderAI(); return }
@@ -313,7 +320,7 @@ function renderMap() {
       <h2><i>${L.mark}</i>${L.name}</h2><p>${L.d}</p>
       <ol>${S.filter(s => s.ln === k).map((s, i) => {
         const p = prog[s.id] || {};
-        return `<li><button class="st${p.done ? " done" : ""}${s.id === cur ? " on" : ""}" data-id="${s.id}" aria-current="${s.id === cur ? "step" : "false"}">${L.mark}${i + 1}　${esc(s.t)}${p.best != null ? ` <span class="sc">${p.best}%</span>` : ""}</button></li>`
+        return `<li><button class="st${p.done ? " done" : ""}${s.id === cur ? " on" : ""}" data-id="${s.id}" aria-current="${s.id === cur ? "step" : "false"}">${L.mark}${i + 1}　${esc(s.t)}${p.best != null ? ` <span class="sc">${esc(p.best)}%</span>` : ""}</button></li>`
       }).join("")}</ol>
     </div>`).join("");
 }
@@ -338,7 +345,7 @@ function renderPanel() {
   $("doneB").textContent = p.done ? "修了を取り消す" : "この駅を修了にする";
   const i = S.indexOf(s), nx = S[i + 1];
   $("nextB").hidden = !nx;
-  if (nx) $("nextB").textContent = "次の駅へ：" + nx.t;
+  if (nx) $("nextB").textContent = (nx.ln !== s.ln ? LINES[nx.ln].name + "へ乗り換え：" : "次の駅へ：") + nx.t;
 }
 function renderChat() {
   const c = P(cur).chat || [];
@@ -351,9 +358,9 @@ function renderQuiz() {
   const ans = p.ans || [], graded = ans.length === q.length && ans.every(a => a != null) && p.graded;
   $("quiz").innerHTML = q.map((x, i) => `<div class="q"><p>問${i + 1}. ${esc(x.q)}</p>${x.choices.map((c, j) => {
     const cls = graded ? (j === x.answer ? "ok" : ans[i] === j ? "ng" : "") : "";
-    return `<label class="${cls}"><input type="radio" name="q${i}" value="${j}" ${ans[i] === j ? "checked" : ""} ${graded ? "disabled" : ""}><span>${esc(c)}</span></label>`
+    return `<label class="${cls}"><input type="radio" name="q${i}" value="${j}" ${ans[i] === j ? "checked" : ""} ${graded ? "disabled" : ""}><span>${esc(c)}</span>${graded && j === x.answer ? "<em>正解</em>" : graded && ans[i] === j ? "<em>あなたの答え</em>" : ""}</label>`
   }).join("")}${graded ? `<p class="why">${ans[i] === x.answer ? "正解。" : "正解は「" + esc(x.choices[x.answer]) + "」。"}${esc(x.why)}</p>` : ""}</div>`).join("") +
-    (graded ? `<div class="row"><span class="score">${p.last}%</span><span>${p.last >= 75 ? "修了の基準を満たしました。" : "4問中3問以上の正解で修了です。解説を読み直してから、新しいクイズに挑戦できます。"}</span></div>`
+    (graded ? `<div class="row"><span class="score">${esc(p.last)}%</span><span>${p.last >= 75 ? "修了の基準を満たしました。" : "4問中3問以上の正解で修了です。解説を読み直してから、新しいクイズに挑戦できます。"}</span></div>`
       : `<div class="row"><button class="btn" id="grade">答え合わせ</button><span class="note" style="margin:0" id="qleft"></span></div>`);
 }
 function renderFeyn() {
@@ -373,6 +380,7 @@ function note(t) { $("ld").textContent = t }
 
 function open(id, scroll) {
   if (!S.some(s => s.id === id)) return;
+  if (ft) { clearTimeout(ft); ft = null; save(cur) }
   cur = id; render();
   if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
   if (scroll && innerWidth <= 860) $("panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -386,7 +394,7 @@ async function genExp() {
     "\n【形式】次の見出しを「## 見出し」の形で、この順に書く。本文は短い段落と「- 」の箇条書き。重要語は**太字**。全体で900〜1400字。\n## 一言でいうと\n## たとえ話\n## 仕組み\n## 具体例\n## よくある誤解\n## 確かめる問い（答えは書かず、考える問いを2つ）\n" +
     "【注意】前置きや挨拶は書かない。表とコードブロックは使わない。";
   try {
-    const r = await ask(prompt, { cache: false, onText: ({ text }) => { el.innerHTML = md(text) } });
+    const r = await ask(prompt, { cache: false, onText: ({ text }) => { if (cur === s.id && tab === "exp") el.innerHTML = md(text) } });
     p.exp = r.text; p.lvl = level; p.expAt = TODAY; save(s.id); renderPanel();
   } catch (e) { el.innerHTML = p.exp ? md(p.exp) : ""; aiErr(e, el) }
 }
@@ -402,8 +410,8 @@ async function sendAsk(ev) {
   let hist = p.chat.slice(-11); while (hist.length && hist[0].role !== "user") hist = hist.slice(1);
   const input = hist.map((m, i) => ({ role: m.role, content: i === 0 ? head + m.content : m.content }));
   try {
-    const r = await ask(input, { cache: false, onText: ({ text }) => { box.innerHTML = md(text) } });
-    p.chat.push({ role: "assistant", content: r.text }); save(s.id); renderChat();
+    const r = await ask(input, { cache: false, onText: ({ text }) => { if (box.isConnected) box.innerHTML = md(text) } });
+    p.chat.push({ role: "assistant", content: r.text }); save(s.id); if (cur === s.id) renderChat();
   } catch (e) { p.chat.pop(); box.remove(); $("ask").value = q; renderChat(); aiErr(e, $("log")) }
 }
 async function genQuiz() {
@@ -421,7 +429,7 @@ async function genQuiz() {
     if (qs.length < 4) throw new Error("bad");
     for (const x of qs) { const right = x.choices[x.answer]; const c = x.choices.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]] } x.choices = c; x.answer = c.indexOf(right) }
     qs.length = 4;
-    p.quiz = qs; p.ans = []; p.graded = false; save(s.id); renderQuiz();
+    p.quiz = qs; p.ans = []; p.graded = false; save(s.id); if (cur === s.id) renderQuiz();
   } catch (e) { renderQuiz(); aiErr(e, el) }
 }
 function grade() {
@@ -449,7 +457,7 @@ async function gradeF() {
     const v = await askJSON(prompt);
     const sc = Math.max(0, Math.min(100, Math.round(+v?.score || 0)));
     p.fres = { score: sc, good: String(v?.good || ""), missing: String(v?.missing || ""), fix: String(v?.fix || "") };
-    save(s.id); renderFeyn();
+    save(s.id); if (cur === s.id) renderFeyn();
   } catch (e) { el.innerHTML = ""; aiErr(e, el) }
 }
 
@@ -465,15 +473,19 @@ $("clr").addEventListener("click", () => { const p = P(cur); if (!p.chat?.length
 $("genQuiz").addEventListener("click", () => { if (!busy) genQuiz() });
 $("quiz").addEventListener("click", e => { if (e.target.id === "grade") grade() });
 $("quiz").addEventListener("change", e => { if (e.target.name?.startsWith("q")) { const p = P(cur); const i = +e.target.name.slice(1); p.ans = p.ans || []; p.ans[i] = +e.target.value } });
+let ft = null;
+$("feyn").addEventListener("input", () => { const id = cur; P(id).feyn = $("feyn").value; clearTimeout(ft); ft = setTimeout(() => save(id), 3000) });
 $("gradeF").addEventListener("click", () => { if (!busy) gradeF() });
 $("doneB").addEventListener("click", () => { const p = P(cur); p.done = !p.done; save(cur); render() });
 $("nextB").addEventListener("click", () => { const i = S.findIndex(s => s.id === cur); if (S[i + 1]) open(S[i + 1].id, true) });
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== cur) open(h, false) });
 
 const h = location.hash.slice(1);
-if (S.some(s => s.id === h)) cur = h;
+const fromHash = S.some(s => s.id === h);
+if (fromHash) cur = h;
 if (!["exp", "chat", "quiz", "feyn"].includes(tab)) tab = "exp";
 render();
+if (fromHash && innerWidth <= 860) $("panel").scrollIntoView();
 }
 </script>
 </body>
