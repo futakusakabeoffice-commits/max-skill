@@ -57,4 +57,4 @@
 
 ## 公開済み
 - 起業司令室: https://claude.ai/artifact/XfJowpDGAcCsYKYse1SfvS
-- AI学習ラボ: （公開後に追記）
+- AI学習ラボ: https://claude.ai/artifact/5nSYrtX2ybUhaUuh1SMi2B

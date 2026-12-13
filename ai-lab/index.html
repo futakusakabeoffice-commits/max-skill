@@ -98,6 +98,7 @@ textarea{width:100%;resize:vertical;min-height:110px}
 .rv small{color:var(--mute);font-size:13px}
 .rv p{margin:4px 0}
 .rv b{color:var(--green)}
+.offmsg,body.noai .needai{display:none}body.noai .offmsg{display:inline}
 #aiwarn{background:var(--amber);color:#111;padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:14px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -133,7 +134,7 @@ textarea{width:100%;resize:vertical;min-height:110px}
 
     <div class="pane" id="p-exp">
       <div class="row">
-        <div class="seg" id="lvl" role="group" aria-label="解説の難しさ">
+        <div class="seg needai" id="lvl" role="group" aria-label="解説の難しさ">
           <button data-l="0">やさしく</button><button data-l="1">ふつう</button><button data-l="2">くわしく</button>
         </div>
         <button class="btn ai" id="genExp">解説してもらう</button>
@@ -295,6 +296,7 @@ function renderAI() {
   else w.hidden = true;
   $("aiwait").hidden = aiState !== "wait";
   const off = aiState === "off" || aiState === "denied";
+  document.body.classList.toggle("noai", off);
   document.querySelectorAll(".ai").forEach(b => { b.hidden = off; b.disabled = aiState !== "ok" || busy });
 }
 function aiErr(e, el) {
@@ -340,7 +342,7 @@ function renderPanel() {
   ["exp", "chat", "quiz", "feyn"].forEach(k => $("p-" + k).hidden = k !== tab);
   document.querySelectorAll("#lvl button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.l === level));
   $("genExp").textContent = p.exp ? "もう一度解説してもらう" : "解説してもらう";
-  $("exp").innerHTML = p.exp ? md(p.exp) + `<p class="note">${esc(LV[p.lvl ?? 1])}の解説・${esc(p.expAt || "")}</p>` : `<div class="empty">難しさを選んで「解説してもらう」を押すと、AI講師がこの駅の内容を説明します。一言でいうと何か、たとえ話、仕組み、具体例、よくある誤解の順に話します。</div>`;
+  $("exp").innerHTML = p.exp ? md(p.exp) + `<p class="note">${esc(LV[p.lvl ?? 1])}の解説・${esc(p.expAt || "")}</p>` : `<div class="empty"><span class="offmsg">claude.ai でこのページを開くと、ここにAI講師の解説が出ます。</span><span class="needai">難しさを選んで「解説してもらう」を押すと、AI講師がこの駅の内容を説明します。一言でいうと何か、たとえ話、仕組み、具体例、よくある誤解の順に話します。</span></div>`;
   renderChat(); renderQuiz(); renderFeyn();
   $("doneB").textContent = p.done ? "修了を取り消す" : "この駅を修了にする";
   const i = S.indexOf(s), nx = S[i + 1];
@@ -349,12 +351,12 @@ function renderPanel() {
 }
 function renderChat() {
   const c = P(cur).chat || [];
-  $("log").innerHTML = c.length ? c.map(m => `<div class="msg ${m.role === "user" ? "user" : "ai"}">${m.role === "user" ? esc(m.content) : md(m.content)}</div>`).join("") : `<div class="empty" style="margin-bottom:14px">解説で分からなかった所、身近な例、ほかの考え方との違いなど、何でも聞けます。</div>`;
+  $("log").innerHTML = c.length ? c.map(m => `<div class="msg ${m.role === "user" ? "user" : "ai"}">${m.role === "user" ? esc(m.content) : md(m.content)}</div>`).join("") : `<div class="empty" style="margin-bottom:14px">解説で分からなかった所、身近な例、ほかの考え方との違いなど、何でも聞けます。<span class="offmsg">（AI講師は claude.ai で開いたときに使えます）</span></div>`;
 }
 function renderQuiz() {
   const p = P(cur), q = p.quiz;
   $("genQuiz").textContent = q ? "新しいクイズを作る" : "クイズを作ってもらう";
-  if (!q) { $("quiz").innerHTML = `<div class="empty">解説を読んだあと、クイズで理解を確かめられます。間違えた問題は下の「間違えた問題」に残ります。</div>`; return }
+  if (!q) { $("quiz").innerHTML = `<div class="empty"><span class="offmsg">claude.ai でこのページを開くと、ここに確認クイズが出ます。</span><span class="needai">解説を読んだあと、クイズで理解を確かめられます。間違えた問題は下の「間違えた問題」に残ります。</span></div>`; return }
   const ans = p.ans || [], graded = ans.length === q.length && ans.every(a => a != null) && p.graded;
   $("quiz").innerHTML = q.map((x, i) => `<div class="q"><p>問${i + 1}. ${esc(x.q)}</p>${x.choices.map((c, j) => {
     const cls = graded ? (j === x.answer ? "ok" : ans[i] === j ? "ng" : "") : "";
@@ -380,7 +382,7 @@ function note(t) { $("ld").textContent = t }
 
 function open(id, scroll) {
   if (!S.some(s => s.id === id)) return;
-  if (ft) { clearTimeout(ft); ft = null; save(cur) }
+  if (ft[cur]) { clearTimeout(ft[cur]); delete ft[cur]; save(cur) }
   cur = id; render();
   if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
   if (scroll && innerWidth <= 860) $("panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -396,7 +398,7 @@ async function genExp() {
   try {
     const r = await ask(prompt, { cache: false, onText: ({ text }) => { if (cur === s.id && tab === "exp") el.innerHTML = md(text) } });
     p.exp = r.text; p.lvl = level; p.expAt = TODAY; save(s.id); renderPanel();
-  } catch (e) { el.innerHTML = p.exp ? md(p.exp) : ""; aiErr(e, el) }
+  } catch (e) { if (cur !== s.id) return; el.innerHTML = p.exp ? md(p.exp) : ""; aiErr(e, el) }
 }
 async function sendAsk(ev) {
   ev.preventDefault();
@@ -412,7 +414,7 @@ async function sendAsk(ev) {
   try {
     const r = await ask(input, { cache: false, onText: ({ text }) => { if (box.isConnected) box.innerHTML = md(text) } });
     p.chat.push({ role: "assistant", content: r.text }); save(s.id); if (cur === s.id) renderChat();
-  } catch (e) { p.chat.pop(); box.remove(); $("ask").value = q; renderChat(); aiErr(e, $("log")) }
+  } catch (e) { p.chat.pop(); box.remove(); if (cur !== s.id) return; $("ask").value = q; renderChat(); aiErr(e, $("log")) }
 }
 async function genQuiz() {
   const s = lesson(cur), p = P(s.id), el = $("quiz");
@@ -430,7 +432,7 @@ async function genQuiz() {
     for (const x of qs) { const right = x.choices[x.answer]; const c = x.choices.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]] } x.choices = c; x.answer = c.indexOf(right) }
     qs.length = 4;
     p.quiz = qs; p.ans = []; p.graded = false; save(s.id); if (cur === s.id) renderQuiz();
-  } catch (e) { renderQuiz(); aiErr(e, el) }
+  } catch (e) { if (cur !== s.id) return; renderQuiz(); aiErr(e, el) }
 }
 function grade() {
   const s = lesson(cur), p = P(s.id), q = p.quiz;
@@ -458,7 +460,7 @@ async function gradeF() {
     const sc = Math.max(0, Math.min(100, Math.round(+v?.score || 0)));
     p.fres = { score: sc, good: String(v?.good || ""), missing: String(v?.missing || ""), fix: String(v?.fix || "") };
     save(s.id); if (cur === s.id) renderFeyn();
-  } catch (e) { el.innerHTML = ""; aiErr(e, el) }
+  } catch (e) { if (cur !== s.id) return; el.innerHTML = ""; aiErr(e, el) }
 }
 
 /* ---------- events ---------- */
@@ -473,8 +475,8 @@ $("clr").addEventListener("click", () => { const p = P(cur); if (!p.chat?.length
 $("genQuiz").addEventListener("click", () => { if (!busy) genQuiz() });
 $("quiz").addEventListener("click", e => { if (e.target.id === "grade") grade() });
 $("quiz").addEventListener("change", e => { if (e.target.name?.startsWith("q")) { const p = P(cur); const i = +e.target.name.slice(1); p.ans = p.ans || []; p.ans[i] = +e.target.value } });
-let ft = null;
-$("feyn").addEventListener("input", () => { const id = cur; P(id).feyn = $("feyn").value; clearTimeout(ft); ft = setTimeout(() => save(id), 3000) });
+const ft = {};
+$("feyn").addEventListener("input", () => { const id = cur; P(id).feyn = $("feyn").value; clearTimeout(ft[id]); ft[id] = setTimeout(() => { delete ft[id]; save(id) }, 3000) });
 $("gradeF").addEventListener("click", () => { if (!busy) gradeF() });
 $("doneB").addEventListener("click", () => { const p = P(cur); p.done = !p.done; save(cur); render() });
 $("nextB").addEventListener("click", () => { const i = S.findIndex(s => s.id === cur); if (S[i + 1]) open(S[i + 1].id, true) });
