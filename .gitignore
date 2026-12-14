@@ -9,3 +9,6 @@
 *.wav
 *.m4a
 *.aac
+
+# 動画づくりの途中ファイル（音声・画像）
+video/work/**/build/
