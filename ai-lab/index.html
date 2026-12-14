@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI学習ラボ</title>
-<meta name="claude:search" content="AI講師に教わりながら、生成AIの使い方と機械学習の仕組みを学ぶ学習アプリ。地下鉄の路線図のような2本の学習ルートから駅（レッスン）を選び、解説を読み、質問し、クイズに答え、自分の言葉で説明して採点を受ける。進み具合と間違えた問題が残り、復習できる。">
+<meta name="claude:search" content="AI講師に教わりながら、生成AIの使い方と機械学習の仕組みを学ぶ学習アプリ。地下鉄の路線図のような2本の学習ルートから駅（レッスン）を選び、解説を読み、質問し、クイズに答え、自分の言葉で説明して採点を受ける。進み具合が残り、間違えた問題だけを選択式で解き直せる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
 <style>
@@ -98,6 +98,8 @@ textarea{width:100%;resize:vertical;min-height:110px}
 .rv small{color:var(--mute);font-size:13px}
 .rv p{margin:4px 0}
 .rv b{color:var(--green)}
+#rt{max-width:760px}
+#rt h3{font-size:20px;margin:0 0 4px}
 .offmsg,body.noai .needai{display:none}body.noai .offmsg{display:inline}
 #aiwarn{background:var(--amber);color:#111;padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:14px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -153,7 +155,7 @@ textarea{width:100%;resize:vertical;min-height:110px}
     </div>
 
     <div class="pane" id="p-quiz" hidden>
-      <div class="row"><button class="btn ai" id="genQuiz">クイズを作ってもらう</button><span class="note" style="margin:0">4問の選択式。4問中3問以上の正解で修了になります。</span></div>
+      <div class="row"><button class="btn ai" id="genQuiz">クイズを作ってもらう</button><button class="btn ghost" id="rtHere" hidden></button><span class="note" style="margin:0">4問の選択式。4問中3問以上の正解で修了になります。</span></div>
       <div id="quiz"></div>
     </div>
 
@@ -174,7 +176,9 @@ textarea{width:100%;resize:vertical;min-height:110px}
 
 <section class="band" id="rev"><div class="wrap">
   <h2>間違えた問題</h2>
-  <p>クイズで間違えた問題がたまります。正解と理由を読み直し、分かったものは消してください。</p>
+  <p>クイズで間違えた問題がたまります。解き直して正解した問題は、一覧から外れます。</p>
+  <div class="row" id="rtbar"><button class="btn" id="rtAll"></button></div>
+  <div id="rt" hidden></div>
   <div class="revs" id="revs"></div>
 </div></section>
 
@@ -356,6 +360,9 @@ function renderChat() {
 function renderQuiz() {
   const p = P(cur), q = p.quiz;
   $("genQuiz").textContent = q ? "新しいクイズを作る" : "クイズを作ってもらう";
+  const nm = retryable(cur).length;
+  $("rtHere").hidden = !nm;
+  $("rtHere").textContent = "この駅の間違えた問題を解き直す（" + nm + "問）";
   if (!q) { $("quiz").innerHTML = `<div class="empty"><span class="offmsg">claude.ai でこのページを開くと、ここに確認クイズが出ます。</span><span class="needai">解説を読んだあと、クイズで理解を確かめられます。間違えた問題は下の「間違えた問題」に残ります。</span></div>`; return }
   const ans = p.ans || [], graded = ans.length === q.length && ans.every(a => a != null) && p.graded;
   $("quiz").innerHTML = q.map((x, i) => `<div class="q"><p>問${i + 1}. ${esc(x.q)}</p>${x.choices.map((c, j) => {
@@ -371,7 +378,45 @@ function renderFeyn() {
   const r = p.fres;
   $("fout").innerHTML = r ? `<div class="row" style="margin-top:12px"><span class="score">${esc(r.score)}</span><span>/ 100</span></div><div class="out"><h3>よく説明できている所</h3><p>${esc(r.good)}</p><h3>足りない所・ずれている所</h3><p>${esc(r.missing)}</p><h3>こう直すと良くなる</h3><p>${esc(r.fix)}</p></div>` : "";
 }
+/* ---------- 間違えた問題の解き直し ---------- */
+let rt = null; // {sid|null, items:[{sid,q,a,why,c,ans}], graded}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+const retryable = sid => S.filter(s => !sid || s.id === sid).flatMap(s => (prog[s.id]?.miss || []).filter(m => Array.isArray(m.c) && m.c.includes(m.a)).map(m => ({ s, m })));
+function startRt(sid, onlyQs) {
+  let list = retryable(sid);
+  if (onlyQs) list = list.filter(({ m }) => onlyQs.includes(m.q));
+  if (!list.length) return;
+  rt = { sid, items: list.slice(-10).map(({ s, m }) => ({ sid: s.id, q: m.q, a: m.a, why: m.why, c: shuffle(m.c), ans: null })), graded: false };
+  renderRev(); $("rev").scrollIntoView();
+}
+function renderRt() {
+  const el = $("rt");
+  el.hidden = !rt;
+  if (!rt) { el.innerHTML = ""; return }
+  const g = rt.graded, scope = rt.sid ? "「" + lesson(rt.sid).t + "」の" : "";
+  const ok = rt.items.filter(x => x.c[x.ans] === x.a).length;
+  el.innerHTML = `<h3>${esc(scope)}間違えた問題を解き直す</h3><p class="note" style="margin:0 0 4px">${rt.items.length}問。選択肢の並びは毎回変わります。</p>` +
+    rt.items.map((x, i) => { const st = lesson(x.sid); return `<div class="q"><small class="note" style="margin:0">${esc(LINES[st.ln].name)}・${esc(st.t)}</small><p>問${i + 1}. ${esc(x.q)}</p>${x.c.map((c, j) => {
+      const cls = g ? (c === x.a ? "ok" : x.ans === j ? "ng" : "") : "";
+      return `<label class="${cls}"><input type="radio" name="r${i}" value="${j}" ${x.ans === j ? "checked" : ""} ${g ? "disabled" : ""}><span>${esc(c)}</span>${g && c === x.a ? "<em>正解</em>" : g && x.ans === j ? "<em>あなたの答え</em>" : ""}</label>` }).join("")}${g ? `<p class="why">${x.c[x.ans] === x.a ? "正解。一覧から外しました。" : "正解は「" + esc(x.a) + "」。"}${esc(x.why)}</p>` : ""}</div>` }).join("") +
+    (g ? `<div class="row"><span class="score">${ok} / ${rt.items.length}</span><span>${ok === rt.items.length ? "全問正解です。" : "間違えた問題は一覧に残りました。"}</span></div><div class="row">${ok < rt.items.length ? '<button class="btn" id="rtAgain">間違えた問題をもう一度</button>' : ""}<button class="btn ghost" id="rtEnd">一覧に戻る</button></div>`
+      : `<div class="row"><button class="btn" id="rtGrade">答え合わせ</button><button class="btn ghost" id="rtEnd">やめる</button><span class="note" style="margin:0" id="rtleft"></span></div>`);
+}
+function gradeRt() {
+  const left = rt.items.filter(x => x.ans == null).length;
+  if (left) { $("rtleft").textContent = "あと" + left + "問、選んでください。"; return }
+  rt.graded = true;
+  const touched = new Set();
+  for (const x of rt.items) if (x.c[x.ans] === x.a) { const p = P(x.sid); p.miss = (p.miss || []).filter(m => m.q !== x.q); touched.add(x.sid) }
+  touched.forEach(save);
+  renderRev(); renderMap(); renderPanel();
+}
 function renderRev() {
+  const nAll = retryable().length;
+  $("rtAll").textContent = "間違えた問題を解き直す（" + Math.min(nAll, 10) + "問）";
+  $("rtbar").hidden = !nAll || !!rt;
+  renderRt();
+  $("revs").hidden = !!rt;
   const items = [];
   for (const s of S) for (const m of (prog[s.id]?.miss || [])) items.push({ s, m });
   $("revs").innerHTML = items.length ? items.slice(-30).reverse().map(({ s, m }) => `<div class="rv" style="--c:${LINES[s.ln].c}"><small>${esc(LINES[s.ln].name)}・${esc(s.t)}</small><p>${esc(m.q)}</p><p><b>正解：</b>${esc(m.a)}</p><p class="note" style="margin:4px 0 8px">${esc(m.why)}</p><div class="row" style="margin:0"><button class="btn ghost" data-go="${s.id}">この駅を開く</button><button class="btn ghost" data-del="${s.id}" data-k="${esc(m.q)}">分かったので消す</button></div></div>`).join("")
@@ -444,8 +489,8 @@ function grade() {
   p.last = Math.round(ok / q.length * 100);
   p.best = Math.max(p.best ?? 0, p.last);
   if (p.last >= 75) p.done = true;
-  const miss = q.filter((x, i) => ans[i] !== x.answer).map(x => ({ q: x.q, a: x.choices[x.answer], why: x.why }));
-  p.miss = (p.miss || []).concat(miss).slice(-10);
+  const miss = q.filter((x, i) => ans[i] !== x.answer).map(x => ({ q: x.q, a: x.choices[x.answer], why: x.why, c: x.choices.slice() }));
+  p.miss = (p.miss || []).filter(m => !miss.some(n => n.q === m.q)).concat(miss).slice(-10);
   save(s.id); render();
 }
 async function gradeF() {
@@ -464,6 +509,14 @@ async function gradeF() {
 }
 
 /* ---------- events ---------- */
+$("rtAll").addEventListener("click", () => startRt(null));
+$("rtHere").addEventListener("click", () => startRt(cur));
+$("rt").addEventListener("change", e => { const m = /^r(\d+)$/.exec(e.target.name || ""); if (m && rt && !rt.graded) rt.items[+m[1]].ans = +e.target.value });
+$("rt").addEventListener("click", e => {
+  if (e.target.id === "rtGrade") gradeRt();
+  else if (e.target.id === "rtEnd") { rt = null; renderRev() }
+  else if (e.target.id === "rtAgain") { const wrong = rt.items.filter(x => x.c[x.ans] !== x.a).map(x => x.q); startRt(rt.sid, wrong) }
+});
 $("map").addEventListener("click", e => { const b = e.target.closest(".st"); if (b) open(b.dataset.id, true) });
 $("revs").addEventListener("click", e => { const d = e.target.closest("[data-del]"); if (d) { const p = P(d.dataset.del); p.miss = (p.miss || []).filter(m => m.q !== d.dataset.k); save(d.dataset.del); renderRev(); return } const b = e.target.closest("[data-go]"); if (b) { tab = "quiz"; ui(); open(b.dataset.go, false); $("panel").scrollIntoView() } });
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; ui(); renderPanel() } });
