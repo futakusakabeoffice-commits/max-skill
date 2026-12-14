@@ -12,3 +12,4 @@
 
 # 動画づくりの途中ファイル（音声・画像）
 video/work/**/build/
+__pycache__/
