@@ -14,6 +14,7 @@
 --blue:light-dark(#0a5cff,#4d8bff);--red:light-dark(#e6261f,#ff5a4f);--amber:#ffb400;--green:light-dark(#007a45,#2fc77f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Figtree,"Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 button,select,textarea{font:inherit;color:inherit}
@@ -86,7 +87,7 @@ textarea{width:100%;resize:vertical;min-height:110px}
 .q input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--blue)}
 .q .ok{background:light-dark(#dff5e9,#12301f)}
 .q .ng{background:light-dark(#ffe3e1,#3a1513)}
-.why{font-weight:400;font-size:15px;margin:8px 0 0;padding-left:12px;border-left:4px solid var(--amber)}
+.q .why,.why{font-weight:400;font-size:15px;margin:8px 0 0;padding-left:12px;border-left:4px solid var(--amber)}
 .score{font-size:40px;font-weight:800;line-height:1}
 .err{color:var(--red);font-weight:700}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:2px solid var(--rule)}
@@ -361,7 +362,7 @@ function renderQuiz() {
   const p = P(cur), q = p.quiz;
   $("genQuiz").textContent = q ? "新しいクイズを作る" : "クイズを作ってもらう";
   const nm = retryable(cur).length;
-  $("rtHere").hidden = !nm;
+  $("rtHere").hidden = !nm || !!rt;
   $("rtHere").textContent = "この駅の間違えた問題を解き直す（" + nm + "問）";
   if (!q) { $("quiz").innerHTML = `<div class="empty"><span class="offmsg">claude.ai でこのページを開くと、ここに確認クイズが出ます。</span><span class="needai">解説を読んだあと、クイズで理解を確かめられます。間違えた問題は下の「間違えた問題」に残ります。</span></div>`; return }
   const ans = p.ans || [], graded = ans.length === q.length && ans.every(a => a != null) && p.graded;
@@ -381,13 +382,13 @@ function renderFeyn() {
 /* ---------- 間違えた問題の解き直し ---------- */
 let rt = null; // {sid|null, items:[{sid,q,a,why,c,ans}], graded}
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
-const retryable = sid => S.filter(s => !sid || s.id === sid).flatMap(s => (prog[s.id]?.miss || []).filter(m => Array.isArray(m.c) && m.c.includes(m.a)).map(m => ({ s, m })));
+const retryable = sid => S.filter(s => !sid || s.id === sid).flatMap(s => (prog[s.id]?.miss || []).filter(m => Array.isArray(m.c) && m.c.includes(m.a)).map(m => ({ s, m }))).sort((x, y) => (x.m.at || 0) - (y.m.at || 0));
 function startRt(sid, onlyQs) {
   let list = retryable(sid);
   if (onlyQs) list = list.filter(({ m }) => onlyQs.includes(m.q));
   if (!list.length) return;
   rt = { sid, items: list.slice(-10).map(({ s, m }) => ({ sid: s.id, q: m.q, a: m.a, why: m.why, c: shuffle(m.c), ans: null })), graded: false };
-  renderRev(); $("rev").scrollIntoView();
+  renderRev(); renderQuiz(); $("rev").scrollIntoView();
 }
 function renderRt() {
   const el = $("rt");
@@ -399,7 +400,7 @@ function renderRt() {
     rt.items.map((x, i) => { const st = lesson(x.sid); return `<div class="q"><small class="note" style="margin:0">${esc(LINES[st.ln].name)}・${esc(st.t)}</small><p>問${i + 1}. ${esc(x.q)}</p>${x.c.map((c, j) => {
       const cls = g ? (c === x.a ? "ok" : x.ans === j ? "ng" : "") : "";
       return `<label class="${cls}"><input type="radio" name="r${i}" value="${j}" ${x.ans === j ? "checked" : ""} ${g ? "disabled" : ""}><span>${esc(c)}</span>${g && c === x.a ? "<em>正解</em>" : g && x.ans === j ? "<em>あなたの答え</em>" : ""}</label>` }).join("")}${g ? `<p class="why">${x.c[x.ans] === x.a ? "正解。一覧から外しました。" : "正解は「" + esc(x.a) + "」。"}${esc(x.why)}</p>` : ""}</div>` }).join("") +
-    (g ? `<div class="row"><span class="score">${ok} / ${rt.items.length}</span><span>${ok === rt.items.length ? "全問正解です。" : "間違えた問題は一覧に残りました。"}</span></div><div class="row">${ok < rt.items.length ? '<button class="btn" id="rtAgain">間違えた問題をもう一度</button>' : ""}<button class="btn ghost" id="rtEnd">一覧に戻る</button></div>`
+    (g ? `<div class="row"><span class="score">${Math.round(ok / rt.items.length * 100)}%</span><span>${rt.items.length}問中${ok}問正解。${ok === rt.items.length ? "全問正解です。" : "間違えた問題は一覧に残りました。"}</span></div><div class="row">${ok < rt.items.length ? '<button class="btn" id="rtAgain">間違えた問題をもう一度</button>' : ""}<button class="btn ghost" id="rtEnd">一覧に戻る</button></div>`
       : `<div class="row"><button class="btn" id="rtGrade">答え合わせ</button><button class="btn ghost" id="rtEnd">やめる</button><span class="note" style="margin:0" id="rtleft"></span></div>`);
 }
 function gradeRt() {
@@ -413,12 +414,13 @@ function gradeRt() {
 }
 function renderRev() {
   const nAll = retryable().length;
-  $("rtAll").textContent = "間違えた問題を解き直す（" + Math.min(nAll, 10) + "問）";
+  $("rtAll").textContent = nAll > 10 ? "最新10問を解き直す（全" + nAll + "問）" : "間違えた問題を解き直す（" + nAll + "問）";
   $("rtbar").hidden = !nAll || !!rt;
   renderRt();
   $("revs").hidden = !!rt;
   const items = [];
   for (const s of S) for (const m of (prog[s.id]?.miss || [])) items.push({ s, m });
+  items.sort((x, y) => (x.m.at || 0) - (y.m.at || 0));
   $("revs").innerHTML = items.length ? items.slice(-30).reverse().map(({ s, m }) => `<div class="rv" style="--c:${LINES[s.ln].c}"><small>${esc(LINES[s.ln].name)}・${esc(s.t)}</small><p>${esc(m.q)}</p><p><b>正解：</b>${esc(m.a)}</p><p class="note" style="margin:4px 0 8px">${esc(m.why)}</p><div class="row" style="margin:0"><button class="btn ghost" data-go="${s.id}">この駅を開く</button><button class="btn ghost" data-del="${s.id}" data-k="${esc(m.q)}">分かったので消す</button></div></div>`).join("")
     : `<div class="empty">まだありません。クイズで間違えた問題がここに並びます。</div>`;
 }
@@ -489,7 +491,7 @@ function grade() {
   p.last = Math.round(ok / q.length * 100);
   p.best = Math.max(p.best ?? 0, p.last);
   if (p.last >= 75) p.done = true;
-  const miss = q.filter((x, i) => ans[i] !== x.answer).map(x => ({ q: x.q, a: x.choices[x.answer], why: x.why, c: x.choices.slice() }));
+  const miss = q.filter((x, i) => ans[i] !== x.answer).map(x => ({ q: x.q, a: x.choices[x.answer], why: x.why, c: x.choices.slice(), at: Date.now() }));
   p.miss = (p.miss || []).filter(m => !miss.some(n => n.q === m.q)).concat(miss).slice(-10);
   save(s.id); render();
 }
@@ -514,7 +516,7 @@ $("rtHere").addEventListener("click", () => startRt(cur));
 $("rt").addEventListener("change", e => { const m = /^r(\d+)$/.exec(e.target.name || ""); if (m && rt && !rt.graded) rt.items[+m[1]].ans = +e.target.value });
 $("rt").addEventListener("click", e => {
   if (e.target.id === "rtGrade") gradeRt();
-  else if (e.target.id === "rtEnd") { rt = null; renderRev() }
+  else if (e.target.id === "rtEnd") { rt = null; renderRev(); renderQuiz() }
   else if (e.target.id === "rtAgain") { const wrong = rt.items.filter(x => x.c[x.ans] !== x.a).map(x => x.q); startRt(rt.sid, wrong) }
 });
 $("map").addEventListener("click", e => { const b = e.target.closest(".st"); if (b) open(b.dataset.id, true) });
