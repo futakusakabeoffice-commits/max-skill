@@ -24,3 +24,6 @@ AIで起業を目指すための、毎日の「指令」と朝刊をまとめた
 
 ## データ
 claude.ai のアーティファクトのデータベースに保存（collections: `config`, `days`, `events`, `briefs`, `ideas`, `diary`, `posts`, `reviews`, `income`）。
+
+## AI社員
+`CLAUDE.md` にAI社員の運用ルール、`.claude/agents/` に社員（リサ＝調査、ケン＝企画、ユイ＝制作、テツ＝開発、カオル＝品質管理）がいます。社員同士で成果物をレビューし合い、`workspace/` に記録を残します。
