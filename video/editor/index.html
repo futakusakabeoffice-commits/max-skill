@@ -311,7 +311,7 @@ function srcToOut(t) { let o = 0; for (const s of P.segs) { if (!s.keep) continu
 function segAt(t) { return P.segs.findIndex(s => t >= s.s - EPS && t < s.e - EPS); }
 
 // ---------- 動画を開く ----------
-$('bOpen').onclick = $('bOpen2').onclick = () => $('fOpen').click();
+$('bOpen').onclick = $('bOpen2').onclick = () => { if (!rec) $('fOpen').click(); };
 $('fOpen').onchange = e => { const f = e.target.files[0]; if (f) openFile(f); e.target.value = ''; };
 const drop = $('drop'), view = $('view');
 view.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('hov'); });
@@ -319,6 +319,8 @@ view.addEventListener('dragleave', () => drop.classList.remove('hov'));
 view.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('hov'); const f = [...e.dataTransfer.files].find(f => f.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(f.name)); if (f) openFile(f); });
 
 async function openFile(f) {
+  if (rec) return;
+  $('prjAsk').innerHTML = '';
   stopPlay();
   if (videoURL) URL.revokeObjectURL(videoURL);
   videoURL = URL.createObjectURL(f);
@@ -381,12 +383,13 @@ $('bSil').onclick = () => {
   if (!env) return toast('音が読み取れていません');
   const pad = +$('sPad').value, sil = silences(+$('sTh').value, +$('sMin').value);
   const cuts = sil.map(([a, b]) => [a === 0 ? 0 : a + pad, b >= P.dur - 0.01 ? P.dur : b - pad]).filter(([a, b]) => b - a > 0.05);
-  commit();
   const segs = []; let t = 0;
   for (const [a, b] of cuts) { if (a > t + EPS) segs.push({s: t, e: a, keep: true}); segs.push({s: a, e: b, keep: false}); t = b; }
   if (t < P.dur - EPS) segs.push({s: t, e: P.dur, keep: true});
-  if (!segs.some(x => x.keep)) { undo.pop(); updUR(); return toast('全部が無音と判定されました。「この音より小さいと無音」を左に動かしてください'); }
-  P.segs = segs.length ? segs : [{s: 0, e: P.dur, keep: true}];
+  if (!segs.some(x => x.keep)) return toast('全部が無音と判定されました。「この音より小さいと無音」を左に動かしてください');
+  const next = segs.length ? segs : [{s: 0, e: P.dur, keep: true}];
+  if (JSON.stringify(next) === JSON.stringify(P.segs)) return toast(cuts.length ? '今のカットと同じです' : '切る無音は見つかりませんでした');
+  commit(); P.segs = next;
   selSeg = -1; afterChange();
   toast(cuts.length + 'か所の無音をカットしました（元に戻せます）');
 };
@@ -434,7 +437,7 @@ $('segBox').onclick = e => {
   if (b.dataset.n) { moveEdge(selSeg, b.dataset.n, s[b.dataset.n] + +b.dataset.d); if ($('autoJoin').checked) joinCheck(s[b.dataset.n]); else seek(b.dataset.n === 's' ? s.s : Math.max(s.s, s.e - 1)); }
   else if (b.dataset.here) moveEdge(selSeg, b.dataset.here, vid.currentTime);
   else if (b.dataset.join) joinCheck(s[b.dataset.join]);
-  else if (b.hasAttribute('data-play')) { seek(s.s); playUntil = s.e; play(true); }
+  else if (b.hasAttribute('data-play')) { seek(s.s); stopOut = null; playUntil = s.e; play(true); }
 };
 
 // つなぎ目の前後を、編集後の流れで再生する
@@ -477,13 +480,13 @@ $('capList').addEventListener('click', e => {
   selCap = c.id;
   if (!b) { document.querySelectorAll('.cap').forEach(x => x.classList.toggle('sel', x === box)); drawTl(); return; }
   const a = b.dataset.a;
-  if (a === 'go') { seek(c.s); playUntil = c.e; play(true); return; }
+  if (a === 'go') { seek(c.s); stopOut = null; playUntil = c.e; play(true); return; }
   commit();
   if (a === 'del') P.caps = P.caps.filter(x => x !== c);
   if (a === 'n') { const k = b.dataset.k; c[k] = clamp(c[k] + +b.dataset.d, 0, P.dur); if (c.e - c.s < 0.1) { if (k === 's') c.s = Math.max(0, c.e - 0.1); else c.e = Math.min(P.dur, c.s + 0.1); } if (c.e - c.s < 0.1) { c.s = Math.max(0, P.dur - 0.1); c.e = P.dur; } }
   if (a === 'half') splitCap(c);
-  if (a === 'hs') { c.s = vid.currentTime; if (c.e <= c.s) c.e = Math.min(P.dur, c.s + 1); }
-  if (a === 'he') { c.e = vid.currentTime; if (c.e <= c.s) c.s = Math.max(0, c.e - 1); }
+  if (a === 'hs') { c.s = Math.min(vid.currentTime, P.dur - 0.1); if (c.e < c.s + 0.1) c.e = Math.min(P.dur, c.s + 1); }
+  if (a === 'he') { c.e = Math.max(vid.currentTime, 0.1); if (c.e < c.s + 0.1) c.s = Math.max(0, c.e - 1); }
   sortCaps(); afterChange();
 });
 let typing = null, typed = false;
@@ -548,17 +551,17 @@ const crops = [['cL', 'l', 'vL'], ['cR', 'r', 'vR'], ['cT', 't', 'vT'], ['cB', '
 let sliding = false;
 for (const [id, k, lab, f] of looks) {
   const el = $(id);
-  el.addEventListener('input', () => { if (!P) return; if (!sliding) { commit(); sliding = true; } P.style[k] = +el.value; if (lab) $(lab).textContent = f(+el.value); draw(); });
-  for (const ev of ['change', 'pointerup', 'blur']) el.addEventListener(ev, () => { sliding = false; save(); });
+  el.addEventListener('input', () => { if (!P) return; if (sliding !== el) { commit(); sliding = el; } P.style[k] = +el.value; if (lab) $(lab).textContent = f(+el.value); draw(); });
+  for (const ev of ['change', 'pointerup', 'blur']) el.addEventListener(ev, () => { if (sliding === el) sliding = false; save(); });
 }
 for (const [id, k, lab] of crops) {
   const el = $(id);
-  el.addEventListener('input', () => { if (!P) return; if (!sliding) { commit(); sliding = true; } P.style.crop[k] = +el.value / 100; $(lab).textContent = el.value + '%'; draw(); });
-  for (const ev of ['change', 'pointerup', 'blur']) el.addEventListener(ev, () => { sliding = false; save(); });
+  el.addEventListener('input', () => { if (!P) return; if (sliding !== el) { commit(); sliding = el; } P.style.crop[k] = +el.value / 100; $(lab).textContent = el.value + '%'; draw(); });
+  for (const ev of ['change', 'pointerup', 'blur']) el.addEventListener(ev, () => { if (sliding === el) sliding = false; save(); });
 }
 $('selFit').onchange = () => { if (!P) return; commit(); P.style.fit = $('selFit').value; afterChange(true); };
 $('nMax').onchange = () => { if (!P) return; commit(); P.style.max = clamp(Math.round(+$('nMax').value || 16), 6, 40); afterChange(true); };
-for (const [id, k] of [['cFg', 'fg'], ['cEm', 'em']]) $(id).addEventListener('input', () => { if (!P) return; if (!sliding) { commit(); sliding = true; } P.style[k] = $(id).value; draw(); });
+for (const [id, k] of [['cFg', 'fg'], ['cEm', 'em']]) $(id).addEventListener('input', () => { if (!P) return; if (sliding !== $(id)) { commit(); sliding = $(id); } P.style[k] = $(id).value; draw(); });
 $('cFg').onchange = $('cEm').onchange = () => { sliding = false; save(); };
 $('safeTog').onchange = draw;
 let titled = false;
@@ -620,7 +623,9 @@ function wrapLines(text, max) {   // ／ と改行で分け、長い行は読み
         if (chars[i] === '【' || chars[i] === '】') continue;
         cnt++; if (cnt > max) break;
         if (plen - cnt > max * (need - 1)) continue;   // 残りが必要な行数に収まる所だけ
-        const sc = Math.abs(cnt - target) - ('、。！？!?'.includes(chars[i]) ? 6 : 0) + (ends.has(cnt - 1) ? 0 : 20);
+        const kata = c => /[\u30A0-\u30FFー]/.test(c || ''), nx = chars.slice(i + 1).find(c => c !== '【' && c !== '】');
+        const head = chars.slice(0, i + 1).join(''), inEm = (head.split('【').length - head.split('】').length) > 0;
+        const sc = Math.abs(cnt - target) - ('、。！？!?'.includes(chars[i]) ? 6 : 0) + (ends.has(cnt - 1) ? 0 : 20) + (kata(chars[i]) && kata(nx) ? 30 : 0) + (inEm ? 8 : 0) + ('はがをにでともへやのっゃゅょー、。！？'.includes(nx || '') ? 15 : 0);   // 助詞などで行を始めない
         if (cnt >= 2 && sc < bestSc) { bestSc = sc; best = i; }
       }
       if (best < 0) break;
@@ -700,7 +705,7 @@ function play(raw) {
   playing = true; $('bPlay').textContent = '停止';
 }
 function stopPlay() { if (rec) return; vid.pause(); playing = false; playUntil = null; stopOut = null; $('bPlay').textContent = '再生'; }
-$('bPlay').onclick = () => { if (rec) return; playing ? stopPlay() : play(); };
+$('bPlay').onclick = () => { if (rec) return; if (playing) stopPlay(); else { stopOut = null; playUntil = null; play(); } };
 $('bBack').onclick = () => { if (!rec) seek(vid.currentTime - 0.1); };
 $('bFwd').onclick = () => { if (!rec) seek(vid.currentTime + 0.1); };
 function updMode() { $('bMode').textContent = 'カットを飛ばす：' + (edited ? 'オン' : 'オフ'); $('bMode').classList.toggle('on', edited); $('bMode').setAttribute('aria-pressed', edited); updTime(); }
@@ -874,7 +879,8 @@ tlc.addEventListener('pointercancel', () => { drag = null; });
 tlc.addEventListener('wheel', e => { if (!P) return; if (e.ctrlKey || e.metaKey) { e.preventDefault(); const z = clamp(+$('sZm').value - e.deltaY * 0.002, 0, 1); $('sZm').value = z; setZoom(z); } }, {passive: false});
 
 // ---------- タブ・キー ----------
-function switchTab(t) { [...$('tabs').children].forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); }); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)); }
+function switchTab(t) {
+  if (rec && t !== 'out') return; [...$('tabs').children].forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); }); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)); }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) switchTab(b.dataset.t); };
 document.addEventListener('keydown', e => {
   if (rec) { if (e.key === ' ' || e.key.startsWith('Arrow') || e.key === 'Delete' || e.key === 'Backspace' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) e.preventDefault(); return; }
@@ -886,7 +892,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft' && tag !== 'input') { e.preventDefault(); seek(vid.currentTime - (e.shiftKey ? 1 : 0.1)); }
   else if (e.key === 'ArrowRight' && tag !== 'input') { e.preventDefault(); seek(vid.currentTime + (e.shiftKey ? 1 : 0.1)); }
   else if (e.key.toLowerCase() === 's' && !e.ctrlKey && !e.metaKey) { if (!split(vid.currentTime)) toast('ここでは分割できません'); }
-  else if (e.key === 'Delete' && (e.target === document.body || e.target === tlc || e.target.closest('.seg') || e.target.closest('#p-cut'))) { e.preventDefault(); $('bToggle').click(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && !e.target.closest('#p-cap, #p-look, #p-out')) { e.preventDefault(); $('bToggle').click(); }
 });
 
 // ---------- 保存（ダウンロード） ----------
@@ -925,7 +931,7 @@ $('bExport').onclick = async () => {
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   rec.onstop = onRecStop;
   if (mon) mon.gain.value = 0;   // 書き出し中は音を出さない
-  document.body.classList.add('rec'); stopOut = null; playUntil = null; edited = true; updMode();
+  document.body.classList.add('rec'); lockUI(true); stopOut = null; playUntil = null; edited = true; updMode();
   $('bExport').disabled = true; $('bStop').hidden = false; $('resBox').innerHTML = ''; $('expMsg').textContent = '書き出し中です。画面を開いたままにしてください。';
   const first = keeps()[0];
   onSeeked = () => { draw(); rec.start(500); vid.play(); playing = true; $('bPlay').textContent = '停止'; };
@@ -934,9 +940,14 @@ $('bExport').onclick = async () => {
 let cancelled = false;
 $('bStop').onclick = () => { cancelled = true; finishRec(); };
 function finishRec() { if (!rec) return; vid.pause(); playing = false; $('bPlay').textContent = '再生'; if (rec.state !== 'inactive') rec.stop(); }
+function lockUI(on) {   // 書き出し中は、書き出しのパネル以外に触れず、フォーカスも入らない
+  for (const el of [document.querySelector('header'), document.querySelector('.stage'), document.querySelector('.tl'), $('tabs'), ...document.querySelectorAll('.pane:not(#p-out)')]) el.inert = on;
+  for (const el of document.querySelectorAll('#p-out button:not(#bStop), #p-out input, #p-out select')) el.disabled = on;
+  if (!on) $('bExport').disabled = false;
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden && rec) { cancelled = 'hidden'; finishRec(); } });
 function onRecStop() {
-  const r = rec; rec = null; if (mon) mon.gain.value = 1; document.body.classList.remove('rec');
+  const r = rec; rec = null; if (mon) mon.gain.value = 1; document.body.classList.remove('rec'); lockUI(false);
   $('bExport').disabled = false; $('bStop').hidden = true;
   if (cancelled) { $('expMsg').textContent = cancelled === 'hidden' ? '画面が切り替わったので、書き出しを中止しました。画面を開いたまま、もう一度押してください。' : '書き出しを中止しました。'; cancelled = false; $('prog').style.width = '0'; return; }
   $('prog').style.width = '100%';
@@ -978,7 +989,7 @@ function applyPrj(o) {
     P.segs[0].s = 0; P.segs[P.segs.length - 1].e = P.dur;
     P.caps = o.caps.map(c => ({id: newId(), s: +c.s, e: +c.e, text: String(c.text || '')}));
     P.style = Object.assign(JSON.parse(JSON.stringify(STD)), o.style || {}); if (o.outName) { P.outName = String(o.outName); $('tName').value = P.outName; }
-    P.caps = P.caps.map(c => c.e < c.s ? {...c, s: c.e, e: c.s} : c).filter(c => c.e - c.s >= 0.05);
+    P.caps = P.caps.map(c => c.e < c.s ? {...c, s: c.e, e: c.s} : c).map(c => ({...c, s: clamp(c.s, 0, P.dur), e: clamp(c.e, 0, P.dur)})).filter(c => c.e - c.s >= 0.05); sortCaps();
     afterChange(true); toast('編集内容を読み込みました');
   } catch (err) { toast('読み込めませんでした'); }
 }
@@ -986,7 +997,7 @@ function applyPrj(o) {
 function platOf() { const m = (P && P.outName || '').match(/^\d{8}_([a-z]+)_/); return m ? m[1] : 'tiktok'; }
 function setPlat(v) { if (!P) return; P.outName = /^\d{8}_[a-z]+_/.test(P.outName) ? P.outName.replace(/^(\d{8})_[a-z]+_/, '$1_' + v + '_') : today() + '_' + v + '_' + P.outName; $('tName').value = P.outName; $('selPlat').value = v; save(); updInfo(); }
 $('selPlat').onchange = () => { if (!P) return; commit(); setPlat($('selPlat').value); if ($('selPlat').value === 'youtube' && P.style.asp === '9:16') toast('YouTube（横型）なら「見た目」で横（YouTube）を選びましょう'); };
-$('tName').addEventListener('input', () => { if (P) { P.outName = $('tName').value.trim() || P.outName; save(); } });
+$('tName').addEventListener('input', () => { if (P) { P.outName = $('tName').value.trim() || P.outName; const m = P.outName.match(/^\d{8}_([a-z]+)_/); if (m && [...$('selPlat').options].some(o => o.value === m[1])) $('selPlat').value = m[1]; save(); updInfo(); } });
 
 // ---------- AI ----------
 let sample = null;
