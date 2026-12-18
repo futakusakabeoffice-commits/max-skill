@@ -1,0 +1,3 @@
+# 帳簿・買い手の個人情報・古物台帳はコミットしない
+ledger/*
+!ledger/README.md

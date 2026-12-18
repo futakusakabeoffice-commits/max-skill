@@ -24,3 +24,8 @@ AIで起業を目指すための、毎日の「指令」と朝刊をまとめた
 
 ## データ
 claude.ai のアーティファクトのデータベースに保存（collections: `config`, `days`, `events`, `briefs`, `ideas`, `diary`, `posts`, `reviews`, `income`）。
+
+---
+
+# ポケカ海外販売事業（`pokeca-global/`）
+日本のポケモンカードを eBay などで海外に販売する事業のルール集。Claude が従う規則は `pokeca-global/CLAUDE.md`、設定値は `pokeca-global/docs/business-profile.md`、検証の記録は `pokeca-global/docs/evaluation-2026-12-18.md`。
