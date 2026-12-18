@@ -8,7 +8,10 @@
 | `high_value_unlocked` | no | 区分C高額品の解除（評価50件以上かつ欠品・遅延0件が3か月で、ユーザーが判断） |
 | `ebay_listing_limit` | 未入力 | 新規アカウントの出品上限（セラーハブで確認） |
 | `wholesale_contracts` | なし | 区分W に使える卸売業者と契約日 |
-| `own_shop` | なし | 自社ショップの有無（区分S の前提） |
+| `own_shop` | 準備中 | 自社ショップの状態（なし / 準備中 / 公開中）。Shopify 予定 |
+| `shop_payment_capture` | manual | 自社ショップの決済確定方法（区分Sは manual 必須） |
+| `shop_s_max_open_orders` | 5 | 区分Sで同時に抱えてよい未発送注文の上限 |
+| `shop_countries` | 米国・カナダ・英国・豪州 | 自社ショップで販売する国（最初は英語圏） |
 | `work_days` | 未入力 | アルバイトの曜日（例: 月・水・土） |
 | `min_margin_rate` | 20% | 合格基準の利益率 |
 | `min_profit_jpy` | 1500 | 合格基準の利益額（円） |

@@ -20,4 +20,7 @@
 | 輸出免税（郵便物） | https://www.customs.go.jp/tetsuzuki/c-answer/kokusaiyubin/6201_jr.htm ／ 国税庁タックスアンサー No.6563 |
 | 日本郵便 米国宛て条件 | https://www.post.japanpost.jp/service/send/oversea/information/2026/0714_01.html |
 | 米国関税（Section 301） | Federal Register／CBP CSMS |
+| Shopify Payments（日本）の要件・禁止業種 | https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries/japan/requirements ／ https://help.shopify.com/en/manual/payments/shopify-payments/onboarding/acceptable-business-practices |
+| Shopify 関税の事前徴収（DDP） | https://help.shopify.com/en/manual/international/duties-and-import-taxes/charging-duties |
+| 古物商のホームページ利用取引（URL届出） | https://www.police.pref.kanagawa.jp/tetsuzuki/eigyokankei/kobutsu/mesd0045.html ほか各都道府県警察 |
 | HSコード | https://www.customs.go.jp/yusyutu/2026_01_01/data/j_95.htm |
