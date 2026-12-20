@@ -1,0 +1,11 @@
+# YouTube 認証情報（絶対にコミットしない）
+youtube/client_secret*.json
+youtube/token*.json
+# 動画・音声・画像の書き出し（容量が大きいので git に入れない）
+youtube/videos/**/*.mp4
+youtube/videos/**/*.mov
+youtube/videos/**/*.wav
+youtube/videos/**/*.mp3
+youtube/videos/**/out/
+__pycache__/
+.venv/

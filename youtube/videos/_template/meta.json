@@ -1,0 +1,13 @@
+{
+  "title": "【AI解説】タイトル（100文字まで・前半28文字に要点）",
+  "description": "1行目：この動画で分かること\n\n▼ブログ記事\nhttps://（ブログ記事のURL）\n\n▼目次\n0:00 はじめに\n0:30 本題1\n3:00 本題2\n7:30 まとめ\n\nこの動画のキャラクター・声・映像の一部はAIで生成しています。\n\n#AI #生成AI",
+  "tags": ["AI", "生成AI", "AI活用"],
+  "categoryId": "28",
+  "privacyStatus": "private",
+  "publishAt": "",
+  "containsSyntheticMedia": true,
+  "madeForKids": false,
+  "video": "video.mp4",
+  "thumbnail": "thumbnail.png",
+  "blogPost": "https://（元のブログ記事のURL）"
+}

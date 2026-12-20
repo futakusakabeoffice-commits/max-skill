@@ -24,3 +24,8 @@ AIで起業を目指すための、毎日の「指令」と朝刊をまとめた
 
 ## データ
 claude.ai のアーティファクトのデータベースに保存（collections: `config`, `days`, `events`, `briefs`, `ideas`, `diary`, `posts`, `reviews`, `income`）。
+
+---
+
+# YouTube 投稿（美少女AIブログ）
+ブログ記事を、AIキャラが解説する YouTube 動画にして投稿するための作業場が `youtube/` です。手順・決まり・初回設定は `CLAUDE.md` を参照。
