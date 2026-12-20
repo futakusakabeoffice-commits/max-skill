@@ -45,7 +45,7 @@ function body(s) {
     case 'grid':
       return `<div class="grid">
         <h3>${rich(s.heading)}</h3>
-        <div class="cards">${s.items.map((c) => `<div class="card">
+        <div class="cards" style="grid-template-columns:repeat(${s.items.length},1fr)">${s.items.map((c) => `<div class="card">
           <div class="icon">${c.icon}</div><div class="ct">${rich(c.title)}</div>
           <div class="cd">${rich(c.text)}</div></div>`).join('')}</div></div>`;
     case 'flow':
@@ -66,6 +66,12 @@ function body(s) {
         <div class="thanks">${rich(s.title)}</div>
         <div class="ctas">${s.items.map((c) => `<div class="cta"><div class="icon">${c.icon}</div><div>${rich(c.text)}</div></div>`).join('')}</div>
         ${s.sub ? `<p class="sub">${rich(s.sub)}</p>` : ''}</div>`;
+    case 'record':
+      return `<div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">${rich(s.title)}</div>
+        <div class="rs">${rich(s.sub)}</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div>`;
     default:
       throw new Error('unknown type ' + s.type);
   }
@@ -116,10 +122,12 @@ h3{font-size:72px;text-align:center;margin-bottom:64px;line-height:1.35}
 .warn .wlabel{display:inline-block;background:var(--ink);color:var(--sun);font-size:50px;padding:14px 48px;border-radius:14px;margin-bottom:48px}
 .warn .big{font-size:100px;font-weight:900;line-height:1.4;margin-bottom:56px}
 .warn .wbox{display:inline-block;background:#fff;border:6px solid var(--coral);border-radius:28px;padding:32px 60px;font-size:54px}
-.qa h3{margin-bottom:44px}
-.qa .q{display:flex;gap:36px;align-items:center;background:#fff;border-radius:32px;padding:28px 48px;margin:0 auto 28px;max-width:1500px;border:5px solid var(--line)}
+.qa h3{margin-bottom:28px;font-size:64px}
+.slide.rec{background:#1F2A44}.slide.rec::before,.slide.rec::after{opacity:.08}.slide.rec .foot,.slide.rec .pno{color:#8a93a8}
+.record{text-align:center;color:#fff}.record .cam{font-size:150px;margin-bottom:24px}.record .rt{font-size:110px;font-weight:900;color:var(--sun)}.record .rs{font-size:64px;margin-top:24px}.record .rn{font-size:40px;font-weight:500;color:#c9cedb;margin-top:56px}
+.qa .q{display:flex;gap:36px;align-items:center;background:#fff;border-radius:32px;padding:16px 48px;margin:0 auto 16px;max-width:1500px;border:5px solid var(--line)}
 .qa .qm{flex:none;width:84px;height:84px;border-radius:50%;background:var(--teal);color:#fff;font-size:50px;display:flex;align-items:center;justify-content:center}
-.qa .qt{font-size:54px;margin-bottom:10px}.qa .at{font-size:42px;color:var(--mute);font-weight:500}
+.qa .qt{font-size:50px;margin-bottom:6px}.qa .at{font-size:40px;color:var(--mute);font-weight:500}
 .end{text-align:center}
 .end .thanks{font-size:96px;font-weight:900;margin-bottom:72px}
 .end .ctas{display:flex;gap:40px;justify-content:center}
@@ -129,7 +137,7 @@ h3{font-size:72px;text-align:center;margin-bottom:64px;line-height:1.35}
 const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>${css}</style></head><body>
-${def.slides.map((s, i) => `<section class="slide" id="s${i + 1}"><div class="content">${body(s)}</div>
+${def.slides.map((s, i) => `<section class="slide${s.type === 'record' ? ' rec' : ''}" id="s${i + 1}"><div class="content">${body(s)}</div>
 <div class="foot">${esc(def.footer || '')}</div><div class="pno">${i + 1}</div></section>`).join('\n')}
 </body></html>`;
 
