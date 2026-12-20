@@ -115,7 +115,7 @@ def align_sentences(audio, text):
         return (math.log(d / exp[i])) ** 2 * 4
     def bcost(i, j):
         if ptype[i]:
-            return 0 if L[j] >= 0.8 else (0.8 - L[j]) * 12
+            return 0 if L[j] >= 0.8 else (0.8 - L[j]) * 40  # 段落の区切りは長い無音に置く
         return max(0, L[j] - 1.0) * 6
     W = 60
     cum = [0]
