@@ -1,0 +1,376 @@
+{
+ "footer": "ChatGPTの始め方｜登録から上手に使うコツまで",
+ "slides": [
+  {
+   "type": "record",
+   "file": "rec1",
+   "title": "画面録画 ①",
+   "sub": "質問して答えが返ってくる（つかみ）"
+  },
+  {
+   "type": "title",
+   "file": "title",
+   "badge": "完全初心者向け",
+   "title": "ChatGPTの始め方",
+   "sub": "登録から上手に使うコツまで"
+  },
+  {
+   "type": "statement",
+   "file": "greeting",
+   "label": "このチャンネルについて",
+   "text": "AIが初めての方に\n**やさしく**解説します",
+   "sub": "生成AIの使い方を毎日投稿しています"
+  },
+  {
+   "type": "list",
+   "file": "today",
+   "heading": "今日わかること",
+   "items": [
+    "登録のしかた（スマホ・パソコン）",
+    "最初の質問のしかたと、画面の見方",
+    "もっと上手に答えてもらうコツ"
+   ]
+  },
+  {
+   "type": "section",
+   "file": "part1",
+   "part": "PART 1",
+   "title": "ChatGPTとは？"
+  },
+  {
+   "type": "statement",
+   "file": "what",
+   "label": "ひとことで言うと",
+   "text": "ChatGPT ＝\n**会話できるAI**",
+   "sub": "「チャット」＝ 会話　／　OpenAIという会社が作った生成AI"
+  },
+  {
+   "type": "grid",
+   "file": "where",
+   "heading": "使える場所は2つ（同じアカウントでOK）",
+   "items": [
+    {
+     "icon": "💻",
+     "title": "パソコン",
+     "text": "インターネットの\n**ブラウザ**から"
+    },
+    {
+     "icon": "📱",
+     "title": "スマホ",
+     "text": "専用の\n**アプリ**から"
+    }
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "price",
+   "label": "料金",
+   "text": "まずは\n**無料プラン**でOK",
+   "sub": "有料プランとの違いは13日目の動画で"
+  },
+  {
+   "type": "list",
+   "file": "prepare",
+   "heading": "登録の前に用意するもの",
+   "items": [
+    "メールアドレス",
+    "または Google・Apple のアカウント",
+    "使える年齢の条件を公式サイトで確認"
+   ]
+  },
+  {
+   "type": "section",
+   "file": "part2",
+   "part": "PART 2",
+   "title": "スマホでの登録"
+  },
+  {
+   "type": "record",
+   "file": "rec2",
+   "title": "画面録画 ②",
+   "sub": "アプリストアで「ChatGPT」を検索"
+  },
+  {
+   "type": "warn",
+   "file": "fake",
+   "label": "注意",
+   "text": "**ニセモノのアプリ**に注意",
+   "box": "提供元が「OpenAI」か確認！"
+  },
+  {
+   "type": "record",
+   "file": "rec3",
+   "title": "画面録画 ③",
+   "sub": "インストールして登録する"
+  },
+  {
+   "type": "flow",
+   "file": "flow",
+   "heading": "登録の流れ",
+   "steps": [
+    "アプリを\n入れる",
+    "アカウントを\n選ぶ",
+    "完了！"
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "english",
+   "label": "英語で出てきたら",
+   "text": "あわてなくて\n**大丈夫**",
+   "sub": "設定の画面から、表示する言葉を日本語に変えられます"
+  },
+  {
+   "type": "section",
+   "file": "part3",
+   "part": "PART 3",
+   "title": "パソコンでの登録"
+  },
+  {
+   "type": "record",
+   "file": "rec4",
+   "title": "画面録画 ④",
+   "sub": "ブラウザで「ChatGPT」を検索"
+  },
+  {
+   "type": "warn",
+   "file": "url",
+   "label": "注意",
+   "text": "一番上は**広告**のことも",
+   "box": "アドレスが「chatgpt.com」か確認"
+  },
+  {
+   "type": "record",
+   "file": "rec5",
+   "title": "画面録画 ⑤",
+   "sub": "公式ページで登録・ログイン"
+  },
+  {
+   "type": "statement",
+   "file": "bookmark",
+   "label": "ひと工夫",
+   "text": "**ブックマーク**しておくと\n次から迷わない",
+   "sub": "スマホはアプリを使いやすい場所に"
+  },
+  {
+   "type": "grid",
+   "file": "pc-merit",
+   "heading": "パソコンで使う良いところ",
+   "items": [
+    {
+     "icon": "🖥️",
+     "title": "画面が大きい",
+     "text": "長い答えも\n読みやすい"
+    },
+    {
+     "icon": "⌨️",
+     "title": "キーボード",
+     "text": "長いお願いも\n書きやすい"
+    },
+    {
+     "icon": "📄",
+     "title": "仕事に向く",
+     "text": "メールや\n資料づくりに"
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "file": "part4",
+   "part": "PART 4",
+   "title": "最初の質問をしてみる"
+  },
+  {
+   "type": "record",
+   "file": "rec6",
+   "title": "画面録画 ⑥",
+   "sub": "画面の見方と、最初の質問"
+  },
+  {
+   "type": "record",
+   "file": "rec7",
+   "title": "画面録画 ⑦",
+   "sub": "「もっと短く」「中学生にもわかるように」"
+  },
+  {
+   "type": "statement",
+   "file": "continue",
+   "label": "ChatGPTのいいところ",
+   "text": "続けて\n**何度でも**話しかけてOK",
+   "sub": "お願いのしかたに、正解はありません"
+  },
+  {
+   "type": "statement",
+   "file": "regen",
+   "label": "答えを作り直す",
+   "text": "🔄 ボタンで\n**別の答え**を作ってくれる",
+   "sub": "いくつか見比べて、気に入ったものを使えばOK"
+  },
+  {
+   "type": "record",
+   "file": "rec8",
+   "title": "画面録画 ⑧",
+   "sub": "冷蔵庫の材料で晩ごはんを聞く"
+  },
+  {
+   "type": "grid",
+   "file": "tools",
+   "heading": "覚えておくと便利な操作",
+   "items": [
+    {
+     "icon": "🎤",
+     "title": "声で話す",
+     "text": "マイクの\nボタンを押す"
+    },
+    {
+     "icon": "📋",
+     "title": "コピー",
+     "text": "答えの下の\nボタン／長押し"
+    }
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "organize",
+   "label": "会話の整理",
+   "text": "名前を付けると\n**あとで探しやすい**",
+   "sub": "例：「献立の相談」「メールの下書き」"
+  },
+  {
+   "type": "section",
+   "file": "part5",
+   "part": "PART 5",
+   "title": "上手に答えてもらうコツ"
+  },
+  {
+   "type": "statement",
+   "file": "tip1",
+   "label": "コツ ①",
+   "text": "**目的**を伝える",
+   "sub": "×「メールを書いて」 → ○「取引先に、打ち合わせのお礼を伝えるメールを書いて」"
+  },
+  {
+   "type": "record",
+   "file": "rec9",
+   "title": "画面録画 ⑨",
+   "sub": "目的あり・なしを比べる"
+  },
+  {
+   "type": "statement",
+   "file": "tip2",
+   "label": "コツ ②",
+   "text": "**条件**を伝える",
+   "sub": "「300字くらいで」「箇条書きで」「やさしい言葉で」「表にして」"
+  },
+  {
+   "type": "record",
+   "file": "rec10",
+   "title": "画面録画 ⑩",
+   "sub": "「表にして」と頼む"
+  },
+  {
+   "type": "statement",
+   "file": "tip3",
+   "label": "コツ ③",
+   "text": "**自分のこと**を少し伝える",
+   "sub": "例：「私はパソコンが苦手です」　※ 名前や住所などの個人情報はNG"
+  },
+  {
+   "type": "list",
+   "file": "combo",
+   "heading": "3つを全部使うと",
+   "items": [
+    "**自分のこと**：私はパソコンが苦手です",
+    "**目的**：写真をパソコンに移す方法を",
+    "**条件**：番号付きで、やさしく教えて"
+   ]
+  },
+  {
+   "type": "record",
+   "file": "rec11",
+   "title": "画面録画 ⑪",
+   "sub": "3つを全部使ったお願いの答え"
+  },
+  {
+   "type": "warn",
+   "file": "fail1",
+   "label": "よくある失敗 ①",
+   "text": "1回で**あきらめる**",
+   "box": "「もっとこうして」と2回、3回とやり取りする"
+  },
+  {
+   "type": "warn",
+   "file": "fail2",
+   "label": "よくある失敗 ②",
+   "text": "違う話題を**同じ会話**で続ける",
+   "box": "話題が変わったら「新しいチャット」"
+  },
+  {
+   "type": "qa",
+   "file": "faq",
+   "heading": "よくある質問",
+   "items": [
+    {
+     "q": "登録しないと使えないの？",
+     "a": "一部は試せることも。登録すると会話が残って便利"
+    },
+    {
+     "q": "話した内容は人に見られる？",
+     "a": "ふつうは見られない。改善に使う設定は変えられる"
+    },
+    {
+     "q": "間違った答えが出たら？",
+     "a": "「それは本当？」と聞き返す。大事なことは自分で確認"
+    },
+    {
+     "q": "やめたくなったら？",
+     "a": "アプリを消すだけでOK。有料プランは先に解約"
+    }
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "practice",
+   "label": "今日の練習",
+   "text": "「明日の予定を\n**整理して**」",
+   "sub": "予定を3つくらい書いて送ってみよう"
+  },
+  {
+   "type": "list",
+   "file": "summary",
+   "heading": "今日のまとめ",
+   "items": [
+    "無料で始められる。**本物か確認**",
+    "気に入らない答えは**続けて頼めばいい**",
+    "**目的・条件・自分のこと**を伝える"
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "next",
+   "label": "明日の動画",
+   "text": "一言足すだけで\n**答えが変わる**コツ",
+   "sub": "ショート動画で紹介します"
+  },
+  {
+   "type": "end",
+   "file": "end",
+   "title": "ご視聴ありがとうございました",
+   "items": [
+    {
+     "icon": "🔔",
+     "text": "チャンネル登録\n・高評価"
+    },
+    {
+     "icon": "📺",
+     "text": "初心者向けの\nAI解説を毎日投稿"
+    },
+    {
+     "icon": "🎁",
+     "text": "LINE登録で\nプロンプト集を\n無料配布"
+    }
+   ],
+   "sub": "くわしくは概要欄へ"
+  }
+ ]
+}

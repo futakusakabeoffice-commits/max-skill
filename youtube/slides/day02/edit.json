@@ -1,0 +1,44 @@
+{
+  "note": "完成動画の編集指示。時間は音声の秒。build_video.py が読む。画面録画が届いたら recordings に使う場所を書く。",
+  "inserts": [],
+  "tail_hold": 4.0,
+  "panel": {"x": 24, "y": 20, "w": 1600, "h": 900},
+  "crops": {
+    "A": [663, 320, 853, 480],
+    "B": [440, 92, 1300, 731],
+    "full": [0, 0, 1920, 1080]
+  },
+  "recordings": {},
+  "chapters": [
+    {"from": "rec1", "name": "はじめに"},
+    {"from": "part1", "name": "① ChatGPTとは"},
+    {"from": "part2", "name": "② スマホで登録"},
+    {"from": "part3", "name": "③ パソコンで登録"},
+    {"from": "part4", "name": "④ 質問してみる"},
+    {"from": "part5", "name": "⑤ 上手に使うコツ"},
+    {"from": "summary", "name": "まとめ"}
+  ],
+  "dog": {
+    "default": "normal",
+    "slides": {"rec1": "laptop", "rec2": "laptop", "rec3": "laptop", "rec4": "laptop", "rec5": "laptop", "rec6": "laptop",
+               "rec7": "laptop", "rec8": "laptop", "rec9": "laptop", "rec10": "laptop", "rec11": "laptop",
+               "fake": "surprised", "url": "surprised", "tip1": "point", "tip2": "point", "tip3": "point"},
+    "sentences": [
+      ["登録が難しそう", "thinking"], ["そう思っていませんか", "thinking"], ["大丈夫です。無料で", "thumbsup"],
+      ["ほら、答えが", "surprised"], ["一緒にやっていきます", "cheer"],
+      ["こんにちは、生成AIの犬", "cheer"], ["一時停止しながら", "point"],
+      ["「会話できるAI」と覚えて", "point"], ["まずは無料で試して", "thumbsup"],
+      ["とても大事な注意", "surprised"], ["ニセモノのアプリは", "surprised"],
+      ["おつかれさまでした", "cheer"], ["あわてなくて大丈夫", "thumbsup"],
+      ["いいところです", "thumbsup"], ["正解はありません", "laugh"],
+      ["上手に使う第一歩", "point"], ["一番大事なところ", "point"],
+      ["全然違いますよね", "surprised"], ["個人情報は入れない", "surprised"],
+      ["ぐっと良くなる", "thumbsup"], ["よくやってしまう失敗", "thinking"],
+      ["それと同じです", "laugh"],
+      ["「登録しないと使えないの？」", "thinking"], ["「話した内容は", "thinking"],
+      ["「間違った答えが出たら", "thinking"], ["「やめたくなったら", "thinking"],
+      ["ぜひ1つ練習して", "point"], ["今日のポイントは3つ", "point"], ["明日は、たった一言", "point"],
+      ["この動画が役に立ったら", "cheer"]
+    ]
+  }
+}

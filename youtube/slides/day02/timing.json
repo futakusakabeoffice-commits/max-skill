@@ -1,0 +1,181 @@
+{
+ "note": "音声の段落（[pause]／[long pause]で区切った番号）と、そこで出すスライド。",
+ "cues": [
+  {
+   "seg": 0,
+   "slide": "rec1"
+  },
+  {
+   "seg": 1,
+   "slide": "title"
+  },
+  {
+   "seg": 2,
+   "slide": "greeting"
+  },
+  {
+   "seg": 3,
+   "slide": "today"
+  },
+  {
+   "seg": 4,
+   "slide": "part1"
+  },
+  {
+   "seg": 5,
+   "slide": "what"
+  },
+  {
+   "seg": 6,
+   "slide": "where"
+  },
+  {
+   "seg": 7,
+   "slide": "price"
+  },
+  {
+   "seg": 8,
+   "slide": "prepare"
+  },
+  {
+   "seg": 9,
+   "slide": "part2"
+  },
+  {
+   "seg": 10,
+   "slide": "rec2"
+  },
+  {
+   "seg": 11,
+   "slide": "fake"
+  },
+  {
+   "seg": 12,
+   "slide": "rec3"
+  },
+  {
+   "seg": 13,
+   "slide": "flow"
+  },
+  {
+   "seg": 14,
+   "slide": "english"
+  },
+  {
+   "seg": 15,
+   "slide": "part3"
+  },
+  {
+   "seg": 16,
+   "slide": "rec4"
+  },
+  {
+   "seg": 17,
+   "slide": "url"
+  },
+  {
+   "seg": 18,
+   "slide": "rec5"
+  },
+  {
+   "seg": 19,
+   "slide": "bookmark"
+  },
+  {
+   "seg": 20,
+   "slide": "pc-merit"
+  },
+  {
+   "seg": 21,
+   "slide": "part4"
+  },
+  {
+   "seg": 22,
+   "slide": "rec6"
+  },
+  {
+   "seg": 23,
+   "slide": "rec7"
+  },
+  {
+   "seg": 24,
+   "slide": "continue"
+  },
+  {
+   "seg": 25,
+   "slide": "regen"
+  },
+  {
+   "seg": 26,
+   "slide": "rec8"
+  },
+  {
+   "seg": 27,
+   "slide": "tools"
+  },
+  {
+   "seg": 28,
+   "slide": "organize"
+  },
+  {
+   "seg": 29,
+   "slide": "part5"
+  },
+  {
+   "seg": 30,
+   "slide": "tip1"
+  },
+  {
+   "seg": 31,
+   "slide": "rec9"
+  },
+  {
+   "seg": 32,
+   "slide": "tip2"
+  },
+  {
+   "seg": 33,
+   "slide": "rec10"
+  },
+  {
+   "seg": 34,
+   "slide": "tip3"
+  },
+  {
+   "seg": 35,
+   "slide": "combo"
+  },
+  {
+   "seg": 36,
+   "slide": "rec11"
+  },
+  {
+   "seg": 37,
+   "slide": "fail1"
+  },
+  {
+   "seg": 38,
+   "slide": "fail2"
+  },
+  {
+   "seg": 39,
+   "slide": "faq"
+  },
+  {
+   "seg": 44,
+   "slide": "practice"
+  },
+  {
+   "seg": 45,
+   "slide": "summary"
+  },
+  {
+   "seg": 46,
+   "slide": "next"
+  },
+  {
+   "seg": 47,
+   "slide": "end"
+  }
+ ]
+}
