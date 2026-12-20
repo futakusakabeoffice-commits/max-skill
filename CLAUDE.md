@@ -106,6 +106,7 @@
 - 台本：`youtube/scripts/dayXX-短い英語名.md`（例：`day01-what-is-genai.md`）
 - 台本を作り終えたら、企画リストの該当する行の状態を「台本済」にする。
 - 読み上げ用テキスト：`youtube/read/dayXX-短い英語名.txt`（話す部分だけ）。台本を作ったり直したりしたら、`python3 youtube/tools/make_read_scripts.py` を実行して作り直す。読み上げ用テキストは手で直さない。
+- スライド：`youtube/slides/dayXX/`。文字は `slides.json` に書き、`node youtube/tools/render_slides.js youtube/slides/dayXX` で1920×1080のPNG（`png/`）を書き出す。デザインは毎回同じにする。`README.md` に、スライドと画面録画を並べる順番を台本のセリフと対応させて書く。
 
 ## 8. 振り返りのルール
 - 30日ごとに、再生数・視聴維持率・登録者の増加・LINE登録数を、型ごとに比べる。

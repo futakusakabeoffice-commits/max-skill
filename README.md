@@ -31,3 +31,4 @@ claude.ai のアーティファクトのデータベースに保存（collection
 - 台本のひな形: `youtube/scripts/_template.md`
 - 台本: `youtube/scripts/day01〜day07`
 - 読み上げ用（話す部分だけ）: `youtube/read/`
+- スライド画像と並べ方: `youtube/slides/day01/`

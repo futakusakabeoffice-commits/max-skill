@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EE;--ink:#1F2A44;--mute:#5B6478;--coral:#FF6B4A;--teal:#1FA597;--sun:#FFD166;--line:#EADFCF;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ccc}
+.slide{width:1920px;height:1080px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;
+  font-family:'Zen Maru Gothic','IPAPGothic','Noto Color Emoji',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;padding:120px 160px}
+.slide::before{content:'';position:absolute;right:-160px;top:-160px;width:520px;height:520px;border-radius:50%;background:var(--sun);opacity:.35}
+.slide::after{content:'';position:absolute;left:-120px;bottom:-140px;width:380px;height:380px;border-radius:50%;background:var(--teal);opacity:.12}
+.foot{position:absolute;left:80px;bottom:44px;font-size:30px;color:var(--mute);font-weight:500;z-index:2}
+.pno{position:absolute;right:80px;bottom:44px;font-size:30px;color:var(--mute);font-weight:500;z-index:2}
+.slide>.content{position:relative;z-index:2;width:100%}
+.foot,.pno{white-space:nowrap}
+em{font-style:normal;color:var(--coral)}
+.sub{font-size:46px;color:var(--mute);font-weight:500;margin-top:40px;line-height:1.6;text-align:center}
+h3{font-size:72px;text-align:center;margin-bottom:64px;line-height:1.35}
+.title{text-align:center}
+.title .badge{display:inline-block;background:var(--coral);color:#fff;font-size:44px;padding:14px 44px;border-radius:60px;margin-bottom:56px}
+.title h1{font-size:132px;line-height:1.3;font-weight:900}
+.section{text-align:center}
+.section .part{display:inline-block;font-size:48px;letter-spacing:.2em;color:#fff;background:var(--teal);padding:12px 48px;border-radius:12px;margin-bottom:48px}
+.section h2{font-size:128px;font-weight:900;line-height:1.3}
+.statement{text-align:center}
+.statement .label{display:inline-block;font-size:44px;color:var(--teal);border:4px solid var(--teal);padding:10px 36px;border-radius:60px;margin-bottom:56px}
+.statement .big{font-size:96px;line-height:1.45;font-weight:900}
+.compare .cols{display:flex;align-items:stretch;gap:40px}
+.compare .col{flex:1;background:#fff;border-radius:40px;padding:56px 48px;text-align:center;border:6px solid var(--line)}
+.compare .col.b{border-color:var(--coral)}
+.compare .vs{align-self:center;font-size:90px;color:var(--coral)}
+.icon{font-size:120px;line-height:1;margin-bottom:24px}
+.ct{font-size:64px;margin-bottom:24px}
+.cd{font-size:44px;color:var(--mute);font-weight:500;line-height:1.55}
+.list ol{list-style:none;display:flex;flex-direction:column;gap:36px;max-width:1400px;margin:0 auto}
+.list li{display:flex;align-items:center;gap:40px;background:#fff;border-radius:32px;padding:36px 48px;font-size:60px;border:5px solid var(--line)}
+.list .n{flex:none;width:96px;height:96px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-size:54px}
+.grid .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:36px}
+.grid .card{background:#fff;border-radius:36px;padding:56px 28px;text-align:center;border:5px solid var(--line)}
+.grid .ct{font-size:56px}.grid .cd{font-size:38px}
+.flow .steps{display:flex;align-items:center;justify-content:center;gap:28px}
+.flow .step{background:#fff;border:5px solid var(--line);border-radius:32px;padding:48px 44px;font-size:58px;text-align:center;line-height:1.4}
+.flow .step.last{border-color:var(--coral);background:#FFF0EB}
+.flow .arrow{font-size:56px;color:var(--teal)}
+.warn{text-align:center}
+.warn .wlabel{display:inline-block;background:var(--ink);color:var(--sun);font-size:50px;padding:14px 48px;border-radius:14px;margin-bottom:48px}
+.warn .big{font-size:100px;font-weight:900;line-height:1.4;margin-bottom:56px}
+.warn .wbox{display:inline-block;background:#fff;border:6px solid var(--coral);border-radius:28px;padding:32px 60px;font-size:54px}
+.qa h3{margin-bottom:44px}
+.qa .q{display:flex;gap:36px;align-items:center;background:#fff;border-radius:32px;padding:28px 48px;margin:0 auto 28px;max-width:1500px;border:5px solid var(--line)}
+.qa .qm{flex:none;width:84px;height:84px;border-radius:50%;background:var(--teal);color:#fff;font-size:50px;display:flex;align-items:center;justify-content:center}
+.qa .qt{font-size:54px;margin-bottom:10px}.qa .at{font-size:42px;color:var(--mute);font-weight:500}
+.end{text-align:center}
+.end .thanks{font-size:96px;font-weight:900;margin-bottom:72px}
+.end .ctas{display:flex;gap:40px;justify-content:center}
+.end .cta{background:#fff;border:6px solid var(--coral);border-radius:36px;padding:48px 40px;font-size:48px;width:500px;line-height:1.45}
+</style></head><body>
+<section class="slide" id="s1"><div class="content"><div class="title">
+        <div class="badge">完全初心者向け</div>
+        <h1>生成AIって何？</h1>
+        <p class="sub">10分でわかる仕組みとできること</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">1</div></section>
+<section class="slide" id="s2"><div class="content"><div class="statement">
+        <div class="label">このチャンネルについて</div>
+        <div class="big">AIが初めての方に<br><em>やさしく</em>解説します</div>
+        <p class="sub">生成AIの使い方を毎日投稿しています</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">2</div></section>
+<section class="slide" id="s3"><div class="content"><div class="list">
+        <h3>今日わかること</h3>
+        <ol><li><span class="n">1</span><span>生成AIとは？ どうして答えられるの？</span></li><li><span class="n">2</span><span>生成AIでできること（実際に使います）</span></li><li><span class="n">3</span><span>できないこと・気をつけること</span></li></ol>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">3</div></section>
+<section class="slide" id="s4"><div class="content"><div class="section">
+        <div class="part">PART 1</div>
+        <h2>生成AIとは？</h2>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">4</div></section>
+<section class="slide" id="s5"><div class="content"><div class="statement">
+        <div class="label">ひとことで言うと</div>
+        <div class="big">お願いすると<br><em>新しく作ってくれる</em>AI</div>
+        <p class="sub">「生成」＝ 作り出す という意味</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">5</div></section>
+<section class="slide" id="s6"><div class="content"><div class="compare">
+        <h3>検索とのちがい</h3>
+        <div class="cols">
+          <div class="col a">
+            <div class="icon">🔍</div>
+            <div class="ct">検索</div>
+            <div class="cd">すでにあるページを<br>探してくる<br>自分で読んで比べる</div></div><div class="vs">→</div><div class="col b">
+            <div class="icon">✨</div>
+            <div class="ct">生成AI</div>
+            <div class="cd">お願いに合わせて<br>その場で<em>新しく作る</em><br>1つの答えにまとめる</div></div>
+        </div></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">6</div></section>
+<section class="slide" id="s7"><div class="content"><div class="flow">
+        <h3>たとえば</h3>
+        <div class="steps"><div class="step ">小学生の子どもに<br>雨が降る理由を<br>説明して</div><div class="arrow">▶</div><div class="step last">その子に<br>ぴったりの言葉で<br>1つの答えに</div></div>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">7</div></section>
+<section class="slide" id="s8"><div class="content"><div class="statement">
+        
+        <div class="big">とても物知りで<br><em>24時間いつでも</em><br>相談に乗ってくれるアシスタント</div>
+        <p class="sub">「もっと短く」「もっとやさしく」と何度でも頼める</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">8</div></section>
+<section class="slide" id="s9"><div class="content"><div class="statement">
+        <div class="label">覚えておきたい言葉</div>
+        <div class="big"><em>プロンプト</em><br>＝ AIへのお願いの文章</div>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">9</div></section>
+<section class="slide" id="s10"><div class="content"><div class="section">
+        <div class="part">PART 2</div>
+        <h2>どうして<br>答えられるの？</h2>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">10</div></section>
+<section class="slide" id="s11"><div class="content"><div class="statement">
+        
+        <div class="big">たくさんの文章を読んで<br><em>言葉のつながり方</em>を<br>学んでいる</div>
+        <p class="sub">本やインターネット上の、ものすごくたくさんの文章</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">11</div></section>
+<section class="slide" id="s12"><div class="content"><div class="flow">
+        <h3>次に来そうな言葉を選んでいる</h3>
+        <div class="steps"><div class="step ">昔々、<br>あるところに</div><div class="arrow">▶</div><div class="step last">おじいさんと<br>おばあさんが</div></div>
+        <p class="sub">AIも同じように、言葉を一つずつ選んで文章を作る</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">12</div></section>
+<section class="slide" id="s13"><div class="content"><div class="statement">
+        <div class="label">大事なポイント</div>
+        <div class="big">AIは<em>自然な文章</em>を作るのが得意<br>本当かどうかは<em>別</em></div>
+        <p class="sub">だから、もっともらしい間違いをすることがある</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">13</div></section>
+<section class="slide" id="s14"><div class="content"><div class="section">
+        <div class="part">PART 3</div>
+        <h2>生成AIで<br>できること</h2>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">14</div></section>
+<section class="slide" id="s15"><div class="content"><div class="grid">
+        <h3>身近な例 4つ</h3>
+        <div class="cards"><div class="card">
+          <div class="icon">✍️</div><div class="ct">文章を作る</div>
+          <div class="cd">メール・お礼<br>SNSの投稿</div></div><div class="card">
+          <div class="icon">📝</div><div class="ct">まとめる</div>
+          <div class="cd">長い文章を<br>3行で</div></div><div class="card">
+          <div class="icon">💬</div><div class="ct">相談する</div>
+          <div class="cd">献立・旅行<br>プレゼント</div></div><div class="card">
+          <div class="icon">🎨</div><div class="ct">画像を作る</div>
+          <div class="cd">言葉で伝えて<br>イラストに</div></div></div></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">15</div></section>
+<section class="slide" id="s16"><div class="content"><div class="statement">
+        
+        <div class="big">特別な知識はいりません<br><em>普段の言葉</em>でお願いするだけ</div>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">16</div></section>
+<section class="slide" id="s17"><div class="content"><div class="section">
+        <div class="part">PART 4</div>
+        <h2>実際に<br>使ってみよう</h2>
+        <p class="sub">お礼のLINE ／ 3行まとめ ／ 相談</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">17</div></section>
+<section class="slide" id="s18"><div class="content"><div class="section">
+        <div class="part">PART 5</div>
+        <h2>できないこと・<br>気をつけること</h2>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">18</div></section>
+<section class="slide" id="s19"><div class="content"><div class="warn">
+        <div class="wlabel">注意 ①</div>
+        <div class="big">AIは<em>間違える</em>ことがある</div>
+        <div class="wbox">数字・日付・お店の情報・制度 → 自分で確認</div></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">19</div></section>
+<section class="slide" id="s20"><div class="content"><div class="warn">
+        <div class="wlabel">注意 ②</div>
+        <div class="big"><em>個人情報</em>は入れない</div>
+        <div class="wbox">名前・住所・電話番号・パスワード など</div></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">20</div></section>
+<section class="slide" id="s21"><div class="content"><div class="warn">
+        <div class="wlabel">注意 ③</div>
+        <div class="big">大事な判断は<br><em>AIだけで決めない</em></div>
+        <div class="wbox">健康・お金・法律 → 専門家に相談</div></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">21</div></section>
+<section class="slide" id="s22"><div class="content"><div class="compare">
+        <h3>AIとの付き合い方</h3>
+        <div class="cols">
+          <div class="col a">
+            <div class="icon">🙅</div>
+            <div class="ct">まかせる相手</div>
+            <div class="cd">全部AIに任せて<br>そのまま使う</div></div><div class="vs">→</div><div class="col b">
+            <div class="icon">🤝</div>
+            <div class="ct">一緒に考える相棒</div>
+            <div class="cd">AIの答えを参考に<br><em>最後は自分で決める</em></div></div>
+        </div></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">22</div></section>
+<section class="slide" id="s23"><div class="content"><div class="qa"><h3>よくある質問</h3>
+        <div class="q"><span class="qm">Q</span><div><div class="qt">お金はかかるの？</div><div class="at">無料で使えるプランがあります。まずは無料で試せばOK</div></div></div><div class="q"><span class="qm">Q</span><div><div class="qt">スマホでも使えるの？</div><div class="at">使えます。アプリなら、声で話しかけることもできます</div></div></div><div class="q"><span class="qm">Q</span><div><div class="qt">難しい言葉で聞かないとダメ？</div><div class="at">普段の話し言葉で大丈夫。友達に聞く感じでOK</div></div></div></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">23</div></section>
+<section class="slide" id="s24"><div class="content"><div class="list">
+        <h3>今日のまとめ</h3>
+        <ol><li><span class="n">1</span><span>お願いすると<em>新しく作ってくれる</em>AI</span></li><li><span class="n">2</span><span>文章・まとめ・相談・画像が<em>普段の言葉</em>で</span></li><li><span class="n">3</span><span><em>確認</em>すること、<em>個人情報は入れない</em>こと</span></li></ol>
+        </div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">24</div></section>
+<section class="slide" id="s25"><div class="content"><div class="statement">
+        <div class="label">次の動画</div>
+        <div class="big"><em>ChatGPT</em>の始め方</div>
+        <p class="sub">登録から最初の質問まで、画面を見せながら解説します</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">25</div></section>
+<section class="slide" id="s26"><div class="content"><div class="end">
+        <div class="thanks">ご視聴ありがとうございました</div>
+        <div class="ctas"><div class="cta"><div class="icon">🔔</div><div>チャンネル登録<br>・高評価</div></div><div class="cta"><div class="icon">📺</div><div>初心者向けの<br>AI解説を毎日投稿</div></div><div class="cta"><div class="icon">🎁</div><div>LINE登録で<br>プロンプト集を<br>無料配布</div></div></div>
+        <p class="sub">くわしくは概要欄へ</p></div></div>
+<div class="foot">生成AIって何？｜10分でわかる仕組みとできること</div><div class="pno">26</div></section>
+</body></html>

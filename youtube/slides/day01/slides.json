@@ -1,0 +1,254 @@
+{
+ "footer": "生成AIって何？｜10分でわかる仕組みとできること",
+ "slides": [
+  {
+   "type": "title",
+   "file": "title",
+   "badge": "完全初心者向け",
+   "title": "生成AIって何？",
+   "sub": "10分でわかる仕組みとできること"
+  },
+  {
+   "type": "statement",
+   "file": "greeting",
+   "label": "このチャンネルについて",
+   "text": "AIが初めての方に\n**やさしく**解説します",
+   "sub": "生成AIの使い方を毎日投稿しています"
+  },
+  {
+   "type": "list",
+   "file": "today",
+   "heading": "今日わかること",
+   "items": [
+    "生成AIとは？ どうして答えられるの？",
+    "生成AIでできること（実際に使います）",
+    "できないこと・気をつけること"
+   ]
+  },
+  {
+   "type": "section",
+   "file": "part1",
+   "part": "PART 1",
+   "title": "生成AIとは？"
+  },
+  {
+   "type": "statement",
+   "file": "definition",
+   "label": "ひとことで言うと",
+   "text": "お願いすると\n**新しく作ってくれる**AI",
+   "sub": "「生成」＝ 作り出す という意味"
+  },
+  {
+   "type": "compare",
+   "file": "search-vs-ai",
+   "heading": "検索とのちがい",
+   "cols": [
+    {
+     "icon": "🔍",
+     "title": "検索",
+     "text": "すでにあるページを\n探してくる\n自分で読んで比べる"
+    },
+    {
+     "icon": "✨",
+     "title": "生成AI",
+     "text": "お願いに合わせて\nその場で**新しく作る**\n1つの答えにまとめる"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "file": "example-rain",
+   "heading": "たとえば",
+   "steps": [
+    "小学生の子どもに\n雨が降る理由を\n説明して",
+    "その子に\nぴったりの言葉で\n1つの答えに"
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "assistant",
+   "text": "とても物知りで\n**24時間いつでも**\n相談に乗ってくれるアシスタント",
+   "sub": "「もっと短く」「もっとやさしく」と何度でも頼める"
+  },
+  {
+   "type": "statement",
+   "file": "prompt",
+   "label": "覚えておきたい言葉",
+   "text": "**プロンプト**\n＝ AIへのお願いの文章"
+  },
+  {
+   "type": "section",
+   "file": "part2",
+   "part": "PART 2",
+   "title": "どうして\n答えられるの？"
+  },
+  {
+   "type": "statement",
+   "file": "learning",
+   "text": "たくさんの文章を読んで\n**言葉のつながり方**を\n学んでいる",
+   "sub": "本やインターネット上の、ものすごくたくさんの文章"
+  },
+  {
+   "type": "flow",
+   "file": "mukashi",
+   "heading": "次に来そうな言葉を選んでいる",
+   "steps": [
+    "昔々、\nあるところに",
+    "おじいさんと\nおばあさんが"
+   ],
+   "sub": "AIも同じように、言葉を一つずつ選んで文章を作る"
+  },
+  {
+   "type": "statement",
+   "file": "natural-not-true",
+   "label": "大事なポイント",
+   "text": "AIは**自然な文章**を作るのが得意\n本当かどうかは**別**",
+   "sub": "だから、もっともらしい間違いをすることがある"
+  },
+  {
+   "type": "section",
+   "file": "part3",
+   "part": "PART 3",
+   "title": "生成AIで\nできること"
+  },
+  {
+   "type": "grid",
+   "file": "four-things",
+   "heading": "身近な例 4つ",
+   "items": [
+    {
+     "icon": "✍️",
+     "title": "文章を作る",
+     "text": "メール・お礼\nSNSの投稿"
+    },
+    {
+     "icon": "📝",
+     "title": "まとめる",
+     "text": "長い文章を\n3行で"
+    },
+    {
+     "icon": "💬",
+     "title": "相談する",
+     "text": "献立・旅行\nプレゼント"
+    },
+    {
+     "icon": "🎨",
+     "title": "画像を作る",
+     "text": "言葉で伝えて\nイラストに"
+    }
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "plain-words",
+   "text": "特別な知識はいりません\n**普段の言葉**でお願いするだけ"
+  },
+  {
+   "type": "section",
+   "file": "part4",
+   "part": "PART 4",
+   "title": "実際に\n使ってみよう",
+   "sub": "お礼のLINE ／ 3行まとめ ／ 相談"
+  },
+  {
+   "type": "section",
+   "file": "part5",
+   "part": "PART 5",
+   "title": "できないこと・\n気をつけること"
+  },
+  {
+   "type": "warn",
+   "file": "caution1",
+   "label": "注意 ①",
+   "text": "AIは**間違える**ことがある",
+   "box": "数字・日付・お店の情報・制度 → 自分で確認"
+  },
+  {
+   "type": "warn",
+   "file": "caution2",
+   "label": "注意 ②",
+   "text": "**個人情報**は入れない",
+   "box": "名前・住所・電話番号・パスワード など"
+  },
+  {
+   "type": "warn",
+   "file": "caution3",
+   "label": "注意 ③",
+   "text": "大事な判断は\n**AIだけで決めない**",
+   "box": "健康・お金・法律 → 専門家に相談"
+  },
+  {
+   "type": "compare",
+   "file": "partner",
+   "heading": "AIとの付き合い方",
+   "cols": [
+    {
+     "icon": "🙅",
+     "title": "まかせる相手",
+     "text": "全部AIに任せて\nそのまま使う"
+    },
+    {
+     "icon": "🤝",
+     "title": "一緒に考える相棒",
+     "text": "AIの答えを参考に\n**最後は自分で決める**"
+    }
+   ]
+  },
+  {
+   "type": "qa",
+   "file": "faq",
+   "heading": "よくある質問",
+   "items": [
+    {
+     "q": "お金はかかるの？",
+     "a": "無料で使えるプランがあります。まずは無料で試せばOK"
+    },
+    {
+     "q": "スマホでも使えるの？",
+     "a": "使えます。アプリなら、声で話しかけることもできます"
+    },
+    {
+     "q": "難しい言葉で聞かないとダメ？",
+     "a": "普段の話し言葉で大丈夫。友達に聞く感じでOK"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "file": "summary",
+   "heading": "今日のまとめ",
+   "items": [
+    "お願いすると**新しく作ってくれる**AI",
+    "文章・まとめ・相談・画像が**普段の言葉**で",
+    "**確認**すること、**個人情報は入れない**こと"
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "next",
+   "label": "次の動画",
+   "text": "**ChatGPT**の始め方",
+   "sub": "登録から最初の質問まで、画面を見せながら解説します"
+  },
+  {
+   "type": "end",
+   "file": "end",
+   "title": "ご視聴ありがとうございました",
+   "items": [
+    {
+     "icon": "🔔",
+     "text": "チャンネル登録\n・高評価"
+    },
+    {
+     "icon": "📺",
+     "text": "初心者向けの\nAI解説を毎日投稿"
+    },
+    {
+     "icon": "🎁",
+     "text": "LINE登録で\nプロンプト集を\n無料配布"
+    }
+   ],
+   "sub": "くわしくは概要欄へ"
+  }
+ ]
+}
