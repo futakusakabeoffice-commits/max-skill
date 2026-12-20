@@ -27,46 +27,16 @@ def run(cmd):
 
 
 def sentences(audio, text):
-    """[pause]で区切った段落ごとに、文の始まりと終わりの時間を出す。"""
-    segs = re.split(r"\[(?:long )?pause\]", text)
-    tot = ss.duration(audio)
-    if len(segs) > 1:
-        sil = ss.silences(audio)
-        b = ss.align(len(segs) - 1, sil, [len(ss.clean(s)) for s in segs], tot)
-        edges = [0.0] + [(s + e) / 2 for s, e in b] + [tot]
-    else:
-        edges = [0.0, tot]
-    fine = ss.silences(audio, min_len=0.18)
-    out = []
-    for i, s in enumerate(segs):
-        raw = [x.strip() for x in re.split(r"(?<=[。？！])(?![」』])\s*|\n", re.sub(r"\[[^\]]*\]", "", s)) if x.strip()]
-        sents = []
-        for x in raw:  # 「」の途中では切らない
-            if sents and sents[-1].count("「") > sents[-1].count("」"):
-                sents[-1] += x
-            else:
-                sents.append(x)
-        st, en = edges[i], edges[i + 1]
-        lens = [len(ss.clean(x)) for x in sents]
-        n = len(sents) - 1
-        cand = [(a - st, b - st) for a, b in fine if a > st + 0.3 and b < en - 0.3]
-        if n > 0 and len(cand) >= n:
-            cuts = [st + (a + b) / 2 for a, b in ss.align(n, cand, lens, en - st)]
-        else:
-            cuts, c = [], 0
-            for L in lens[:-1]:
-                c += L
-                cuts.append(st + (en - st) * c / sum(lens))
-        ts = [st] + cuts + [en]
-        for k, x in enumerate(sents):
-            out.append({"seg": i, "start": ts[k], "end": ts[k + 1], "text": x})
-    return out
+    """文ごとの始まりと終わりの時間を出す（sync_slides.align_sentences）。"""
+    return [{"seg": u["seg"], "start": u["start"], "end": u["end"], "text": u["text"]}
+            for u in ss.align_sentences(audio, text)]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slide_dir")
     ap.add_argument("--audio", required=True)
+    ap.add_argument("--bgm", help="BGM（利用許可のあるもの）。edit.json の bgm で音量を決める")
     ap.add_argument("--extra")
     ap.add_argument("--rec", required=True)
     ap.add_argument("--work", required=True)
@@ -152,20 +122,40 @@ def main():
             run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", str(s["png"]),
                  "-vf", f"scale={P['w']}:{P['h']}:flags=lanczos"] + enc)
         else:
+            files = []
+            for p in rec["pieces"]:
+                f = p.get("file", rec["file"])
+                if f not in files:
+                    files.append(f)
             parts, t = [], s["o0"]
             for j, p in enumerate(rec["pieces"]):
                 end = O(p["end"], p.get("plus", 0)) if "end" in p else s["o1"]
                 sa, sb = p["src"]
-                cx, cy, cw, ch = edit["crops"][p["crop"]]
                 k = (end - t) / (sb - sa)
-                parts.append(f"[0:v]trim={sa}:{sb},setpts=(PTS-STARTPTS)*{k:.5f},fps={FPS},"
-                             f"crop={cw}:{ch}:{cx}:{cy},scale={P['w']}:{P['h']}:flags=lanczos,setsar=1[p{j}]")
+                src = files.index(p.get("file", rec["file"]))
+                f = [f"[{src}:v]trim={sa}:{sb},setpts=(PTS-STARTPTS)*{k:.5f},fps={FPS},setsar=1"]
+                # 個人情報などをぼかす（録画の元の大きさでの位置 [x, y, 幅, 高さ]）
+                for bi, (bx, by, bw, bh) in enumerate(p.get("blur", [])):
+                    f.append(f"split[q{j}m{bi}][q{j}c{bi}];[q{j}c{bi}]crop={bw}:{bh}:{bx}:{by},boxblur=25:3[q{j}b{bi}];"
+                             f"[q{j}m{bi}][q{j}b{bi}]overlay={bx}:{by}")
+                crop = edit["crops"][p["crop"]]
+                if crop == "fit":
+                    # 縦長（スマホ）の録画：ぼかした同じ映像を背景にして、真ん中に全体を出す
+                    f.append(f"split[q{j}f][q{j}g];[q{j}g]scale={P['w']}:{P['h']}:force_original_aspect_ratio=increase,"
+                             f"crop={P['w']}:{P['h']},boxblur=40:4,eq=brightness=-0.15[q{j}bg];"
+                             f"[q{j}f]scale=-2:{P['h']}:flags=lanczos[q{j}fg];[q{j}bg][q{j}fg]overlay=(W-w)/2:0")
+                else:
+                    cx, cy, cw, ch = crop
+                    f.append(f"crop={cw}:{ch}:{cx}:{cy},scale={P['w']}:{P['h']}:flags=lanczos")
+                parts.append(",".join(f) + f",setsar=1[p{j}]")
                 t = end
             n_p = len(rec["pieces"])
             g = ";".join(parts) + ";" + "".join(f"[p{j}]" for j in range(n_p)) + \
                 f"concat=n={n_p}:v=1:a=0,tpad=stop_mode=clone:stop_duration=2[v]"
-            run(["ffmpeg", "-y", "-v", "error", "-i", str(Path(a.rec) / (rec["file"] + ".mp4")),
-                 "-filter_complex", g, "-map", "[v]"] + enc)
+            ins = []
+            for f in files:
+                ins += ["-i", str(Path(a.rec) / (f + ".mp4"))]
+            run(["ffmpeg", "-y", "-v", "error"] + ins + ["-filter_complex", g, "-map", "[v]"] + enc)
         seglist.append(out)
     (work / "panel.txt").write_text("".join(f"file '{p.resolve()}'\n" for p in seglist))
     panel = work / "panel.mp4"
@@ -233,10 +223,23 @@ def main():
     nfr = round(total * FPS)
     g = (f"color=c=0xF3E6D3:s=1920x1080:r={FPS}[bg];[bg][0:v]overlay={P['x']}:{P['y']}[b];"
          f"[1:v]fps={FPS},format=rgba[o];[b][o]overlay=0:0:format=auto,format=yuv420p[v]")
+    amap, acodec, extra_in = ["-map", "2:a"], ["-c:a", "copy"], []
+    if a.bgm:
+        # BGM：声の下で小さく流し、声があるときはさらに下げる。最初と最後はフェード
+        bc = edit.get("bgm", {})
+        db, fade = bc.get("db", -24), bc.get("fade", 3)
+        loops = int(total // ss.duration(a.bgm)) + 1  # 動画の長さに足りる回数だけくり返す（-1 だと終わらない）
+        extra_in = ["-stream_loop", str(loops), "-i", a.bgm]
+        g += (f";[3:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=44100:channel_layouts=stereo,"
+              f"volume={db}dB,afade=t=in:d=1.5,afade=t=out:st={max(0, total - fade):.3f}:d={fade}[bg];"
+              f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit[vo][key];"
+              f"[bg][key]sidechaincompress=threshold=0.02:ratio=4:attack=80:release=600[duck];"
+              f"[vo][duck]amix=inputs=2:duration=first:normalize=0[aout]")
+        amap, acodec = ["-map", "[aout]"], ["-c:a", "aac", "-b:a", "192k"]
     run(["ffmpeg", "-y", "-v", "error", "-stats", "-i", str(panel), "-f", "concat", "-safe", "0", "-i", str(work / "ovl.txt"),
-         "-i", str(audio_out), "-filter_complex", g, "-map", "[v]", "-map", "2:a", "-frames:v", str(nfr),
-         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", str(FPS), "-c:a", "copy",
-         "-movflags", "+faststart", a.out])
+         "-i", str(audio_out)] + extra_in + ["-filter_complex", g, "-map", "[v]"] + amap + ["-frames:v", str(nfr),
+         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", str(FPS)] + acodec +
+        ["-movflags", "+faststart", a.out])
 
     # テロップの文字起こし（YouTubeに字幕としてアップロードできる）
     def ts(t):

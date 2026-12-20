@@ -9,6 +9,7 @@
 - 結果は youtube/slides/dayXX/timing.md（時間の表）と timing.csv。
 """
 import csv
+import math
 import json
 import re
 import subprocess
@@ -74,6 +75,82 @@ def align(n_bounds, sil, seg_chars, total):
     return [sil[p] for p in picks]
 
 
+def units(text):
+    """原稿を文に分ける。「」の途中では切らない。"""
+    segs = re.split(r"\[(?:long )?pause\]", text)
+    out = []
+    for i, s in enumerate(segs):
+        raw = [x.strip() for x in re.split(r"(?<=[。？！])(?![」』])\s*|\n", re.sub(r"\[[^\]]*\]", "", s)) if x.strip()]
+        sents = []
+        for x in raw:
+            if sents and sents[-1].count("「") > sents[-1].count("」"):
+                sents[-1] += x
+            else:
+                sents.append(x)
+        for k, x in enumerate(sents):
+            out.append({"seg": i, "text": x, "first": k == 0})
+    return out
+
+def align_sentences(audio, text):
+    """文ごとの始まりと終わりを、全体の話す速さと無音の位置から決める。
+    （[pause]の区切りには長めの無音を選び、1文ずつの長さが文字数に合うようにする）"""
+    U = units(text)
+    tot = duration(audio)
+    sil = [(a, b) for a, b in silences(audio, min_len=0.18) if a > 0.3 and b < tot - 0.3]
+    mid = [(a + b) / 2 for a, b in sil]
+    L = [b - a for a, b in sil]
+    n = len(U)
+    ch = [len(clean(u["text"])) for u in U]
+    el = [u["text"].count("…") / 2 for u in U]
+    # 話す速さ（字/秒）を全体から決める
+    speech = tot - sum(L)
+    r = sum(ch) / max(1, speech - sum(el) * 0.8)
+    exp = [ch[i] / r + el[i] * 0.8 for i in range(n)]
+    ptype = [U[i + 1]["first"] for i in range(n - 1)]  # 境界 i は U[i] と U[i+1] の間
+    INF = float("inf")
+    M = len(sil)
+    def ucost(i, t0, t1, ih):
+        # t0..t1 は話している区間（両端の無音を除く）。ih は中の無音の長さ合計
+        d = max(0.05, t1 - t0 - ih)
+        return (math.log(d / exp[i])) ** 2 * 4
+    def bcost(i, j):
+        if ptype[i]:
+            return 0 if L[j] >= 0.8 else (0.8 - L[j]) * 12
+        return max(0, L[j] - 1.0) * 6
+    W = 60
+    cum = [0]
+    for l in L: cum.append(cum[-1] + l)
+    cost = [[INF] * M for _ in range(n - 1)]
+    back = [[-1] * M for _ in range(n - 1)]
+    for j in range(M):
+        ih = cum[j]  # 0..sil[j] の中の無音
+        cost[0][j] = ucost(0, 0, sil[j][0], ih) + bcost(0, j)
+    for i in range(1, n - 1):
+        for j in range(i, M):
+            best, arg = INF, -1
+            for jp in range(max(0, j - W), j):
+                c = cost[i - 1][jp]
+                if c == INF: continue
+                ih = cum[j] - cum[jp + 1]
+                c += ucost(i, sil[jp][1], sil[j][0], ih)
+                if c < best: best, arg = c, jp
+            cost[i][j] = best + bcost(i, j)
+            back[i][j] = arg
+    best, jl = INF, -1
+    for j in range(M):
+        if cost[n - 2][j] == INF: continue
+        c = cost[n - 2][j] + ucost(n - 1, sil[j][1], tot, cum[M] - cum[j + 1])
+        if c < best: best, jl = c, j
+    picks = [jl]
+    for i in range(n - 2, 0, -1):
+        picks.append(back[i][picks[-1]])
+    picks.reverse()
+    edges = [0.0] + [mid[j] for j in picks] + [tot]
+    for i, u in enumerate(U):
+        u["start"], u["end"] = edges[i], edges[i + 1]
+    return U
+
+
 def fmt(t):
     return f"{int(t // 60)}:{t % 60:05.2f}"
 
@@ -87,16 +164,15 @@ def main():
         del args[k:k + 2]
     slide_dir, audio, script = Path(args[0]), args[1], args[2]
 
-    segs = re.split(r"\[(?:long )?pause\]", Path(script).read_text())
+    text = Path(script).read_text()
+    segs = re.split(r"\[(?:long )?pause\]", text)
     seg_text = [clean(s) for s in segs]
     total = duration(audio)
-    sil = silences(audio)
-    bounds = align(len(segs) - 1, sil, [len(s) for s in seg_text], total)
+    sents = align_sentences(audio, text)
 
-    # 段落ごとの開始・終了（無音の真ん中で切る）
-    edges = [0.0] + [(s + e) / 2 for s, e in bounds] + [total]
-    seg_start = edges[:-1]
-    seg_end = edges[1:]
+    # 段落ごとの開始・終了（文の位置から出す）
+    seg_start = [min(u["start"] for u in sents if u["seg"] == i) for i in range(len(segs))]
+    seg_end = [max(u["end"] for u in sents if u["seg"] == i) for i in range(len(segs))]
 
     timing = json.loads((slide_dir / "timing.json").read_text())
     pngs = sorted((slide_dir / "png").glob("*.png"))
@@ -107,17 +183,10 @@ def main():
         i = cue["seg"]
         t = seg_start[i]
         if "at" in cue:
-            pos = seg_text[i].find(clean(cue["at"]))
-            if pos < 0:
+            hit = [u for u in sents if u["seg"] == i and clean(cue["at"]) in clean(u["text"])]
+            if not hit:
                 raise SystemExit(f"「{cue['at']}」が段落{i}に見つかりません。")
-            # 段落の中で、文字数の割合から時間を出し、近い無音に寄せる
-            guess = t + (seg_end[i] - t) * pos / len(seg_text[i])
-            near = [((s + e) / 2) for s, e in sil if seg_start[i] < s and e < seg_end[i]]
-            if near:
-                cand = min(near, key=lambda x: abs(x - guess))
-                if abs(cand - guess) < 3.0:
-                    guess = cand
-            t = guess
+            t = hit[0]["start"]
         if cue["slide"] not in by_id:
             raise SystemExit(f"スライド {cue['slide']} の画像がありません。")
         starts.append((t, cue["slide"]))

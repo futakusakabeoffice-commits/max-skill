@@ -108,7 +108,7 @@
 - 読み上げ用テキスト：`youtube/read/dayXX-短い英語名.txt`（話す部分だけ）。台本を作ったり直したりしたら、`python3 youtube/tools/make_read_scripts.py` を実行して作り直す。読み上げ用テキストは手で直さない。
 - スライド：`youtube/slides/dayXX/`。文字は `slides.json` に書き、`node youtube/tools/render_slides.js youtube/slides/dayXX` で1920×1080のPNG（`png/`）を書き出す。デザインは毎回同じにする。`README.md` に、スライドと画面録画を並べる順番を台本のセリフと対応させて書く。
 - 音声に合わせる：音声ができたら `timing.json` にスライドの出し方を書き、`python3 youtube/tools/sync_slides.py youtube/slides/dayXX 音声.mp3 youtube/slides/dayXX/tts-dayXX.txt --video 確認用.mp4` で切り替え時間（`timing.md`）と確認用の動画を作る。音声と動画のファイルはgitに入れない。
-- 完成動画：画面録画ができたら `edit.json` に編集の指示を書き、`python3 youtube/tools/build_video.py` で、スライド・録画・テロップ・犬のワイプ入りの1本にする（使い方は各日の README）。犬の画像は `youtube/assets/dog/`。
+- 完成動画：画面録画ができたら `edit.json` に編集の指示を書き、`python3 youtube/tools/build_video.py` で、スライド・録画・テロップ・犬のワイプ入りの1本にする（使い方は各日の README）。犬の画像は `youtube/assets/dog/`。BGMは `python3 youtube/tools/make_bgm.py` で作るオリジナル曲（`--bgm` で指定）。メールアドレスなどが映る場面は `edit.json` の `blur` でぼかす。
 
 ## 8. 振り返りのルール
 - 30日ごとに、再生数・視聴維持率・登録者の増加・LINE登録数を、型ごとに比べる。
