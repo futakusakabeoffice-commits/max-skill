@@ -30,3 +30,4 @@ claude.ai のアーティファクトのデータベースに保存（collection
 - 30日分の企画リスト: `youtube/plan-30days.md`
 - 台本のひな形: `youtube/scripts/_template.md`
 - 台本: `youtube/scripts/day01〜day07`
+- 読み上げ用（話す部分だけ）: `youtube/read/`
