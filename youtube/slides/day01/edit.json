@@ -1,0 +1,74 @@
+{
+  "note": "完成動画の編集指示。時間は元の音声（9:38版）の秒。build_video.py が読む。",
+  "inserts": [
+    {"at": 333.96, "silence": 1.5, "why": "お礼のLINEの答えを見せる間"},
+    {"at": 351.92, "silence": 3.0, "why": "3行まとめを読む間"},
+    {"at": 373.31, "silence": 1.0, "audio": "extra", "after": 1.5,
+     "why": "2番目をくわしく聞いた答えを、追加ナレーションで説明",
+     "text": "[warmly] 2番目について聞いてみると、くわしいやり方を教えてくれました。\n[pause]\n飲み物の選び方や、お菓子の合わせ方、予算の目安まで書いてあります。\n[pause]\n最後に「好きな飲み物は？」と聞き返してくれるので、会話を続けるように相談できます。"}
+  ],
+  "tail_hold": 4.0,
+  "panel": {"x": 24, "y": 20, "w": 1600, "h": 900},
+  "crops": {
+    "A": [663, 320, 853, 480],
+    "B": [440, 92, 1300, 731],
+    "C": [600, 580, 800, 450]
+  },
+  "recordings": {
+    "rec1": {"file": "rec1", "label": "実演　AIに質問してみる", "pieces": [
+      {"src": [0, 2.0], "end": 5.46, "crop": "A"},
+      {"src": [2.0, 4.4], "end": 7.8, "crop": "A"},
+      {"src": [4.4, 9.0], "crop": "B"}]},
+    "rec2": {"file": "rec2", "label": "実演①　お礼のLINEを作る", "pieces": [
+      {"src": [0, 1.4], "end": 324.87, "crop": "A"},
+      {"src": [1.4, 2.6], "end": 331.58, "crop": "A"},
+      {"src": [2.6, 3.6], "end": 333.3, "crop": "B"},
+      {"src": [3.6, 6.8], "crop": "B"}]},
+    "rec3": {"file": "rec3", "label": "実演②　長いお知らせを3行に", "pieces": [
+      {"src": [0, 1.9], "end": 342.42, "crop": "A"},
+      {"src": [1.9, 4.9], "end": 345.45, "crop": "A"},
+      {"src": [4.9, 7.6], "end": 351.04, "crop": "A"},
+      {"src": [7.6, 10.0], "end": 351.92, "plus": 0.8, "crop": "B"},
+      {"src": [10.0, 12.6], "crop": "C"}]},
+    "rec4": {"file": "rec4", "label": "実演③　休みの日の相談", "pieces": [
+      {"src": [0, 2.0], "end": 358.18, "crop": "A"},
+      {"src": [2.0, 4.3], "end": 364.09, "crop": "A"},
+      {"src": [4.3, 9.5], "end": 367.38, "crop": "B"},
+      {"src": [9.5, 20.5], "end": 373.31, "crop": "B"},
+      {"src": [20.5, 30.0], "end": 373.31, "plus": 6.2, "crop": "B"},
+      {"src": [30.0, 46.0], "end": 373.31, "plus": 12.2, "crop": "B"},
+      {"src": [46.0, 52.8], "crop": "B"}]}
+  },
+  "chapters": [
+    {"from": "rec1", "name": "はじめに"},
+    {"from": "part1", "name": "① 生成AIとは"},
+    {"from": "part2", "name": "② しくみ"},
+    {"from": "part3", "name": "③ できること"},
+    {"from": "part4", "name": "④ 使ってみる"},
+    {"from": "part5", "name": "⑤ 注意点と質問"},
+    {"from": "summary", "name": "まとめ"}
+  ],
+  "dog": {
+    "default": "normal",
+    "slides": {"rec1": "laptop", "part4": "laptop", "rec2": "laptop", "rec3": "laptop", "rec4": "laptop", "extra": "laptop"},
+    "sentences": [
+      ["正直よくわからない", "thinking"], ["そう思っていませんか", "thinking"],
+      ["ほら、もう答え", "surprised"], ["10分でやさしく解説", "thumbsup"],
+      ["使ってみたくなる", "cheer"], ["こんにちは、生成AIの犬", "cheer"],
+      ["ひとことで言うと", "point"], ["生成AIは違います", "point"],
+      ["何度聞き直しても", "thumbsup"], ["「プロンプト」と呼ばれます", "point"],
+      ["今聞いているこの声も", "laugh"], ["その声で文章を読み上げて", "laugh"],
+      ["どうしてAIはこんなに", "thinking"], ["予測変換", "point"],
+      ["中身が間違っていることがあります", "surprised"], ["とても心強い味方", "thumbsup"],
+      ["「誰に」「何のために」", "point"], ["ぴったりの答えになります", "thumbsup"],
+      ["驚くかもしれません", "surprised"], ["ぐっと頼れる道具", "thumbsup"],
+      ["AIは間違えることがある", "surprised"], ["もっともらしい間違い", "surprised"],
+      ["とても頼りになる味方", "thumbsup"], ["相棒", "thumbsup"],
+      ["AIの苦手なこと", "thinking"], ["意外と間違える", "surprised"],
+      ["「お金はかかるの？」", "thinking"], ["「スマホでも使えるの？」", "thinking"],
+      ["「難しい言葉で", "thinking"], ["「英語で聞かないと", "thinking"],
+      ["今日のポイントは3つ", "point"], ["明日の動画では", "point"],
+      ["この動画が役に立ったら", "cheer"]
+    ]
+  }
+}

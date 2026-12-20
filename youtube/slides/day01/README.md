@@ -73,3 +73,19 @@ node youtube/tools/render_slides.js youtube/slides/day01
 ```
 python3 youtube/tools/sync_slides.py youtube/slides/day01 音声.mp3 youtube/slides/day01/tts-day01.txt --video 確認用.mp4
 ```
+
+## 完成動画を作る（画面録画・テロップ・犬のワイプ入り）
+画面録画を `rec1.mp4`〜`rec4.mp4` の名前で1つのフォルダに入れて、次のコマンドで1本の動画にします。
+
+```
+python3 youtube/tools/build_video.py youtube/slides/day01 --audio 音声.mp3 --extra 追加ナレーション.mp3 --rec 録画フォルダ --work 作業フォルダ --out 完成.mp4
+```
+
+- 編集の指示は `edit.json` に書いてあります。
+  - 録画のどこを使うか、どこを早送り・カットするか（`recordings`）。
+  - 録画を拡大する範囲（`crops`）。
+  - 音声に間を足す場所と、追加ナレーション（`inserts`）。
+  - 犬の表情をどのセリフで変えるか（`dog`）。何も当てはまらないときは「通常（腕組み）」です。
+- 犬の画像は `youtube/assets/dog/` にあります。
+- テロップの文字は、完成動画と同じ名前の `.srt` にも書き出します。YouTubeの字幕としてアップロードできます。
+- 完成動画は 10分6秒です（音声に、答えを見せる間4.5秒・追加ナレーション約19秒・終了画面の4秒を足しています）。
