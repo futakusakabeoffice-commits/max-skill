@@ -24,3 +24,9 @@ AIで起業を目指すための、毎日の「指令」と朝刊をまとめた
 
 ## データ
 claude.ai のアーティファクトのデータベースに保存（collections: `config`, `days`, `events`, `briefs`, `ideas`, `diary`, `posts`, `reviews`, `income`）。
+
+## YouTubeチャンネル
+初心者向けの生成AI解説チャンネルの企画と台本です。作るときのルールは `CLAUDE.md` にあります。
+- 30日分の企画リスト: `youtube/plan-30days.md`
+- 台本のひな形: `youtube/scripts/_template.md`
+- 台本: `youtube/scripts/day01〜day07`
