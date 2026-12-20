@@ -223,23 +223,26 @@ def main():
     nfr = round(total * FPS)
     g = (f"color=c=0xF3E6D3:s=1920x1080:r={FPS}[bg];[bg][0:v]overlay={P['x']}:{P['y']}[b];"
          f"[1:v]fps={FPS},format=rgba[o];[b][o]overlay=0:0:format=auto,format=yuv420p[v]")
-    amap, acodec, extra_in = ["-map", "2:a"], ["-c:a", "copy"], []
     if a.bgm:
-        # BGM：声の下で小さく流し、声があるときはさらに下げる。最初と最後はフェード
+        # BGM：声の下で小さく流し、声があるときはさらに下げる。最初と最後はフェード。
+        # 先に音だけ混ぜておく（映像と一緒に混ぜると最後で止まらないことがある）
         bc = edit.get("bgm", {})
         db, fade = bc.get("db", -24), bc.get("fade", 3)
-        loops = int(total // ss.duration(a.bgm)) + 1  # 動画の長さに足りる回数だけくり返す（-1 だと終わらない）
-        extra_in = ["-stream_loop", str(loops), "-i", a.bgm]
-        g += (f";[3:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=44100:channel_layouts=stereo,"
-              f"volume={db}dB,afade=t=in:d=1.5,afade=t=out:st={max(0, total - fade):.3f}:d={fade}[bg];"
-              f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit[vo][key];"
-              f"[bg][key]sidechaincompress=threshold=0.02:ratio=4:attack=80:release=600[duck];"
-              f"[vo][duck]amix=inputs=2:duration=first:normalize=0[aout]")
-        amap, acodec = ["-map", "[aout]"], ["-c:a", "aac", "-b:a", "192k"]
+        loops = int(total // ss.duration(a.bgm)) + 1
+        mixed = work / "mix.m4a"
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(audio_out), "-stream_loop", str(loops), "-i", a.bgm,
+             "-filter_complex",
+             f"[1:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=44100:channel_layouts=stereo,"
+             f"volume={db}dB,afade=t=in:d=1.5,afade=t=out:st={max(0, total - fade):.3f}:d={fade}[bg];"
+             f"[0:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit[vo][key];"
+             f"[bg][key]sidechaincompress=threshold=0.02:ratio=4:attack=80:release=600[duck];"
+             f"[vo][duck]amix=inputs=2:duration=longest:normalize=0,atrim=0:{total:.3f}[aout]",
+             "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", str(mixed)])
+        audio_out = mixed
     run(["ffmpeg", "-y", "-v", "error", "-stats", "-i", str(panel), "-f", "concat", "-safe", "0", "-i", str(work / "ovl.txt"),
-         "-i", str(audio_out)] + extra_in + ["-filter_complex", g, "-map", "[v]"] + amap + ["-frames:v", str(nfr),
-         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", str(FPS)] + acodec +
-        ["-movflags", "+faststart", a.out])
+         "-i", str(audio_out), "-filter_complex", g, "-map", "[v]", "-map", "2:a", "-frames:v", str(nfr),
+         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", str(FPS), "-c:a", "copy",
+         "-movflags", "+faststart", a.out])
 
     # テロップの文字起こし（YouTubeに字幕としてアップロードできる）
     def ts(t):
