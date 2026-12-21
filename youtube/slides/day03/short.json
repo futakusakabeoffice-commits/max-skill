@@ -1,0 +1,40 @@
+{
+ "note": "3日目ショートの編集指示。時間は音声の秒（43.0秒）。build_short.py が読む。from は録画の何秒目を場面の始まりに使うか、hold=true はその1コマで止める。録画が届いたら from を合わせる。",
+ "title": "AIの答えが\n**変わる一言**",
+ "tail": 1.2,
+ "bgm": {"db": -24, "fade": 2},
+ "files": {"r1": "rec1.mp4", "r2": "rec2.mp4"},
+ "scenes": [
+  {"start": 0, "kind": "compare", "dog": "thinking",
+   "note": "※ 一般的なストレッチです。痛みが強いときは医師に相談を",
+   "panels": [
+    {"file": "r1", "from": 20, "hold": true, "align": "top", "chip": "一言なし", "placeholder": "録画①の答え\n（一言なし）"},
+    {"file": "r2", "from": 25, "hold": true, "align": "top", "chip": "一言あり", "accent": true, "placeholder": "録画②の答え\n（一言あり）"}],
+   "captions": [[0, "AIの答えがイマイチなとき、この一言を足してみてください"]]},
+  {"start": 4.6, "kind": "rec", "dog": "normal",
+   "note": "※ 一般的なストレッチです。痛みが強いときは医師に相談を",
+   "panels": [{"file": "r1", "from": 0, "chip": "一言なし", "placeholder": "録画①\n「肩こりに良いストレッチを教えて」\nと送って、答えが出るまで"}],
+   "captions": [[4.6, "まずは普通に聞きます"], [6.72, "「肩こりに良いストレッチを教えて」"],
+                [10.0, "答えは出ますが、ちょっと長くて難しいですね"]]},
+  {"start": 14.0, "kind": "rec", "dog": "point",
+   "note": "※ 一般的なストレッチです。痛みが強いときは医師に相談を",
+   "panels": [{"file": "r2", "from": 0, "chip": "一言あり", "accent": true, "placeholder": "録画②\n新しいチャットで\n「あなたは、初心者に…先生です」\nを足して送る"}],
+   "captions": [[14.0, "次に、最初にこう付け足します"],
+                [16.84, "「あなたは、初心者にやさしく教えるのが得意な先生です」"]]},
+  {"start": 21.4, "kind": "compare", "dog": "surprised",
+   "note": "※ 一般的なストレッチです。痛みが強いときは医師に相談を",
+   "panels": [
+    {"file": "r1", "from": 20, "hold": true, "align": "top", "chip": "一言なし", "placeholder": "録画①の答え\n（一言なし）"},
+    {"file": "r2", "from": 25, "hold": true, "align": "top", "chip": "一言あり", "accent": true, "placeholder": "録画②の答え\n（一言あり）"}],
+   "captions": [[21.4, "どうですか？"], [23.1, "言葉がやさしくなって、手順もわかりやすくなりました"]]},
+  {"start": 26.55, "kind": "card", "dog": "point",
+   "card": {"label": "ポイント", "big": "最初に\n「あなたは**〇〇**です」\nと伝える", "sub": "AIがその役になりきって\n答えてくれます"},
+   "captions": [[26.55, "AIに「役割」を伝えると、その役になりきって答えてくれます"]]},
+  {"start": 31.8, "kind": "card", "dog": "laugh",
+   "card": {"label": "たとえば", "items": ["🍳 あなたは**プロの料理人**です", "✈️ あなたは**旅行のプロ**です", "📚 あなたは**やさしい先生**です"]},
+   "captions": [[31.8, "「あなたはプロの料理人です」「あなたは旅行のプロです」"], [36.1, "いろいろ試してみてください"]]},
+  {"start": 38.5, "kind": "card", "dog": "thumbsup",
+   "card": {"big": "**チャンネル登録**\nお願いします", "sub": "初心者向けのAIの使い方を\n毎日投稿しています"},
+   "captions": [[38.5, "毎日AIの使い方を投稿しているので、チャンネル登録してくださいね"]]}
+ ]
+}
