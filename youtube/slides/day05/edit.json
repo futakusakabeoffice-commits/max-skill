@@ -1,0 +1,152 @@
+{
+ "note": "完成動画の編集指示。時間は音声の秒。build_video.py が読む。録画が届いたら recordings・files・inserts を書き足す（4日目の edit.json と同じ書き方）。録画がないあいだは、録画の場所に「画面録画 ①」などのスライドが出る。",
+ "inserts": [],
+ "tail_hold": 4.0,
+ "panel": {
+  "x": 24,
+  "y": 20,
+  "w": 1600,
+  "h": 900
+ },
+ "crops": {
+  "B": [
+   318,
+   60,
+   1280,
+   720
+  ],
+  "W": [
+   0,
+   0,
+   1678,
+   944
+  ]
+ },
+ "recordings": {},
+ "chapters": [
+  {
+   "from": "hook",
+   "name": "はじめに"
+  },
+  {
+   "from": "part1",
+   "name": "① うまくいくお願い"
+  },
+  {
+   "from": "part2",
+   "name": "② 献立を作る"
+  },
+  {
+   "from": "part3",
+   "name": "③ 直し方"
+  },
+  {
+   "from": "part4",
+   "name": "④ 買い物と作り置き"
+  },
+  {
+   "from": "part5",
+   "name": "⑤ 注意点と質問"
+  },
+  {
+   "from": "summary",
+   "name": "まとめ"
+  }
+ ],
+ "dog": {
+  "default": "normal",
+  "slides": {
+   "rec1": "laptop",
+   "rec2": "laptop",
+   "rec3": "laptop",
+   "rec4": "laptop",
+   "rec5": "laptop",
+   "rec6": "laptop",
+   "rec7": "laptop",
+   "rec8": "laptop",
+   "why": "thinking",
+   "price": "surprised",
+   "keep": "surprised",
+   "allergy": "surprised",
+   "cook": "surprised",
+   "points": "point",
+   "structure": "point",
+   "onebyone": "point",
+   "q1": "thinking",
+   "q2": "thinking",
+   "q3": "thinking"
+  },
+  "sentences": [
+   [
+    "大変ですよね",
+    "thinking"
+   ],
+   [
+    "こんにちは、生成AIの犬",
+    "cheer"
+   ],
+   [
+    "今日の動画を見ると",
+    "point"
+   ],
+   [
+    "決めようがありませんよね",
+    "laugh"
+   ],
+   [
+    "AIも、それと同じ",
+    "point"
+   ],
+   [
+    "出てきました。",
+    "surprised"
+   ],
+   [
+    "ぐっと減りそう",
+    "thumbsup"
+   ],
+   [
+    "一回で完璧でなくて大丈夫",
+    "thumbsup"
+   ],
+   [
+    "変えたいところだけを直せる",
+    "thumbsup"
+   ],
+   [
+    "行ったり来たりしなくて",
+    "thumbsup"
+   ],
+   [
+    "節約にもなりますね",
+    "thumbsup"
+   ],
+   [
+    "夕方がぐっと楽に",
+    "thumbsup"
+   ],
+   [
+    "朝の準備が楽に",
+    "thumbsup"
+   ],
+   [
+    "今日のポイントは3つ",
+    "point"
+   ],
+   [
+    "明日は、ChatGPT",
+    "point"
+   ],
+   [
+    "この動画が役に立ったら",
+    "cheer"
+   ]
+  ]
+ },
+ "files": {},
+ "bgm": {
+  "db": -24,
+  "fade": 3,
+  "note": "make_bgm.py で作ったオリジナル曲。声のときは自動で少し下がる"
+ }
+}

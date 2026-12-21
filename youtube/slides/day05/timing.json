@@ -1,0 +1,218 @@
+{
+ "note": "音声の段落（[pause]／[long pause]で区切った番号）と、そこで出すスライド。at はその段落の中の文から出す。",
+ "cues": [
+  {
+   "seg": 0,
+   "slide": "hook"
+  },
+  {
+   "seg": 0,
+   "slide": "title",
+   "at": "今日は"
+  },
+  {
+   "seg": 1,
+   "slide": "greeting"
+  },
+  {
+   "seg": 2,
+   "slide": "today"
+  },
+  {
+   "seg": 3,
+   "slide": "part1"
+  },
+  {
+   "seg": 3,
+   "slide": "rec1",
+   "at": "「1週間"
+  },
+  {
+   "seg": 5,
+   "slide": "why"
+  },
+  {
+   "seg": 5,
+   "slide": "chef",
+   "at": "たとえるなら"
+  },
+  {
+   "seg": 6,
+   "slide": "points"
+  },
+  {
+   "seg": 7,
+   "slide": "retry"
+  },
+  {
+   "seg": 8,
+   "slide": "part2"
+  },
+  {
+   "seg": 8,
+   "slide": "fridge",
+   "at": "今回、冷蔵庫"
+  },
+  {
+   "seg": 9,
+   "slide": "prompt1"
+  },
+  {
+   "seg": 10,
+   "slide": "prompt2"
+  },
+  {
+   "seg": 10,
+   "slide": "structure",
+   "at": "少し長く"
+  },
+  {
+   "seg": 11,
+   "slide": "rec2"
+  },
+  {
+   "seg": 13,
+   "slide": "table"
+  },
+  {
+   "seg": 13,
+   "slide": "reuse",
+   "at": "同じお願いの"
+  },
+  {
+   "seg": 14,
+   "slide": "followup"
+  },
+  {
+   "seg": 15,
+   "slide": "part3"
+  },
+  {
+   "seg": 16,
+   "slide": "wed"
+  },
+  {
+   "seg": 16,
+   "slide": "rec3",
+   "at": "「水曜日は"
+  },
+  {
+   "seg": 18,
+   "slide": "family"
+  },
+  {
+   "seg": 18,
+   "slide": "life",
+   "at": "暮らし方に"
+  },
+  {
+   "seg": 19,
+   "slide": "onebyone"
+  },
+  {
+   "seg": 20,
+   "slide": "dislike"
+  },
+  {
+   "seg": 20,
+   "slide": "noname",
+   "at": "ここでも"
+  },
+  {
+   "seg": 21,
+   "slide": "budget"
+  },
+  {
+   "seg": 21,
+   "slide": "rec4",
+   "at": "「足りない"
+  },
+  {
+   "seg": 22,
+   "slide": "price",
+   "at": "ただ、食材の"
+  },
+  {
+   "seg": 23,
+   "slide": "part4"
+  },
+  {
+   "seg": 23,
+   "slide": "rec5",
+   "at": "「この献立で"
+  },
+  {
+   "seg": 24,
+   "slide": "remove",
+   "at": "もし、家に"
+  },
+  {
+   "seg": 25,
+   "slide": "rec6"
+  },
+  {
+   "seg": 26,
+   "slide": "keep",
+   "at": "ただし、作り置き"
+  },
+  {
+   "seg": 27,
+   "slide": "leftover"
+  },
+  {
+   "seg": 27,
+   "slide": "rec7",
+   "at": "「キャベツが"
+  },
+  {
+   "seg": 29,
+   "slide": "save"
+  },
+  {
+   "seg": 30,
+   "slide": "part5"
+  },
+  {
+   "seg": 30,
+   "slide": "rec8",
+   "at": "「月曜日の"
+  },
+  {
+   "seg": 32,
+   "slide": "allergy"
+  },
+  {
+   "seg": 33,
+   "slide": "cook"
+  },
+  {
+   "seg": 34,
+   "slide": "bento"
+  },
+  {
+   "seg": 35,
+   "slide": "q1",
+   "at": "1つ目、「お金"
+  },
+  {
+   "seg": 36,
+   "slide": "q2"
+  },
+  {
+   "seg": 37,
+   "slide": "q3"
+  },
+  {
+   "seg": 38,
+   "slide": "summary"
+  },
+  {
+   "seg": 39,
+   "slide": "next"
+  },
+  {
+   "seg": 40,
+   "slide": "end"
+  }
+ ]
+}
