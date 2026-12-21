@@ -1,0 +1,247 @@
+{
+ "note": "音声の段落（[pause]／[long pause]で区切った番号）と、そこで出すスライド。at はその段落の中の文から出す。",
+ "cues": [
+  {
+   "seg": 0,
+   "slide": "hook"
+  },
+  {
+   "seg": 0,
+   "slide": "title",
+   "at": "今日は"
+  },
+  {
+   "seg": 1,
+   "slide": "greeting"
+  },
+  {
+   "seg": 2,
+   "slide": "today"
+  },
+  {
+   "seg": 3,
+   "slide": "part1"
+  },
+  {
+   "seg": 3,
+   "slide": "five",
+   "at": "大きく分けて"
+  },
+  {
+   "seg": 4,
+   "slide": "ng1"
+  },
+  {
+   "seg": 4,
+   "slide": "combine",
+   "at": "たとえば"
+  },
+  {
+   "seg": 5,
+   "slide": "ng2"
+  },
+  {
+   "seg": 6,
+   "slide": "ng3"
+  },
+  {
+   "seg": 7,
+   "slide": "ng4"
+  },
+  {
+   "seg": 8,
+   "slide": "ng5"
+  },
+  {
+   "seg": 9,
+   "slide": "why"
+  },
+  {
+   "seg": 9,
+   "slide": "away",
+   "at": "もちろん"
+  },
+  {
+   "seg": 10,
+   "slide": "ok"
+  },
+  {
+   "seg": 11,
+   "slide": "check"
+  },
+  {
+   "seg": 12,
+   "slide": "part2"
+  },
+  {
+   "seg": 13,
+   "slide": "replace"
+  },
+  {
+   "seg": 13,
+   "slide": "rec1",
+   "at": "実際にやってみますね"
+  },
+  {
+   "seg": 14,
+   "slide": "rename",
+   "at": "あとは送る前に"
+  },
+  {
+   "seg": 15,
+   "slide": "blur"
+  },
+  {
+   "seg": 16,
+   "slide": "rec2"
+  },
+  {
+   "seg": 18,
+   "slide": "point"
+  },
+  {
+   "seg": 19,
+   "slide": "photo"
+  },
+  {
+   "seg": 20,
+   "slide": "oops"
+  },
+  {
+   "seg": 21,
+   "slide": "part3"
+  },
+  {
+   "seg": 21,
+   "slide": "halluc",
+   "at": "これは「ハルシネーション」"
+  },
+  {
+   "seg": 22,
+   "slide": "rec3",
+   "at": "「ことわざの"
+  },
+  {
+   "seg": 23,
+   "slide": "halluc2",
+   "at": "最近のAIは"
+  },
+  {
+   "seg": 24,
+   "slide": "careful"
+  },
+  {
+   "seg": 24,
+   "slide": "cutoff",
+   "at": "また、AIの知識"
+  },
+  {
+   "seg": 25,
+   "slide": "measures"
+  },
+  {
+   "seg": 26,
+   "slide": "tip"
+  },
+  {
+   "seg": 26,
+   "slide": "rec4",
+   "at": "さっきの質問に"
+  },
+  {
+   "seg": 27,
+   "slide": "tip2",
+   "at": "間違いがゼロに"
+  },
+  {
+   "seg": 28,
+   "slide": "final"
+  },
+  {
+   "seg": 29,
+   "slide": "part4"
+  },
+  {
+   "seg": 30,
+   "slide": "learning"
+  },
+  {
+   "seg": 30,
+   "slide": "rec5",
+   "at": "ChatGPTの場合は"
+  },
+  {
+   "seg": 31,
+   "slide": "still",
+   "at": "ただし、これをオフ"
+  },
+  {
+   "seg": 32,
+   "slide": "temp"
+  },
+  {
+   "seg": 32,
+   "slide": "rec6",
+   "at": "こちらも、画面の上"
+  },
+  {
+   "seg": 33,
+   "slide": "share"
+  },
+  {
+   "seg": 34,
+   "slide": "fake"
+  },
+  {
+   "seg": 35,
+   "slide": "password"
+  },
+  {
+   "seg": 36,
+   "slide": "twostep"
+  },
+  {
+   "seg": 37,
+   "slide": "part5"
+  },
+  {
+   "seg": 38,
+   "slide": "q1"
+  },
+  {
+   "seg": 38,
+   "slide": "rec7",
+   "at": "ChatGPTなら"
+  },
+  {
+   "seg": 38,
+   "slide": "q1b",
+   "at": "ただ、消しても"
+  },
+  {
+   "seg": 39,
+   "slide": "q2"
+  },
+  {
+   "seg": 40,
+   "slide": "q3"
+  },
+  {
+   "seg": 41,
+   "slide": "q4"
+  },
+  {
+   "seg": 42,
+   "slide": "summary"
+  },
+  {
+   "seg": 42,
+   "slide": "next",
+   "at": "明日は"
+  },
+  {
+   "seg": 43,
+   "slide": "end"
+  }
+ ]
+}

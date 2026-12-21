@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EE;--ink:#1F2A44;--mute:#5B6478;--coral:#FF6B4A;--teal:#1FA597;--sun:#FFD166;--line:#EADFCF;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ccc}
+.slide{width:1920px;height:1080px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;
+  font-family:'Zen Maru Gothic','IPAPGothic','Noto Color Emoji',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;padding:120px 160px}
+.slide::before{content:'';position:absolute;right:-160px;top:-160px;width:520px;height:520px;border-radius:50%;background:var(--sun);opacity:.35}
+.slide::after{content:'';position:absolute;left:-120px;bottom:-140px;width:380px;height:380px;border-radius:50%;background:var(--teal);opacity:.12}
+.foot{position:absolute;left:80px;bottom:44px;font-size:30px;color:var(--mute);font-weight:500;z-index:2}
+.pno{position:absolute;right:80px;bottom:44px;font-size:30px;color:var(--mute);font-weight:500;z-index:2}
+.slide>.content{position:relative;z-index:2;width:100%}
+.foot,.pno{white-space:nowrap}
+em{font-style:normal;color:var(--coral)}
+.sub{font-size:46px;color:var(--mute);font-weight:500;margin-top:40px;line-height:1.6;text-align:center}
+h3{font-size:72px;text-align:center;margin-bottom:64px;line-height:1.35}
+.title{text-align:center}
+.title .badge{display:inline-block;background:var(--coral);color:#fff;font-size:44px;padding:14px 44px;border-radius:60px;margin-bottom:56px}
+.title h1{font-size:132px;line-height:1.3;font-weight:900}
+.section{text-align:center}
+.section .part{display:inline-block;font-size:48px;letter-spacing:.2em;color:#fff;background:var(--teal);padding:12px 48px;border-radius:12px;margin-bottom:48px}
+.section h2{font-size:128px;font-weight:900;line-height:1.3}
+.statement{text-align:center}
+.statement .label{display:inline-block;font-size:44px;color:var(--teal);border:4px solid var(--teal);padding:10px 36px;border-radius:60px;margin-bottom:56px}
+.statement .big{font-size:96px;line-height:1.45;font-weight:900}
+.compare .cols{display:flex;align-items:stretch;gap:40px}
+.compare .col{flex:1;background:#fff;border-radius:40px;padding:56px 48px;text-align:center;border:6px solid var(--line)}
+.compare .col.b{border-color:var(--coral)}
+.compare .vs{align-self:center;font-size:90px;color:var(--coral)}
+.icon{font-size:120px;line-height:1;margin-bottom:24px}
+.ct{font-size:64px;margin-bottom:24px}
+.cd{font-size:44px;color:var(--mute);font-weight:500;line-height:1.55}
+.list ol{list-style:none;display:flex;flex-direction:column;gap:36px;max-width:1400px;margin:0 auto}
+.list li{display:flex;align-items:center;gap:40px;background:#fff;border-radius:32px;padding:36px 48px;font-size:60px;border:5px solid var(--line)}
+.list .n{flex:none;width:96px;height:96px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-size:54px}
+.grid .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:36px}
+.grid .card{background:#fff;border-radius:36px;padding:56px 28px;text-align:center;border:5px solid var(--line)}
+.grid .ct{font-size:56px}.grid .cd{font-size:38px}
+.flow .steps{display:flex;align-items:center;justify-content:center;gap:28px}
+.flow .step{background:#fff;border:5px solid var(--line);border-radius:32px;padding:48px 44px;font-size:58px;text-align:center;line-height:1.4}
+.flow .step.last{border-color:var(--coral);background:#FFF0EB}
+.flow .arrow{font-size:56px;color:var(--teal)}
+.warn{text-align:center}
+.warn .wlabel{display:inline-block;background:var(--ink);color:var(--sun);font-size:50px;padding:14px 48px;border-radius:14px;margin-bottom:48px}
+.warn .big{font-size:100px;font-weight:900;line-height:1.4;margin-bottom:56px}
+.warn .wbox{display:inline-block;background:#fff;border:6px solid var(--coral);border-radius:28px;padding:32px 60px;font-size:54px}
+.qa h3{margin-bottom:28px;font-size:64px}
+.slide.rec{background:#1F2A44}.slide.rec::before,.slide.rec::after{opacity:.08}.slide.rec .foot,.slide.rec .pno{color:#8a93a8}
+.record{text-align:center;color:#fff}.record .cam{font-size:150px;margin-bottom:24px}.record .rt{font-size:110px;font-weight:900;color:var(--sun)}.record .rs{font-size:64px;margin-top:24px}.record .rn{font-size:40px;font-weight:500;color:#c9cedb;margin-top:56px}
+.qa .q{display:flex;gap:36px;align-items:center;background:#fff;border-radius:32px;padding:16px 48px;margin:0 auto 16px;max-width:1500px;border:5px solid var(--line)}
+.qa .qm{flex:none;width:84px;height:84px;border-radius:50%;background:var(--teal);color:#fff;font-size:50px;display:flex;align-items:center;justify-content:center}
+.qa .qt{font-size:50px;margin-bottom:6px}.qa .at{font-size:40px;color:var(--mute);font-weight:500}
+.end{text-align:center}
+.end .thanks{font-size:96px;font-weight:900;margin-bottom:72px}
+.end .ctas{display:flex;gap:40px;justify-content:center}
+.end .cta{background:#fff;border:6px solid var(--coral);border-radius:36px;padding:48px 40px;font-size:48px;width:500px;line-height:1.45}
+</style></head><body>
+<section class="slide" id="s1"><div class="content"><div class="warn">
+        <div class="wlabel">ちょっと待って</div>
+        <div class="big"><em>住所や電話番号</em><br>そのまま送っていませんか？</div>
+        <div class="wbox">AIに入れる前に、知っておきたいこと</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">1</div></section>
+<section class="slide" id="s2"><div class="content"><div class="title">
+        <div class="badge">完全初心者向け</div>
+        <h1>AIに個人情報を<br>入れて大丈夫？</h1>
+        <p class="sub">安心して使うための4つの注意点</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">2</div></section>
+<section class="slide" id="s3"><div class="content"><div class="statement">
+        <div class="label">このチャンネルについて</div>
+        <div class="big">AIが初めての方に<br><em>やさしく</em>解説します</div>
+        <p class="sub">生成AIの使い方を毎日投稿しています</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">3</div></section>
+<section class="slide" id="s4"><div class="content"><div class="list">
+        <h3>今日わかること</h3>
+        <ol><li><span class="n">1</span><span>AIに<em>入れてはいけない情報</em></span></li><li><span class="n">2</span><span>相談したいときの<em>置き換え方</em></span></li><li><span class="n">3</span><span>AIの答えを<em>信じすぎない</em></span></li><li><span class="n">4</span><span><em>設定</em>で自分の情報を守る</span></li></ol>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">4</div></section>
+<section class="slide" id="s5"><div class="content"><div class="section">
+        <div class="part">PART 1</div>
+        <h2>入れてはいけない情報</h2>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">5</div></section>
+<section class="slide" id="s6"><div class="content"><div class="grid">
+        <h3>入れてはいけない情報は5つ</h3>
+        <div class="cards" style="grid-template-columns:repeat(5,1fr)"><div class="card">
+          <div class="icon">🪪</div><div class="ct">自分</div>
+          <div class="cd">名前・住所<br>など</div></div><div class="card">
+          <div class="icon">💳</div><div class="ct">お金</div>
+          <div class="cd">口座番号<br>パスワード</div></div><div class="card">
+          <div class="icon">🔢</div><div class="ct">番号</div>
+          <div class="cd">保険証<br>免許証など</div></div><div class="card">
+          <div class="icon">👨‍👩‍👧</div><div class="ct">他の人</div>
+          <div class="cd">家族・友達<br>など</div></div><div class="card">
+          <div class="icon">💼</div><div class="ct">仕事</div>
+          <div class="cd">お客さん<br>社内資料</div></div></div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">6</div></section>
+<section class="slide" id="s7"><div class="content"><div class="statement">
+        <div class="label">① 自分を特定できる情報</div>
+        <div class="big">名前・住所・<em>電話番号</em><br>メールアドレス・生年月日</div>
+        <p class="sub">1つだけでなく、組み合わせにも注意</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">7</div></section>
+<section class="slide" id="s8"><div class="content"><div class="flow">
+        <h3>組み合わせると、誰かわかってしまう</h3>
+        <div class="steps"><div class="step ">みどり町に<br>住んでいる</div><div class="arrow">▶</div><div class="step ">みどり小学校に<br>通う</div><div class="arrow">▶</div><div class="step last">10歳の娘</div></div>
+        <p class="sub">これだけでも、かなりしぼり込めてしまう</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">8</div></section>
+<section class="slide" id="s9"><div class="content"><div class="warn">
+        <div class="wlabel">② お金に関わる情報</div>
+        <div class="big"><em>どんな場合でも</em><br>入れない</div>
+        <div class="wbox">口座番号・カード番号・暗証番号・パスワード</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">9</div></section>
+<section class="slide" id="s10"><div class="content"><div class="statement">
+        <div class="label">③ 大事な番号</div>
+        <div class="big"><em>マイナンバー</em><br>保険証・運転免許証の番号</div>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">10</div></section>
+<section class="slide" id="s11"><div class="content"><div class="statement">
+        <div class="label">④ 他の人の情報</div>
+        <div class="big">家族・友達・職場の人の<br><em>名前や連絡先、病気のこと</em></div>
+        <p class="sub">自分のことではないので、うっかり入れやすい</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">11</div></section>
+<section class="slide" id="s12"><div class="content"><div class="statement">
+        <div class="label">⑤ お仕事の秘密</div>
+        <div class="big">お客さんの情報<br><em>発表前の商品</em>・社内の資料</div>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">12</div></section>
+<section class="slide" id="s13"><div class="content"><div class="flow">
+        <h3>入力した内容はどこへ行く？</h3>
+        <div class="steps"><div class="step ">スマホ<br>パソコン</div><div class="arrow">▶</div><div class="step ">会社の<br>コンピューター</div><div class="arrow">▶</div><div class="step last">学習に<br>使われることも</div></div>
+        <p class="sub">※ サービスや設定によって違います</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">13</div></section>
+<section class="slide" id="s14"><div class="content"><div class="statement">
+        <div class="label">覚えておきたいこと</div>
+        <div class="big">一度送った情報は<br><em>自分の手元から離れる</em></div>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">14</div></section>
+<section class="slide" id="s15"><div class="content"><div class="grid">
+        <h3>安心して聞けること</h3>
+        <div class="cards" style="grid-template-columns:repeat(4,1fr)"><div class="card">
+          <div class="icon">🍳</div><div class="ct">料理</div>
+          <div class="cd">レシピ・献立</div></div><div class="card">
+          <div class="icon">✈️</div><div class="ct">旅行</div>
+          <div class="cd">旅の計画</div></div><div class="card">
+          <div class="icon">✏️</div><div class="ct">文章</div>
+          <div class="cd">言い換え・下書き</div></div><div class="card">
+          <div class="icon">📚</div><div class="ct">勉強</div>
+          <div class="cd">わからないこと</div></div></div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">15</div></section>
+<section class="slide" id="s16"><div class="content"><div class="statement">
+        <div class="label">迷ったら、送る前に</div>
+        <div class="big">知らない人に見られても<br><em>困らない？</em></div>
+        <p class="sub">困るなら、送らない・書き直す</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">16</div></section>
+<section class="slide" id="s17"><div class="content"><div class="section">
+        <div class="part">PART 2</div>
+        <h2>上手な置き換え方</h2>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">17</div></section>
+<section class="slide" id="s18"><div class="content"><div class="compare">
+        <h3>名前を置き換えるだけ</h3>
+        <div class="cols">
+          <div class="col a">
+            <div class="icon">✕</div>
+            <div class="ct">そのまま</div>
+            <div class="cd"><em>山田太郎さん</em>に<br>お詫びのメールを書いて</div></div><div class="vs">→</div><div class="col b">
+            <div class="icon">〇</div>
+            <div class="ct">置き換え</div>
+            <div class="cd">取引先の<em>Aさん</em>に<br>お詫びのメールを書いて</div></div>
+        </div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">18</div></section>
+<section class="slide rec" id="s19"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ①</div>
+        <div class="rs">「取引先のAさん」でお詫びのメール</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">19</div></section>
+<section class="slide" id="s20"><div class="content"><div class="statement">
+        <div class="label">送る前に</div>
+        <div class="big">「Aさん」を<br><em>本当の名前</em>に書き直す</div>
+        <p class="sub">AIには名前を渡さない</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">20</div></section>
+<section class="slide" id="s21"><div class="content"><div class="list">
+        <h3>ぼかして書く</h3>
+        <ol><li><span class="n">例</span><span>同僚の佐藤さん → <em>職場の同僚</em></span></li><li><span class="n">例</span><span>市の名前 → <em>地方の小さな町</em></span></li><li><span class="n">例</span><span>〇〇病院 → <em>近所の病院</em></span></li></ol>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">21</div></section>
+<section class="slide rec" id="s22"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ②</div>
+        <div class="rs">「友だちのBさん」に謝るLINE</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">22</div></section>
+<section class="slide" id="s23"><div class="content"><div class="statement">
+        <div class="label">覚えておきたいこと</div>
+        <div class="big">名前はいらない<br><em>状況だけ伝える</em></div>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">23</div></section>
+<section class="slide" id="s24"><div class="content"><div class="grid">
+        <h3>写真に写り込みやすいもの</h3>
+        <div class="cards" style="grid-template-columns:repeat(4,1fr)"><div class="card">
+          <div class="icon">✉️</div><div class="ct">宛名</div>
+          <div class="cd">郵便物</div></div><div class="card">
+          <div class="icon">🏠</div><div class="ct">住所の表示</div>
+          <div class="cd">家の前</div></div><div class="card">
+          <div class="icon">📛</div><div class="ct">名札</div>
+          <div class="cd">子どもの名前</div></div><div class="card">
+          <div class="icon">🖥️</div><div class="ct">画面</div>
+          <div class="cd">パソコン・スマホ</div></div></div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">24</div></section>
+<section class="slide" id="s25"><div class="content"><div class="flow">
+        <h3>うっかり送ってしまったら</h3>
+        <div class="steps"><div class="step ">あわてない</div><div class="arrow">▶</div><div class="step ">その会話を<br>削除</div><div class="arrow">▶</div><div class="step last">パスワードなら<br>すぐ変更</div></div>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">25</div></section>
+<section class="slide" id="s26"><div class="content"><div class="section">
+        <div class="part">PART 3</div>
+        <h2>答えを信じすぎない</h2>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">26</div></section>
+<section class="slide" id="s27"><div class="content"><div class="statement">
+        <div class="label">ハルシネーション</div>
+        <div class="big">AIの<br><em>もっともらしい間違い</em></div>
+        <p class="sub">自信たっぷりに間違えることがある</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">27</div></section>
+<section class="slide rec" id="s28"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ③</div>
+        <div class="rs">「猫の耳に念仏」の意味を聞く（本当は無いことわざ）</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">28</div></section>
+<section class="slide" id="s29"><div class="content"><div class="statement">
+        <div class="label">気をつけたいこと</div>
+        <div class="big">ないものを<br><em>あるかのように</em>答えることも</div>
+        <p class="sub">正しく「ありません」と言えることも増えています</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">29</div></section>
+<section class="slide" id="s30"><div class="content"><div class="grid">
+        <h3>特に気をつけたい答え</h3>
+        <div class="cards" style="grid-template-columns:repeat(4,1fr)"><div class="card">
+          <div class="icon">🔢</div><div class="ct">数字・日付</div>
+          <div class="cd"></div></div><div class="card">
+          <div class="icon">🏪</div><div class="ct">お店の情報</div>
+          <div class="cd">営業時間・場所</div></div><div class="card">
+          <div class="icon">⚖️</div><div class="ct">法律・制度</div>
+          <div class="cd"></div></div><div class="card">
+          <div class="icon">💊</div><div class="ct">健康・お金</div>
+          <div class="cd"></div></div></div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">30</div></section>
+<section class="slide" id="s31"><div class="content"><div class="statement">
+        <div class="label">もう1つ</div>
+        <div class="big">AIの知識は<br><em>ある時点で止まっている</em>ことも</div>
+        <p class="sub">最近のニュースや新しいお店は要注意</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">31</div></section>
+<section class="slide" id="s32"><div class="content"><div class="list">
+        <h3>対策は3つ</h3>
+        <ol><li><span class="n">1</span><span>大事なことは<em>公式サイト</em>で確かめる</span></li><li><span class="n">2</span><span>「<em>出典を教えて</em>」と聞く（開いて確認）</span></li><li><span class="n">3</span><span>病気・法律・お金は<em>専門家に相談</em></span></li></ol>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">32</div></section>
+<section class="slide" id="s33"><div class="content"><div class="statement">
+        <div class="label">聞き方のコツ</div>
+        <div class="big">「わからないことは<br><em>わからない</em>と答えてください」</div>
+        <p class="sub">お願いの最後に付け足す</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">33</div></section>
+<section class="slide rec" id="s34"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ④</div>
+        <div class="rs">同じ質問に「わからないと答えて」を付け足す</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">34</div></section>
+<section class="slide" id="s35"><div class="content"><div class="statement">
+        <div class="label">ポイント</div>
+        <div class="big">知ったかぶりを<br><em>減らせる</em></div>
+        <p class="sub">間違いがゼロになるわけではありません</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">35</div></section>
+<section class="slide" id="s36"><div class="content"><div class="compare">
+        <h3>AIと上手に付き合うコツ</h3>
+        <div class="cols">
+          <div class="col a">
+            <div class="icon">🤖</div>
+            <div class="ct">AI</div>
+            <div class="cd"><em>下書き</em>・考えるきっかけ</div></div><div class="vs">→</div><div class="col b">
+            <div class="icon">🙋</div>
+            <div class="ct">人</div>
+            <div class="cd"><em>最終確認</em></div></div>
+        </div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">36</div></section>
+<section class="slide" id="s37"><div class="content"><div class="section">
+        <div class="part">PART 4</div>
+        <h2>設定で自分の情報を守る</h2>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">37</div></section>
+<section class="slide" id="s38"><div class="content"><div class="statement">
+        <div class="label">設定 ①</div>
+        <div class="big">入力した内容を<br><em>学習に使わない</em>設定</div>
+        <p class="sub">多くのAIサービスにあります（名前や場所は変わることがあります）</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">38</div></section>
+<section class="slide rec" id="s39"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑤</div>
+        <div class="rs">ChatGPTの設定で、学習に使う設定をオフにする</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">39</div></section>
+<section class="slide" id="s40"><div class="content"><div class="warn">
+        <div class="wlabel">ただし</div>
+        <div class="big">設定をオフにしても<br><em>個人情報は入れない</em></div>
+        <div class="wbox">パート1のルールは、設定に関係なく守る</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">40</div></section>
+<section class="slide" id="s41"><div class="content"><div class="statement">
+        <div class="label">設定 ②</div>
+        <div class="big"><em>一時チャット</em><br>＝ 履歴に残さない会話</div>
+        <p class="sub">ちょっとした調べものに便利</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">41</div></section>
+<section class="slide rec" id="s42"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑥</div>
+        <div class="rs">一時チャットに切り替える</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">42</div></section>
+<section class="slide" id="s43"><div class="content"><div class="warn">
+        <div class="wlabel">共有に注意</div>
+        <div class="big">共有リンクは<br><em>知っている人なら見られる</em></div>
+        <div class="wbox">共有する前に、中身を確かめる</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">43</div></section>
+<section class="slide" id="s44"><div class="content"><div class="warn">
+        <div class="wlabel">注意</div>
+        <div class="big"><em>ニセモノ</em>のアプリ・サイト</div>
+        <div class="wbox">アプリは提供元、サイトはアドレスを確認</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">44</div></section>
+<section class="slide" id="s45"><div class="content"><div class="statement">
+        <div class="label">アカウントを守る</div>
+        <div class="big">パスワードは<br><em>使い回さない</em></div>
+        <p class="sub">1つ漏れると、他のサービスにも入られてしまう</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">45</div></section>
+<section class="slide" id="s46"><div class="content"><div class="flow">
+        <h3>2段階認証（できればオンに）</h3>
+        <div class="steps"><div class="step ">パスワード</div><div class="arrow">▶</div><div class="step ">スマホに<br>届く番号</div><div class="arrow">▶</div><div class="step last">ログイン</div></div>
+        <p class="sub">パスワードを知られても、勝手にログインされにくい</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">46</div></section>
+<section class="slide" id="s47"><div class="content"><div class="section">
+        <div class="part">PART 5</div>
+        <h2>よくある質問</h2>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">47</div></section>
+<section class="slide" id="s48"><div class="content"><div class="statement">
+        <div class="label">よくある質問 ①</div>
+        <div class="big">会話の履歴は<br><em>消せるの？</em></div>
+        <p class="sub">多くのサービスで消せます。ただし一定期間、記録が残る場合も</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">48</div></section>
+<section class="slide rec" id="s49"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑦</div>
+        <div class="rs">会話を削除する</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">49</div></section>
+<section class="slide" id="s50"><div class="content"><div class="statement">
+        <div class="label">Q1 のポイント</div>
+        <div class="big">最初から<br><em>大事な情報は入れない</em></div>
+        <p class="sub">消しても、一定期間は記録が残る場合があります</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">50</div></section>
+<section class="slide" id="s51"><div class="content"><div class="statement">
+        <div class="label">よくある質問 ②</div>
+        <div class="big">会社でAIを<br><em>使ってもいいの？</em></div>
+        <p class="sub">会社によって違います。まずは上司や担当の部署に確認</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">51</div></section>
+<section class="slide" id="s52"><div class="content"><div class="statement">
+        <div class="label">よくある質問 ③</div>
+        <div class="big">子どもに<br><em>使わせても大丈夫？</em></div>
+        <p class="sub">年齢の決まりを確認。最初は大人が一緒に使う</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">52</div></section>
+<section class="slide" id="s53"><div class="content"><div class="statement">
+        <div class="label">よくある質問 ④</div>
+        <div class="big">悩みを<br><em>相談しても大丈夫？</em></div>
+        <p class="sub">名前は置き換える。つらい気持ちが続くときは、家族・医師・相談窓口に</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">53</div></section>
+<section class="slide" id="s54"><div class="content"><div class="list">
+        <h3>今日のまとめ</h3>
+        <ol><li><span class="n">1</span><span>個人情報・お金・他人の情報は入れない（名前は<em>Aさん</em>に）</span></li><li><span class="n">2</span><span>AIは間違えることがある。大事なことは<em>自分で確認</em></span></li><li><span class="n">3</span><span><em>学習に使わない設定</em>と<em>2段階認証</em>で守る</span></li></ol>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">54</div></section>
+<section class="slide" id="s55"><div class="content"><div class="statement">
+        <div class="label">次回</div>
+        <div class="big">冷蔵庫の中身から<br><em>1週間の献立</em>を作る</div>
+        </div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">55</div></section>
+<section class="slide" id="s56"><div class="content"><div class="end">
+        <div class="thanks">ご視聴ありがとうございました</div>
+        <div class="ctas"><div class="cta"><div class="icon">🔔</div><div>チャンネル登録<br>・高評価</div></div><div class="cta"><div class="icon">📺</div><div>初心者向けの<br>AI解説を毎日投稿</div></div><div class="cta"><div class="icon">🎁</div><div>LINE登録で<br>プロンプト集を<br>無料配布</div></div></div>
+        <p class="sub">くわしくは概要欄へ</p></div></div>
+<div class="foot">AIに個人情報を入れて大丈夫？｜安心して使うための注意点</div><div class="pno">56</div></section>
+</body></html>
