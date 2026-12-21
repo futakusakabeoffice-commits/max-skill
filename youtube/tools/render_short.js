@@ -67,7 +67,8 @@ function rr(x, y, w, h, r) {
     for (const p of panels) {
       if (p.ph) layer += `<div class="ph" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px">${rich(p.ph)}</div>`;
       else layer += `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;border-radius:28px;box-shadow:inset 0 0 0 4px rgba(31,42,68,.12)"></div>`;
-      if (p.chip) layer += `<div class="chip ${p.chipb ? 'b' : ''}" style="left:${p.x + 22}px;top:${p.y + 20}px">${esc(p.chip)}</div>`;
+      const pos = p.chipr ? `right:${1080 - p.x - p.w + 22}px` : `left:${p.x + 22}px`;
+      if (p.chip) layer += `<div class="chip ${p.chipb ? 'b' : ''}" style="${pos};top:${p.y + 20}px">${esc(p.chip)}</div>`;
     }
     if (s.card) {
       const c = s.card;

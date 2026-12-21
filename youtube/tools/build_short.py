@@ -8,6 +8,8 @@
 - 編集の指示は youtube/slides/dayXX/short.json（場面・テロップの時間・録画の使う位置）。
 - 録画フォルダに short.json の files の名前で録画を置く。まだ無い録画は「仮の枠」になる。
 - テロップの時間は音声の秒。最後の場面は音声の終わり + tail まで。
+- inserts: [{"at": 音声の秒, "silence": 秒}] で、声の無い間を足して画面を長く見せられる。
+  at より後の時間（場面・テロップ・cuts）は、自動で後ろにずれる。
 """
 import argparse
 import json
@@ -45,8 +47,20 @@ def main():
     files = {k: rec / v for k, v in cfg["files"].items()}
 
     voice = ss.duration(a.audio)
-    total = voice + cfg.get("tail", 1.0)
+    inserts = sorted(cfg.get("inserts", []), key=lambda x: x["at"])
+    total = voice + sum(x["silence"] for x in inserts) + cfg.get("tail", 1.0)
+
+    def O(t):
+        """音声の秒 → 完成動画の秒（足した間の分だけずらす）"""
+        return t + sum(x["silence"] for x in inserts if x["at"] <= t)
     scenes = cfg["scenes"]
+    for sc in scenes:
+        sc["start"] = O(sc["start"])
+        for c in sc.get("captions", []):
+            c[0] = O(c[0])
+        for p in sc.get("panels", []):
+            for c in p.get("cuts", []):
+                c["at"] = O(c["at"])
 
     # ---- 1. 場面を、テロップと録画の切り替え（cuts）ごとの区切り（セグメント）に分ける ----
     # 録画の cuts: [{"at": 音声の秒, "from": 録画の秒, "speed": 速さ, "crop": [...], "align": ...}]
@@ -71,6 +85,7 @@ def main():
                 src = srcs[k] if k < len(srcs) else {}
                 p["chip"] = src.get("chip", "")
                 p["chipb"] = bool(src.get("accent"))
+                p["chipr"] = sc["kind"] == "compare"
                 f = files.get(src.get("file", ""))
                 if not (f and f.exists()):
                     p["ph"] = src.get("placeholder", "ここに画面録画")
@@ -126,8 +141,19 @@ def main():
 
     # ---- 3. 音（声 + 最後の余白、BGM） ----
     audio_out = work / "voice.m4a"
-    run(["ffmpeg", "-y", "-v", "error", "-i", a.audio, "-af", f"apad,atrim=0:{total:.3f}",
-         "-ar", "44100", "-ac", "2", "-c:a", "aac", "-b:a", "192k", str(audio_out)])
+    cutp = [0.0] + [x["at"] for x in inserts] + [voice + 10]
+    g = [f"[0:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit={len(cutp) - 1}" +
+         "".join(f"[a{i}]" for i in range(len(cutp) - 1))]
+    parts = []
+    for i in range(len(cutp) - 1):
+        g.append(f"[a{i}]atrim={cutp[i]:.3f}:{cutp[i + 1]:.3f},asetpts=PTS-STARTPTS[p{i}]")
+        parts.append(f"[p{i}]")
+        if i < len(inserts):
+            g.append(f"anullsrc=r=44100:cl=stereo,atrim=0:{inserts[i]['silence']:.3f}[z{i}]")
+            parts.append(f"[z{i}]")
+    g.append("".join(parts) + f"concat=n={len(parts)}:v=0:a=1,apad,atrim=0:{total:.3f}[aout]")
+    run(["ffmpeg", "-y", "-v", "error", "-i", a.audio, "-filter_complex", ";".join(g), "-map", "[aout]",
+         "-c:a", "aac", "-b:a", "192k", str(audio_out)])
     if a.bgm:
         bc = cfg.get("bgm", {})
         db, fade = bc.get("db", -24), bc.get("fade", 2)
