@@ -48,18 +48,24 @@ def main():
     total = voice + cfg.get("tail", 1.0)
     scenes = cfg["scenes"]
 
-    # ---- 1. 場面をテロップごとの区切り（セグメント）に分ける ----
-    segs, states = [], []
+    # ---- 1. 場面を、テロップと録画の切り替え（cuts）ごとの区切り（セグメント）に分ける ----
+    # 録画の cuts: [{"at": 音声の秒, "from": 録画の秒, "speed": 速さ, "crop": [...], "align": ...}]
+    # at から録画の from 秒目を流す（speed=2 なら2倍速）。cuts が無いときは場面の始まりから from を流す。
+    segs, states, caps_all = [], [], []
     for i, sc in enumerate(scenes):
         s_end = scenes[i + 1]["start"] if i + 1 < len(scenes) else total
         caps = sc.get("captions") or [[sc["start"], ""]]
-        for j, (t0, text) in enumerate(caps):
-            t0 = max(t0, sc["start"]) if j else sc["start"]
-            t1 = caps[j + 1][0] if j + 1 < len(caps) else s_end
+        caps_all += [(max(t, sc["start"]), caps[j + 1][0] if j + 1 < len(caps) else s_end, text)
+                     for j, (t, text) in enumerate(caps)]
+        srcs = sc.get("panels", [])
+        cuts = sorted({sc["start"], *(t for t, _ in caps[1:]),
+                       *(c["at"] for p in srcs for c in p.get("cuts", [])[1:])})
+        lay = TWO if sc["kind"] == "compare" else FULL if sc["kind"] == "rec" else []
+        for j, t0 in enumerate(cuts):
+            t1 = cuts[j + 1] if j + 1 < len(cuts) else s_end
+            text = [c[1] for c in caps if c[0] <= t0 + 1e-6][-1] if caps[0][0] <= t0 + 1e-6 else caps[0][1]
             sid = f"s{len(segs):02d}"
-            lay = TWO if sc["kind"] == "compare" else FULL if sc["kind"] == "rec" else []
-            srcs = sc.get("panels", [])
-            panels = []
+            panels, use = [], []
             for k, box in enumerate(lay):
                 p = dict(box)
                 src = srcs[k] if k < len(srcs) else {}
@@ -68,10 +74,15 @@ def main():
                 f = files.get(src.get("file", ""))
                 if not (f and f.exists()):
                     p["ph"] = src.get("placeholder", "ここに画面録画")
+                cs = src.get("cuts") or [{"at": sc["start"]}]
+                cur = [c for c in cs if c["at"] <= t0 + 1e-6] or cs[:1]
+                u = {**src, **cur[-1]}
+                u["off"] = u.get("from", 0.0) + (0 if u.get("hold") else (t0 - cur[-1]["at"]) * u.get("speed", 1))
                 panels.append(p)
+                use.append(u)
             states.append(dict(id=sid, caption=text, dog=sc.get("dog", "normal"), note=sc.get("note", ""),
                                panels=panels, card=sc.get("card")))
-            segs.append(dict(id=sid, t0=t0, t1=t1, sc=sc, panels=panels, srcs=srcs, text=text))
+            segs.append(dict(id=sid, t0=t0, t1=t1, panels=panels, srcs=use))
 
     (work / "states.json").write_text(json.dumps({"title": cfg["title"], "states": states}, ensure_ascii=False))
     run(["node", str(TOOLS / "render_short.js"), str(work / "states.json"), str(work / "ovl"),
@@ -89,7 +100,7 @@ def main():
                 continue
             src = sg["srcs"][k]
             # 録画のどこから使うか：from（場面の始まりの位置）+ 場面の中で進んだ時間。hold=true は止めた絵
-            off = src.get("from", 0.0) + (0 if src.get("hold") else sg["t0"] - sg["sc"]["start"])
+            off = src["off"]
             ins += ["-ss", f"{off:.3f}", "-i", str(files[src["file"]])]
             f = f"[{n}:v]"
             if src.get("crop"):
@@ -97,7 +108,7 @@ def main():
                 f += f"crop={w}:{h}:{x}:{y},"
             ay = {"top": "0", "bottom": "ih-oh"}.get(src.get("align", "center"), "(ih-oh)/2")
             f += (f"scale={p['w']}:{p['h']}:force_original_aspect_ratio=increase,crop={p['w']}:{p['h']}:(iw-ow)/2:{ay},"
-                  f"fps={FPS},setsar=1")
+                  f"setpts=(PTS-STARTPTS)/{src.get('speed', 1)},fps={FPS},setsar=1")
             if src.get("hold"):
                 f += ",trim=end_frame=1"
             f += f",tpad=stop_mode=clone:stop_duration={dur + 1:.3f}[p{k}]"
@@ -140,8 +151,8 @@ def main():
     def ts(t):
         m, s = divmod(t, 60)
         return f"00:{int(m):02d}:{int(s):02d},{int((s % 1) * 1000):03d}"
-    srt = "".join(f"{i + 1}\n{ts(s['t0'])} --> {ts(s['t1'])}\n{s['text']}\n\n"
-                  for i, s in enumerate(x for x in segs if x["text"]))
+    srt = "".join(f"{i + 1}\n{ts(a0)} --> {ts(a1)}\n{tx}\n\n"
+                  for i, (a0, a1, tx) in enumerate(c for c in caps_all if c[2]))
     Path(a.out).with_suffix(".srt").write_text(srt)
     print(f"完成: {a.out}（{total:.1f}秒）")
 
