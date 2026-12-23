@@ -42,6 +42,7 @@ jump = np.abs(np.diff(L.mean(1))).max(); check("画面全体の急な明暗な�
 
 lines = [l for s in T["scenes"] for l in s["lines"]]; caps = [l for l in lines if l["caption"]]
 check("脚本と timeline の字幕が一致", [l["text"] for s in E["scenes"] for l in s["lines"]] == [l["text"] for l in lines])
+ng = [(l["text"], round(l["s"]-l["beat"], 2)) for l in lines if l.get("marks") and not -.1 <= l["s"]-l["beat"] <= .1]; check("歌い出しが拍に合う", not ng, str(ng or ""))
 check("声の重なりなし", all(p["e"] <= n["s"] for p, n in zip(lines, lines[1:])))
 check("字幕の重なりなし", all(p["capEnd"] <= n["s"]-.05 for p, n in zip(caps, caps[1:])))
 ng = [l["text"] for l in caps if re.search(r"[^ぁ-ゖァ-ヶー 、。！？…]", l["text"])]; check("字幕はかなのみ", not ng, str(ng or ""))

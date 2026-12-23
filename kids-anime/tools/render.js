@@ -4,6 +4,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const [ep, out, ...stills] = process.argv.slice(2);
 (async () => {
   const tl = JSON.parse(fs.readFileSync(path.join(out, 'timeline.json')));
+  const libs = JSON.parse(fs.readFileSync(path.join(ep, 'episode.json'))).libs || [];  // 共通の絵(tools/cast.js)
   const b64 = w => fs.readFileSync(path.join(__dirname, `../fonts/zen-maru-${w}.woff2`)).toString('base64');
   const html = `<style>@font-face{font-family:Z;font-weight:900;src:url(data:font/woff2;base64,${b64('900')})}
 @font-face{font-family:Z;font-weight:700;src:url(data:font/woff2;base64,${b64('700')})}</style><canvas id=c width=${tl.width} height=${tl.height}></canvas>`;
@@ -13,6 +14,7 @@ const [ep, out, ...stills] = process.argv.slice(2);
     p.on('pageerror', e => { console.error(e); process.exit(1); });
     await p.setContent(html);
     await p.evaluate(async t => { window.TL = t; await Promise.all(['900','700'].map(w => document.fonts.load(w + ' 60px Z', 'あ'))); }, tl);
+    for (const l of libs) await p.addScriptTag({ path: path.join(__dirname, l) });
     await p.addScriptTag({ path: path.join(ep, 'anim.js') });
     return p;
   };
