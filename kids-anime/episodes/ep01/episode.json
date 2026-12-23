@@ -1,0 +1,46 @@
+{
+ "id":"ep01","title":"くものこ ぽわんと ちいさなめ","fps":24,"width":1920,"height":1080,
+ "age":"3-6","learning":["1から3まで かぞえる","にじの 7つの いろ"],"feeling":"だれかを たすけると うれしい",
+ "voices":{
+  "narrator":{"speed":0.86,"tone":0},
+  "powan":{"speed":0.92,"tone":4},
+  "mebae":{"speed":0.88,"tone":7},
+  "sun":{"speed":0.86,"tone":-3}},
+ "scenes":[
+  {"id":"title","lead":1.2,"tail":1.0,"lines":[
+   {"id":"t1","who":"narrator","text":"くものこ ぽわんと ちいさなめ","say":"雲の子、ぽわんと、小さな芽。","caption":false}]},
+  {"id":"sky","lead":0.9,"tail":0.8,"lines":[
+   {"id":"s1","who":"narrator","text":"そらに くものこが いました。","say":"空に、雲の子がいました。","gap":0.5},
+   {"id":"s2","who":"powan","text":"こんにちは！ ぼく、ぽわん！","say":"こんにちは！ぼく、ぽわん！","gap":1.3},
+   {"id":"s3","who":"powan","text":"きょうは どこへ いこうかな？","say":"今日は、どこへ行こうかな？","gap":0.4}]},
+  {"id":"meet","lead":0.9,"tail":0.7,"lines":[
+   {"id":"m1","who":"narrator","text":"のはらに ちいさなめが いました。","say":"野原に、小さな芽がいました。","gap":0.5},
+   {"id":"m2","who":"mebae","text":"のどが かわいたなあ。","say":"喉が、かわいたなあ。","gap":0.6},
+   {"id":"m3","who":"powan","text":"ぼくが おみずを あげるね！","say":"ぼくが、お水をあげるね！","gap":0.4}]},
+  {"id":"count","lead":0.7,"tail":0.8,"lines":[
+   {"id":"c0","who":"powan","text":"しずくを いっしょに かぞえてね！","say":"しずくを、一緒に、数えてね！","gap":1.0},
+   {"id":"c1","who":"powan","text":"いち！","say":"いち！","gap":1.3},
+   {"id":"c2","who":"powan","text":"に！","say":"に！","gap":1.3},
+   {"id":"c3","who":"powan","text":"さん！","say":"さん！","gap":1.3}]},
+  {"id":"rain","lead":0.8,"tail":0.8,"lines":[
+   {"id":"r1","who":"narrator","text":"やさしい あめが ふりました。","say":"やさしい雨が、ふりました。","gap":0.6},
+   {"id":"r2","who":"mebae","text":"わあ、おいしい！","say":"わあ、おいしい！","gap":0.6},
+   {"id":"r3","who":"narrator","text":"めは ぐんぐん のびて…","say":"芽は、ぐんぐん伸びて。","gap":0.3}]},
+  {"id":"bloom","lead":1.4,"tail":0.8,"lines":[
+   {"id":"b1","who":"narrator","text":"おはなが さきました！","say":"お花が、咲きました！","gap":0.6},
+   {"id":"b2","who":"mebae","text":"ありがとう、ぽわん！","say":"ありがとう、ぽわん！","gap":0.6},
+   {"id":"b3","who":"powan","text":"えへへ。ぼくも うれしいな。","say":"えへへ。ぼくも、嬉しいな。","gap":0.4}]},
+  {"id":"rainbow","lead":0.8,"tail":1.4,"lines":[
+   {"id":"w0","who":"sun","text":"あめの あとに にじが でたよ。","say":"雨のあとに、虹が出たよ。","gap":0.5},
+   {"id":"w1","who":"narrator","text":"あか","say":"赤。","gap":0.65},
+   {"id":"w2","who":"narrator","text":"だいだい","say":"だいだい。","gap":0.65},
+   {"id":"w3","who":"narrator","text":"きいろ","say":"きいろ。","gap":0.65},
+   {"id":"w4","who":"narrator","text":"みどり","say":"緑。","gap":0.65},
+   {"id":"w5","who":"narrator","text":"あお","say":"青。","gap":0.65},
+   {"id":"w6","who":"narrator","text":"あい","say":"藍。","gap":0.65},
+   {"id":"w7","who":"narrator","text":"むらさき","say":"紫。","gap":0.9},
+   {"id":"w8","who":"powan","text":"わあ、きれいだね！","say":"わあ、きれいだね！","gap":0.4}]},
+  {"id":"end","lead":0.8,"tail":2.4,"lines":[
+   {"id":"e1","who":"narrator","text":"だれかを たすけると うれしいね。","say":"誰かを助けると、嬉しいね。","gap":0.7},
+   {"id":"e2","who":"powan","text":"またね！","say":"またね！","gap":1.0}]}
+ ]}
