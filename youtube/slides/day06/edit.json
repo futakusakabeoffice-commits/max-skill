@@ -1,0 +1,159 @@
+{
+ "note": "完成動画の編集指示。時間は音声の秒（9:27版）。build_video.py が読む。録画は rec フォルダに r1〜r10.mp4 の名前で置く（下の files）。録画が届くまでは recordings を空にして、仮のスライドで作る。",
+ "inserts": [
+  {
+   "at": 103.53,
+   "silence": 2.0,
+   "why": "3つのAIの表を読む間"
+  },
+  {
+   "at": 126.4,
+   "silence": 3.0,
+   "why": "3つの最初の画面を見せる間"
+  },
+  {
+   "at": 190.91,
+   "silence": 7.0,
+   "why": "ChatGPT・調べものの答えを見せる間"
+  },
+  {
+   "at": 193.55,
+   "silence": 7.0,
+   "why": "Gemini・調べものの答えを見せる間"
+  },
+  {
+   "at": 196.35,
+   "silence": 7.0,
+   "why": "Claude・調べものの答えを見せる間"
+  },
+  {
+   "at": 244.53,
+   "silence": 7.0,
+   "why": "ChatGPT・文章の答えを見せる間"
+  },
+  {
+   "at": 246.75,
+   "silence": 7.0,
+   "why": "Gemini・文章の答えを見せる間"
+  },
+  {
+   "at": 249.16,
+   "silence": 7.0,
+   "why": "Claude・文章の答えを見せる間"
+  },
+  {
+   "at": 289.78,
+   "silence": 7.0,
+   "why": "ChatGPT・相談の答えを見せる間"
+  },
+  {
+   "at": 292.01,
+   "silence": 7.0,
+   "why": "Gemini・相談の答えを見せる間"
+  },
+  {
+   "at": 294.35,
+   "silence": 7.0,
+   "why": "Claude・相談の答えを見せる間"
+  }
+ ],
+ "tail_hold": 4.0,
+ "panel": {
+  "x": 24,
+  "y": 20,
+  "w": 1600,
+  "h": 900
+ },
+ "crops": {},
+ "recordings": {},
+ "chapters": [
+  {
+   "from": "hook",
+   "name": "はじめに"
+  },
+  {
+   "from": "part1",
+   "name": "① 3つのAIの紹介"
+  },
+  {
+   "from": "part2",
+   "name": "② 比べ方のルール"
+  },
+  {
+   "from": "part3",
+   "name": "③ 調べもの"
+  },
+  {
+   "from": "part4",
+   "name": "④ 文章づくり・相談"
+  },
+  {
+   "from": "part5",
+   "name": "⑤ 選び方と質問"
+  },
+  {
+   "from": "summary",
+   "name": "まとめ"
+  }
+ ],
+ "dog": {
+  "default": "normal",
+  "slides": {
+   "rec1": "laptop",
+   "rec2": "laptop",
+   "rec3": "laptop",
+   "rec4": "laptop",
+   "rec5": "laptop",
+   "rec6": "laptop",
+   "rec7": "laptop",
+   "rec8": "laptop",
+   "rec9": "laptop",
+   "rec10": "laptop",
+   "vary": "surprised",
+   "check": "surprised",
+   "people": "surprised",
+   "q1": "thinking",
+   "q2": "thinking",
+   "q3": "thinking",
+   "rule": "point",
+   "tips": "point",
+   "comment": "cheer",
+   "qa2": "thinking"
+  },
+  "sentences": [
+   [
+    "こんにちは、生成AIの犬",
+    "cheer"
+   ],
+   [
+    "今日の動画を見ると",
+    "point"
+   ],
+   [
+    "どれが正解",
+    "thumbsup"
+   ],
+   [
+    "今日のポイント",
+    "point"
+   ]
+  ]
+ },
+ "files": {
+  "r1": "PC：3つのAIの最初の画面",
+  "r2": "PC：ChatGPT 調べもの",
+  "r3": "PC：Gemini 調べもの",
+  "r4": "PC：Claude 調べもの",
+  "r5": "PC：ChatGPT 文章づくり",
+  "r6": "PC：Gemini 文章づくり",
+  "r7": "PC：Claude 文章づくり",
+  "r8": "PC：ChatGPT 相談",
+  "r9": "PC：Gemini 相談",
+  "r10": "PC：Claude 相談"
+ },
+ "bgm": {
+  "db": -24,
+  "fade": 3,
+  "note": "make_bgm.py で作ったオリジナル曲。声のときは自動で少し下がる"
+ }
+}

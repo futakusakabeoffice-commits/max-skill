@@ -1,0 +1,429 @@
+{
+ "footer": "ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方",
+ "slides": [
+  {
+   "type": "warn",
+   "file": "hook",
+   "label": "よくある悩み",
+   "text": "「AIって、結局\n**どれを使えばいいの？**」",
+   "box": "人気の3つに、同じ質問をして比べます"
+  },
+  {
+   "type": "title",
+   "file": "title",
+   "badge": "完全初心者向け",
+   "title": "ChatGPT・Gemini・Claude\nどれを使う？",
+   "sub": "同じ質問で比べて、選び方までわかる"
+  },
+  {
+   "type": "statement",
+   "file": "greeting",
+   "label": "このチャンネルについて",
+   "text": "AIが初めての方に\n**やさしく**解説します",
+   "sub": "生成AIの使い方を毎日投稿しています"
+  },
+  {
+   "type": "list",
+   "file": "today",
+   "heading": "今日わかること",
+   "items": [
+    "3つのAIの**特徴**",
+    "同じ質問への**答えの違い**",
+    "初心者の**選び方**"
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "nopr",
+   "label": "ひとこと",
+   "text": "会社から頼まれた\n動画では**ありません**",
+   "sub": "撮影した日に、自分で試した結果です"
+  },
+  {
+   "type": "section",
+   "file": "part1",
+   "part": "PART 1",
+   "title": "3つのAIの紹介"
+  },
+  {
+   "type": "statement",
+   "file": "chatgpt",
+   "label": "1つ目　OpenAI",
+   "text": "**ChatGPT**",
+   "sub": "使う人が多く、使い方の情報を見つけやすい"
+  },
+  {
+   "type": "statement",
+   "file": "gemini",
+   "label": "2つ目　Google",
+   "text": "**Gemini**",
+   "sub": "Gmailやマップなど、Googleのサービスと使いやすい"
+  },
+  {
+   "type": "statement",
+   "file": "claude",
+   "label": "3つ目　Anthropic",
+   "text": "**Claude**",
+   "sub": "長い文章をまとめる・丁寧な文章を書くのが得意と言われる"
+  },
+  {
+   "type": "grid",
+   "file": "three",
+   "heading": "3つのAIのちがい",
+   "items": [
+    {
+     "icon": "💬",
+     "title": "ChatGPT",
+     "text": "情報が多く\n調べやすい"
+    },
+    {
+     "icon": "🔍",
+     "title": "Gemini",
+     "text": "Googleの\nサービスと一緒に"
+    },
+    {
+     "icon": "📝",
+     "title": "Claude",
+     "text": "長い文章・\n丁寧な文章"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "file": "free",
+   "heading": "3つの共通点",
+   "items": [
+    "どれも**無料で試せる**プランがある",
+    "**スマホのアプリ**でも、**パソコン**でも使える",
+    "料金や機能は**公式サイトで確認**"
+   ]
+  },
+  {
+   "type": "record",
+   "file": "rec1",
+   "title": "画面録画 ①",
+   "sub": "3つのAIの最初の画面を順番に見せる"
+  },
+  {
+   "type": "statement",
+   "file": "same",
+   "label": "安心ポイント",
+   "text": "1つ使えれば\n**ほかもすぐ使える**",
+   "sub": "入力欄に書いて送る、という形は同じ"
+  },
+  {
+   "type": "section",
+   "file": "part2",
+   "part": "PART 2",
+   "title": "比べ方のルール"
+  },
+  {
+   "type": "grid",
+   "file": "rule",
+   "heading": "見るポイントは3つ",
+   "items": [
+    {
+     "icon": "👀",
+     "title": "わかりやすさ",
+     "text": "読んで\nすっと入るか"
+    },
+    {
+     "icon": "📏",
+     "title": "長さ",
+     "text": "ちょうど\nいいか"
+    },
+    {
+     "icon": "💗",
+     "title": "好み",
+     "text": "自分に\n合うか"
+    }
+   ]
+  },
+  {
+   "type": "warn",
+   "file": "vary",
+   "label": "注意",
+   "text": "答えは**毎回**\n少しずつ変わる",
+   "box": "今日の結果は、撮影した日に1回試したものです"
+  },
+  {
+   "type": "list",
+   "file": "tips",
+   "heading": "自分で比べるときのコツ",
+   "items": [
+    "質問の文章は**コピーして貼り付け**る",
+    "それぞれ**新しい会話**で送る",
+    "できれば**2〜3回**試す"
+   ]
+  },
+  {
+   "type": "section",
+   "file": "part3",
+   "part": "PART 3",
+   "title": "比較1\n調べもの"
+  },
+  {
+   "type": "statement",
+   "file": "q1",
+   "label": "質問1　調べもの",
+   "text": "「初めて一人暮らしをする人に\n**最初の1か月でやること**は？」",
+   "sub": "「5つ教えて」と、同じ文章を3つのAIに送ります"
+  },
+  {
+   "type": "record",
+   "file": "rec2",
+   "title": "画面録画 ②",
+   "sub": "ChatGPT：調べもの"
+  },
+  {
+   "type": "record",
+   "file": "rec3",
+   "title": "画面録画 ③",
+   "sub": "Gemini：調べもの"
+  },
+  {
+   "type": "record",
+   "file": "rec4",
+   "title": "画面録画 ④",
+   "sub": "Claude：調べもの"
+  },
+  {
+   "type": "statement",
+   "file": "style",
+   "label": "比べてみると",
+   "text": "同じ質問でも\n**書き方がちがう**",
+   "sub": "短くまとめる／理由まで書く／見出しで見やすく"
+  },
+  {
+   "type": "statement",
+   "file": "fit",
+   "label": "正解はない",
+   "text": "読みやすいと感じたものが\n**あなたに合ったAI**",
+   "sub": "具体的か、順番がわかりやすいかにも注目"
+  },
+  {
+   "type": "warn",
+   "file": "check",
+   "label": "調べもののとき",
+   "text": "期限やお金のことは\n**公式で確認**",
+   "box": "4日目のおさらい：大事なことは自分で確認"
+  },
+  {
+   "type": "section",
+   "file": "part4",
+   "part": "PART 4",
+   "title": "比較2 文章づくり\n比較3 相談"
+  },
+  {
+   "type": "statement",
+   "file": "q2",
+   "label": "質問2　文章づくり",
+   "text": "「友達の結婚式で読む\n**1分くらいのお祝いのメッセージ**」",
+   "sub": "明るくて、少し笑いもある感じで"
+  },
+  {
+   "type": "record",
+   "file": "rec5",
+   "title": "画面録画 ⑤",
+   "sub": "ChatGPT：文章づくり"
+  },
+  {
+   "type": "record",
+   "file": "rec6",
+   "title": "画面録画 ⑥",
+   "sub": "Gemini：文章づくり"
+  },
+  {
+   "type": "record",
+   "file": "rec7",
+   "title": "画面録画 ⑦",
+   "sub": "Claude：文章づくり"
+  },
+  {
+   "type": "statement",
+   "file": "mood",
+   "label": "比べてみると",
+   "text": "言葉の選び方と\n**雰囲気**がちがう",
+   "sub": "声に出して読むと、長さもすぐわかる"
+  },
+  {
+   "type": "statement",
+   "file": "own",
+   "label": "使うときのコツ",
+   "text": "気に入った1つに\n**自分の言葉を足す**",
+   "sub": "思い出や名前は、自分で書き足す"
+  },
+  {
+   "type": "statement",
+   "file": "q3",
+   "label": "質問3　相談",
+   "text": "「仕事が忙しくて趣味の時間がない\n**1日15分でできる気分転換**は？」",
+   "sub": "同じ文章を3つのAIに送ります"
+  },
+  {
+   "type": "record",
+   "file": "rec8",
+   "title": "画面録画 ⑧",
+   "sub": "ChatGPT：相談"
+  },
+  {
+   "type": "record",
+   "file": "rec9",
+   "title": "画面録画 ⑨",
+   "sub": "Gemini：相談"
+  },
+  {
+   "type": "record",
+   "file": "rec10",
+   "title": "画面録画 ⑩",
+   "sub": "Claude：相談"
+  },
+  {
+   "type": "statement",
+   "file": "kind",
+   "label": "比べてみると",
+   "text": "言葉の**やさしさ**にも\n違いが出る",
+   "sub": "職場の人の名前は「同僚」などに置き換える"
+  },
+  {
+   "type": "warn",
+   "file": "people",
+   "label": "大切なこと",
+   "text": "つらい気持ちが続くときは\n**人に相談**",
+   "box": "家族・医師・相談窓口など。AIだけに頼らない"
+  },
+  {
+   "type": "list",
+   "file": "result",
+   "heading": "違いが見えやすかったところ",
+   "items": [
+    "調べもの → **書き方**",
+    "文章づくり → **雰囲気**",
+    "相談 → **言葉のやさしさ**"
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "comment",
+   "label": "皆さんは？",
+   "text": "どの答えが\n**好み**でしたか？",
+   "sub": "よかったら、コメントで教えてください"
+  },
+  {
+   "type": "section",
+   "file": "part5",
+   "part": "PART 5",
+   "title": "初心者の選び方と\nよくある質問"
+  },
+  {
+   "type": "statement",
+   "file": "c1",
+   "label": "選び方 1",
+   "text": "迷ったら\n**1つを無料で**使ってみる",
+   "sub": "情報が多いChatGPTからだと調べやすい"
+  },
+  {
+   "type": "statement",
+   "file": "c2",
+   "label": "選び方 2",
+   "text": "Googleをよく使うなら\n**Geminiも**試す",
+   "sub": "Googleのアカウントですぐ始められる"
+  },
+  {
+   "type": "statement",
+   "file": "c3",
+   "label": "選び方 3",
+   "text": "物足りなければ\n**ほかのAIにも**聞く",
+   "sub": "2つに聞くと、間違いに気づきやすい"
+  },
+  {
+   "type": "list",
+   "file": "useby",
+   "heading": "使い分けの一例",
+   "items": [
+    "ふだんの調べもの・相談 → **いつものAI**",
+    "長い文章・丁寧な文章 → **別のAIでも試す**",
+    "Googleのサービスの中で → **Gemini**"
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "qa1",
+   "label": "よくある質問 1",
+   "text": "有料プランは必要？\n→ **無料から**で大丈夫",
+   "sub": "くわしくは13日目の動画で比べます"
+  },
+  {
+   "type": "statement",
+   "file": "qa2",
+   "label": "よくある質問 2",
+   "text": "どれが一番正しい？\n→ **どれも間違える**ことがある",
+   "sub": "大事なことは自分で確かめる"
+  },
+  {
+   "type": "statement",
+   "file": "qa3",
+   "label": "よくある質問 3",
+   "text": "全部に登録していい？\n→ **パスワードは別々に**",
+   "sub": "使い回すと、1つ漏れたときに危ない"
+  },
+  {
+   "type": "statement",
+   "file": "qa4",
+   "label": "よくある質問 4",
+   "text": "個人情報の注意は？\n→ **どのAIでも同じ**",
+   "sub": "名前・住所・パスワードは入れない"
+  },
+  {
+   "type": "statement",
+   "file": "qa5",
+   "label": "おまけ",
+   "text": "スマホとパソコン\n**どちらでもOK**",
+   "sub": "外ではスマホ、長い文章はパソコンが便利"
+  },
+  {
+   "type": "statement",
+   "file": "others",
+   "label": "ほかにも",
+   "text": "新しいAIも\n**同じ比べ方**で選べる",
+   "sub": "Copilotなど、基本の使い方はほとんど同じ"
+  },
+  {
+   "type": "list",
+   "file": "summary",
+   "heading": "今日のポイント",
+   "items": [
+    "3つとも**無料で試せる**",
+    "答え方には**少しずつ個性**がある",
+    "迷ったら1つを選んで**毎日使う**"
+   ]
+  },
+  {
+   "type": "statement",
+   "file": "next",
+   "label": "明日の動画",
+   "text": "1日目のポイントを\n**ショート**で",
+   "sub": "短い時間でおさらいできます"
+  },
+  {
+   "type": "end",
+   "file": "end",
+   "title": "ご視聴ありがとうございました",
+   "items": [
+    {
+     "icon": "🔔",
+     "text": "チャンネル登録\n・高評価"
+    },
+    {
+     "icon": "📺",
+     "text": "初心者向けの\nAI解説を毎日投稿"
+    },
+    {
+     "icon": "🎁",
+     "text": "LINE登録で\nプロンプト集を\n無料配布"
+    }
+   ],
+   "sub": "くわしくは概要欄へ"
+  }
+ ]
+}

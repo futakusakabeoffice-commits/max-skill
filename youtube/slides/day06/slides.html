@@ -1,0 +1,349 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EE;--ink:#1F2A44;--mute:#5B6478;--coral:#FF6B4A;--teal:#1FA597;--sun:#FFD166;--line:#EADFCF;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ccc}
+.slide{width:1920px;height:1080px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;
+  font-family:'Zen Maru Gothic','IPAPGothic','Noto Color Emoji',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;padding:120px 160px}
+.slide::before{content:'';position:absolute;right:-160px;top:-160px;width:520px;height:520px;border-radius:50%;background:var(--sun);opacity:.35}
+.slide::after{content:'';position:absolute;left:-120px;bottom:-140px;width:380px;height:380px;border-radius:50%;background:var(--teal);opacity:.12}
+.foot{position:absolute;left:80px;bottom:44px;font-size:30px;color:var(--mute);font-weight:500;z-index:2}
+.pno{position:absolute;right:80px;bottom:44px;font-size:30px;color:var(--mute);font-weight:500;z-index:2}
+.slide>.content{position:relative;z-index:2;width:100%}
+.foot,.pno{white-space:nowrap}
+em{font-style:normal;color:var(--coral)}
+.sub{font-size:46px;color:var(--mute);font-weight:500;margin-top:40px;line-height:1.6;text-align:center}
+h3{font-size:72px;text-align:center;margin-bottom:64px;line-height:1.35}
+.title{text-align:center}
+.title .badge{display:inline-block;background:var(--coral);color:#fff;font-size:44px;padding:14px 44px;border-radius:60px;margin-bottom:56px}
+.title h1{font-size:132px;line-height:1.3;font-weight:900}
+.section{text-align:center}
+.section .part{display:inline-block;font-size:48px;letter-spacing:.2em;color:#fff;background:var(--teal);padding:12px 48px;border-radius:12px;margin-bottom:48px}
+.section h2{font-size:128px;font-weight:900;line-height:1.3}
+.statement{text-align:center}
+.statement .label{display:inline-block;font-size:44px;color:var(--teal);border:4px solid var(--teal);padding:10px 36px;border-radius:60px;margin-bottom:56px}
+.statement .big{font-size:96px;line-height:1.45;font-weight:900}
+.compare .cols{display:flex;align-items:stretch;gap:40px}
+.compare .col{flex:1;background:#fff;border-radius:40px;padding:56px 48px;text-align:center;border:6px solid var(--line)}
+.compare .col.b{border-color:var(--coral)}
+.compare .vs{align-self:center;font-size:90px;color:var(--coral)}
+.icon{font-size:120px;line-height:1;margin-bottom:24px}
+.ct{font-size:64px;margin-bottom:24px}
+.cd{font-size:44px;color:var(--mute);font-weight:500;line-height:1.55}
+.list ol{list-style:none;display:flex;flex-direction:column;gap:36px;max-width:1400px;margin:0 auto}
+.list li{display:flex;align-items:center;gap:40px;background:#fff;border-radius:32px;padding:36px 48px;font-size:60px;border:5px solid var(--line)}
+.list .n{flex:none;width:96px;height:96px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-size:54px}
+.grid .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:36px}
+.grid .card{background:#fff;border-radius:36px;padding:56px 28px;text-align:center;border:5px solid var(--line)}
+.grid .ct{font-size:56px}.grid .cd{font-size:38px}
+.flow .steps{display:flex;align-items:center;justify-content:center;gap:28px}
+.flow .step{background:#fff;border:5px solid var(--line);border-radius:32px;padding:48px 44px;font-size:58px;text-align:center;line-height:1.4}
+.flow .step.last{border-color:var(--coral);background:#FFF0EB}
+.flow .arrow{font-size:56px;color:var(--teal)}
+.warn{text-align:center}
+.warn .wlabel{display:inline-block;background:var(--ink);color:var(--sun);font-size:50px;padding:14px 48px;border-radius:14px;margin-bottom:48px}
+.warn .big{font-size:100px;font-weight:900;line-height:1.4;margin-bottom:56px}
+.warn .wbox{display:inline-block;background:#fff;border:6px solid var(--coral);border-radius:28px;padding:32px 60px;font-size:54px}
+.qa h3{margin-bottom:28px;font-size:64px}
+.slide.rec{background:#1F2A44}.slide.rec::before,.slide.rec::after{opacity:.08}.slide.rec .foot,.slide.rec .pno{color:#8a93a8}
+.record{text-align:center;color:#fff}.record .cam{font-size:150px;margin-bottom:24px}.record .rt{font-size:110px;font-weight:900;color:var(--sun)}.record .rs{font-size:64px;margin-top:24px}.record .rn{font-size:40px;font-weight:500;color:#c9cedb;margin-top:56px}
+.qa .q{display:flex;gap:36px;align-items:center;background:#fff;border-radius:32px;padding:16px 48px;margin:0 auto 16px;max-width:1500px;border:5px solid var(--line)}
+.qa .qm{flex:none;width:84px;height:84px;border-radius:50%;background:var(--teal);color:#fff;font-size:50px;display:flex;align-items:center;justify-content:center}
+.qa .qt{font-size:50px;margin-bottom:6px}.qa .at{font-size:40px;color:var(--mute);font-weight:500}
+.end{text-align:center}
+.end .thanks{font-size:96px;font-weight:900;margin-bottom:72px}
+.end .ctas{display:flex;gap:40px;justify-content:center}
+.end .cta{background:#fff;border:6px solid var(--coral);border-radius:36px;padding:48px 40px;font-size:48px;width:500px;line-height:1.45}
+</style></head><body>
+<section class="slide" id="s1"><div class="content"><div class="warn">
+        <div class="wlabel">よくある悩み</div>
+        <div class="big">「AIって、結局<br><em>どれを使えばいいの？</em>」</div>
+        <div class="wbox">人気の3つに、同じ質問をして比べます</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">1</div></section>
+<section class="slide" id="s2"><div class="content"><div class="title">
+        <div class="badge">完全初心者向け</div>
+        <h1>ChatGPT・Gemini・Claude<br>どれを使う？</h1>
+        <p class="sub">同じ質問で比べて、選び方までわかる</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">2</div></section>
+<section class="slide" id="s3"><div class="content"><div class="statement">
+        <div class="label">このチャンネルについて</div>
+        <div class="big">AIが初めての方に<br><em>やさしく</em>解説します</div>
+        <p class="sub">生成AIの使い方を毎日投稿しています</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">3</div></section>
+<section class="slide" id="s4"><div class="content"><div class="list">
+        <h3>今日わかること</h3>
+        <ol><li><span class="n">1</span><span>3つのAIの<em>特徴</em></span></li><li><span class="n">2</span><span>同じ質問への<em>答えの違い</em></span></li><li><span class="n">3</span><span>初心者の<em>選び方</em></span></li></ol>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">4</div></section>
+<section class="slide" id="s5"><div class="content"><div class="statement">
+        <div class="label">ひとこと</div>
+        <div class="big">会社から頼まれた<br>動画では<em>ありません</em></div>
+        <p class="sub">撮影した日に、自分で試した結果です</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">5</div></section>
+<section class="slide" id="s6"><div class="content"><div class="section">
+        <div class="part">PART 1</div>
+        <h2>3つのAIの紹介</h2>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">6</div></section>
+<section class="slide" id="s7"><div class="content"><div class="statement">
+        <div class="label">1つ目　OpenAI</div>
+        <div class="big"><em>ChatGPT</em></div>
+        <p class="sub">使う人が多く、使い方の情報を見つけやすい</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">7</div></section>
+<section class="slide" id="s8"><div class="content"><div class="statement">
+        <div class="label">2つ目　Google</div>
+        <div class="big"><em>Gemini</em></div>
+        <p class="sub">Gmailやマップなど、Googleのサービスと使いやすい</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">8</div></section>
+<section class="slide" id="s9"><div class="content"><div class="statement">
+        <div class="label">3つ目　Anthropic</div>
+        <div class="big"><em>Claude</em></div>
+        <p class="sub">長い文章をまとめる・丁寧な文章を書くのが得意と言われる</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">9</div></section>
+<section class="slide" id="s10"><div class="content"><div class="grid">
+        <h3>3つのAIのちがい</h3>
+        <div class="cards" style="grid-template-columns:repeat(3,1fr)"><div class="card">
+          <div class="icon">💬</div><div class="ct">ChatGPT</div>
+          <div class="cd">情報が多く<br>調べやすい</div></div><div class="card">
+          <div class="icon">🔍</div><div class="ct">Gemini</div>
+          <div class="cd">Googleの<br>サービスと一緒に</div></div><div class="card">
+          <div class="icon">📝</div><div class="ct">Claude</div>
+          <div class="cd">長い文章・<br>丁寧な文章</div></div></div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">10</div></section>
+<section class="slide" id="s11"><div class="content"><div class="list">
+        <h3>3つの共通点</h3>
+        <ol><li><span class="n">1</span><span>どれも<em>無料で試せる</em>プランがある</span></li><li><span class="n">2</span><span><em>スマホのアプリ</em>でも、<em>パソコン</em>でも使える</span></li><li><span class="n">3</span><span>料金や機能は<em>公式サイトで確認</em></span></li></ol>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">11</div></section>
+<section class="slide rec" id="s12"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ①</div>
+        <div class="rs">3つのAIの最初の画面を順番に見せる</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">12</div></section>
+<section class="slide" id="s13"><div class="content"><div class="statement">
+        <div class="label">安心ポイント</div>
+        <div class="big">1つ使えれば<br><em>ほかもすぐ使える</em></div>
+        <p class="sub">入力欄に書いて送る、という形は同じ</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">13</div></section>
+<section class="slide" id="s14"><div class="content"><div class="section">
+        <div class="part">PART 2</div>
+        <h2>比べ方のルール</h2>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">14</div></section>
+<section class="slide" id="s15"><div class="content"><div class="grid">
+        <h3>見るポイントは3つ</h3>
+        <div class="cards" style="grid-template-columns:repeat(3,1fr)"><div class="card">
+          <div class="icon">👀</div><div class="ct">わかりやすさ</div>
+          <div class="cd">読んで<br>すっと入るか</div></div><div class="card">
+          <div class="icon">📏</div><div class="ct">長さ</div>
+          <div class="cd">ちょうど<br>いいか</div></div><div class="card">
+          <div class="icon">💗</div><div class="ct">好み</div>
+          <div class="cd">自分に<br>合うか</div></div></div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">15</div></section>
+<section class="slide" id="s16"><div class="content"><div class="warn">
+        <div class="wlabel">注意</div>
+        <div class="big">答えは<em>毎回</em><br>少しずつ変わる</div>
+        <div class="wbox">今日の結果は、撮影した日に1回試したものです</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">16</div></section>
+<section class="slide" id="s17"><div class="content"><div class="list">
+        <h3>自分で比べるときのコツ</h3>
+        <ol><li><span class="n">1</span><span>質問の文章は<em>コピーして貼り付け</em>る</span></li><li><span class="n">2</span><span>それぞれ<em>新しい会話</em>で送る</span></li><li><span class="n">3</span><span>できれば<em>2〜3回</em>試す</span></li></ol>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">17</div></section>
+<section class="slide" id="s18"><div class="content"><div class="section">
+        <div class="part">PART 3</div>
+        <h2>比較1<br>調べもの</h2>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">18</div></section>
+<section class="slide" id="s19"><div class="content"><div class="statement">
+        <div class="label">質問1　調べもの</div>
+        <div class="big">「初めて一人暮らしをする人に<br><em>最初の1か月でやること</em>は？」</div>
+        <p class="sub">「5つ教えて」と、同じ文章を3つのAIに送ります</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">19</div></section>
+<section class="slide rec" id="s20"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ②</div>
+        <div class="rs">ChatGPT：調べもの</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">20</div></section>
+<section class="slide rec" id="s21"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ③</div>
+        <div class="rs">Gemini：調べもの</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">21</div></section>
+<section class="slide rec" id="s22"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ④</div>
+        <div class="rs">Claude：調べもの</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">22</div></section>
+<section class="slide" id="s23"><div class="content"><div class="statement">
+        <div class="label">比べてみると</div>
+        <div class="big">同じ質問でも<br><em>書き方がちがう</em></div>
+        <p class="sub">短くまとめる／理由まで書く／見出しで見やすく</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">23</div></section>
+<section class="slide" id="s24"><div class="content"><div class="statement">
+        <div class="label">正解はない</div>
+        <div class="big">読みやすいと感じたものが<br><em>あなたに合ったAI</em></div>
+        <p class="sub">具体的か、順番がわかりやすいかにも注目</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">24</div></section>
+<section class="slide" id="s25"><div class="content"><div class="warn">
+        <div class="wlabel">調べもののとき</div>
+        <div class="big">期限やお金のことは<br><em>公式で確認</em></div>
+        <div class="wbox">4日目のおさらい：大事なことは自分で確認</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">25</div></section>
+<section class="slide" id="s26"><div class="content"><div class="section">
+        <div class="part">PART 4</div>
+        <h2>比較2 文章づくり<br>比較3 相談</h2>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">26</div></section>
+<section class="slide" id="s27"><div class="content"><div class="statement">
+        <div class="label">質問2　文章づくり</div>
+        <div class="big">「友達の結婚式で読む<br><em>1分くらいのお祝いのメッセージ</em>」</div>
+        <p class="sub">明るくて、少し笑いもある感じで</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">27</div></section>
+<section class="slide rec" id="s28"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑤</div>
+        <div class="rs">ChatGPT：文章づくり</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">28</div></section>
+<section class="slide rec" id="s29"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑥</div>
+        <div class="rs">Gemini：文章づくり</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">29</div></section>
+<section class="slide rec" id="s30"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑦</div>
+        <div class="rs">Claude：文章づくり</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">30</div></section>
+<section class="slide" id="s31"><div class="content"><div class="statement">
+        <div class="label">比べてみると</div>
+        <div class="big">言葉の選び方と<br><em>雰囲気</em>がちがう</div>
+        <p class="sub">声に出して読むと、長さもすぐわかる</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">31</div></section>
+<section class="slide" id="s32"><div class="content"><div class="statement">
+        <div class="label">使うときのコツ</div>
+        <div class="big">気に入った1つに<br><em>自分の言葉を足す</em></div>
+        <p class="sub">思い出や名前は、自分で書き足す</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">32</div></section>
+<section class="slide" id="s33"><div class="content"><div class="statement">
+        <div class="label">質問3　相談</div>
+        <div class="big">「仕事が忙しくて趣味の時間がない<br><em>1日15分でできる気分転換</em>は？」</div>
+        <p class="sub">同じ文章を3つのAIに送ります</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">33</div></section>
+<section class="slide rec" id="s34"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑧</div>
+        <div class="rs">ChatGPT：相談</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">34</div></section>
+<section class="slide rec" id="s35"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑨</div>
+        <div class="rs">Gemini：相談</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">35</div></section>
+<section class="slide rec" id="s36"><div class="content"><div class="record">
+        <div class="cam">🎥</div>
+        <div class="rt">画面録画 ⑩</div>
+        <div class="rs">Claude：相談</div>
+        <div class="rn">編集アプリで、ここに画面録画を重ねてください</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">36</div></section>
+<section class="slide" id="s37"><div class="content"><div class="statement">
+        <div class="label">比べてみると</div>
+        <div class="big">言葉の<em>やさしさ</em>にも<br>違いが出る</div>
+        <p class="sub">職場の人の名前は「同僚」などに置き換える</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">37</div></section>
+<section class="slide" id="s38"><div class="content"><div class="warn">
+        <div class="wlabel">大切なこと</div>
+        <div class="big">つらい気持ちが続くときは<br><em>人に相談</em></div>
+        <div class="wbox">家族・医師・相談窓口など。AIだけに頼らない</div></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">38</div></section>
+<section class="slide" id="s39"><div class="content"><div class="list">
+        <h3>違いが見えやすかったところ</h3>
+        <ol><li><span class="n">1</span><span>調べもの → <em>書き方</em></span></li><li><span class="n">2</span><span>文章づくり → <em>雰囲気</em></span></li><li><span class="n">3</span><span>相談 → <em>言葉のやさしさ</em></span></li></ol>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">39</div></section>
+<section class="slide" id="s40"><div class="content"><div class="statement">
+        <div class="label">皆さんは？</div>
+        <div class="big">どの答えが<br><em>好み</em>でしたか？</div>
+        <p class="sub">よかったら、コメントで教えてください</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">40</div></section>
+<section class="slide" id="s41"><div class="content"><div class="section">
+        <div class="part">PART 5</div>
+        <h2>初心者の選び方と<br>よくある質問</h2>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">41</div></section>
+<section class="slide" id="s42"><div class="content"><div class="statement">
+        <div class="label">選び方 1</div>
+        <div class="big">迷ったら<br><em>1つを無料で</em>使ってみる</div>
+        <p class="sub">情報が多いChatGPTからだと調べやすい</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">42</div></section>
+<section class="slide" id="s43"><div class="content"><div class="statement">
+        <div class="label">選び方 2</div>
+        <div class="big">Googleをよく使うなら<br><em>Geminiも</em>試す</div>
+        <p class="sub">Googleのアカウントですぐ始められる</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">43</div></section>
+<section class="slide" id="s44"><div class="content"><div class="statement">
+        <div class="label">選び方 3</div>
+        <div class="big">物足りなければ<br><em>ほかのAIにも</em>聞く</div>
+        <p class="sub">2つに聞くと、間違いに気づきやすい</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">44</div></section>
+<section class="slide" id="s45"><div class="content"><div class="list">
+        <h3>使い分けの一例</h3>
+        <ol><li><span class="n">1</span><span>ふだんの調べもの・相談 → <em>いつものAI</em></span></li><li><span class="n">2</span><span>長い文章・丁寧な文章 → <em>別のAIでも試す</em></span></li><li><span class="n">3</span><span>Googleのサービスの中で → <em>Gemini</em></span></li></ol>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">45</div></section>
+<section class="slide" id="s46"><div class="content"><div class="statement">
+        <div class="label">よくある質問 1</div>
+        <div class="big">有料プランは必要？<br>→ <em>無料から</em>で大丈夫</div>
+        <p class="sub">くわしくは13日目の動画で比べます</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">46</div></section>
+<section class="slide" id="s47"><div class="content"><div class="statement">
+        <div class="label">よくある質問 2</div>
+        <div class="big">どれが一番正しい？<br>→ <em>どれも間違える</em>ことがある</div>
+        <p class="sub">大事なことは自分で確かめる</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">47</div></section>
+<section class="slide" id="s48"><div class="content"><div class="statement">
+        <div class="label">よくある質問 3</div>
+        <div class="big">全部に登録していい？<br>→ <em>パスワードは別々に</em></div>
+        <p class="sub">使い回すと、1つ漏れたときに危ない</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">48</div></section>
+<section class="slide" id="s49"><div class="content"><div class="statement">
+        <div class="label">よくある質問 4</div>
+        <div class="big">個人情報の注意は？<br>→ <em>どのAIでも同じ</em></div>
+        <p class="sub">名前・住所・パスワードは入れない</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">49</div></section>
+<section class="slide" id="s50"><div class="content"><div class="statement">
+        <div class="label">おまけ</div>
+        <div class="big">スマホとパソコン<br><em>どちらでもOK</em></div>
+        <p class="sub">外ではスマホ、長い文章はパソコンが便利</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">50</div></section>
+<section class="slide" id="s51"><div class="content"><div class="statement">
+        <div class="label">ほかにも</div>
+        <div class="big">新しいAIも<br><em>同じ比べ方</em>で選べる</div>
+        <p class="sub">Copilotなど、基本の使い方はほとんど同じ</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">51</div></section>
+<section class="slide" id="s52"><div class="content"><div class="list">
+        <h3>今日のポイント</h3>
+        <ol><li><span class="n">1</span><span>3つとも<em>無料で試せる</em></span></li><li><span class="n">2</span><span>答え方には<em>少しずつ個性</em>がある</span></li><li><span class="n">3</span><span>迷ったら1つを選んで<em>毎日使う</em></span></li></ol>
+        </div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">52</div></section>
+<section class="slide" id="s53"><div class="content"><div class="statement">
+        <div class="label">明日の動画</div>
+        <div class="big">1日目のポイントを<br><em>ショート</em>で</div>
+        <p class="sub">短い時間でおさらいできます</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">53</div></section>
+<section class="slide" id="s54"><div class="content"><div class="end">
+        <div class="thanks">ご視聴ありがとうございました</div>
+        <div class="ctas"><div class="cta"><div class="icon">🔔</div><div>チャンネル登録<br>・高評価</div></div><div class="cta"><div class="icon">📺</div><div>初心者向けの<br>AI解説を毎日投稿</div></div><div class="cta"><div class="icon">🎁</div><div>LINE登録で<br>プロンプト集を<br>無料配布</div></div></div>
+        <p class="sub">くわしくは概要欄へ</p></div></div>
+<div class="foot">ChatGPT・Gemini・Claude、どれを使う？｜初心者のための選び方</div><div class="pno">54</div></section>
+</body></html>
