@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>Museで確定申告の準備ができるようになる</title>
+<!-- 要素は data-at（音声の秒 or c1=字幕の切り替わり、+0.2 で遅らせる）と data-fx だけで動く。時刻は render.mjs が渡す TIMELINE に従う -->
+<style>
+@font-face{font-family:ZKJ;font-weight:500;src:url(assets/ja-500.woff2)}
+@font-face{font-family:ZKL;font-weight:500;src:url(assets/la-500.woff2)}
+@font-face{font-family:ZKJ;font-weight:700;src:url(assets/ja-700.woff2)}
+@font-face{font-family:ZKL;font-weight:700;src:url(assets/la-700.woff2)}
+@font-face{font-family:ZKJ;font-weight:900;src:url(assets/ja-900.woff2)}
+@font-face{font-family:ZKL;font-weight:900;src:url(assets/la-900.woff2)}
+
+:root{--paper:#e3ecee;--rule:#c2d2d7;--ink:#14263b;--sub:#47596b;--red:#cf3723;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);font:700 44px/1.45 ZKL,ZKJ,sans-serif;font-feature-settings:"palt";word-break:auto-phrase}
+#bg{position:absolute;inset:-96px 0;background:repeating-linear-gradient(transparent 0 93px,var(--rule) 93px 96px)}
+#margin{position:absolute;top:0;bottom:0;left:38px;width:10px;border:solid var(--red);border-width:0 3px;opacity:.55}
+section{position:absolute;left:80px;top:220px;width:880px;height:1110px;visibility:hidden}
+section>*{position:absolute}
+h1{font-weight:900;font-size:112px;line-height:1.18;letter-spacing:-.02em;left:0;top:10px;width:880px}
+h1.m{font-size:92px}
+.red{color:var(--red)}
+.note{font-weight:500;font-size:34px;line-height:1.45;color:var(--sub)}
+.card{background:var(--white);border-radius:10px;box-shadow:0 14px 34px #14263b26}
+.stamp{border:9px solid var(--red);color:var(--red);font-weight:900;border-radius:14px;padding:6px 26px;line-height:1.2;background:#ffffffd9}
+#cap{position:absolute;left:80px;width:880px;top:1350px;height:160px;display:flex;align-items:center;justify-content:center}
+#cap span{background:var(--ink);color:#fff;font-weight:700;font-size:43px;line-height:1.42;padding:14px 30px;border-radius:10px;text-align:center;white-space:pre;max-width:880px}
+.receipt{width:360px;padding:34px 30px 46px;background:#fff;font-size:34px;line-height:1.5;font-weight:500;clip-path:polygon(0 0,100% 0,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}
+.receipt b{display:block;text-align:center;font-weight:900;font-size:42px;border-bottom:3px dashed var(--rule);padding-bottom:12px;margin-bottom:14px}
+.kv{display:flex;justify-content:space-between}.kv.t{font-weight:900;font-size:44px;border-top:3px dashed var(--rule);margin-top:14px;padding-top:10px}
+.vf{width:460px;height:560px}.vf i{position:absolute;width:70px;height:70px;border:solid var(--red);border-width:0}
+.vf i:nth-child(1){left:0;top:0;border-width:10px 0 0 10px}.vf i:nth-child(2){right:0;top:0;border-width:10px 10px 0 0}
+.vf i:nth-child(3){left:0;bottom:0;border-width:0 0 10px 10px}.vf i:nth-child(4){right:0;bottom:0;border-width:0 10px 10px 0}
+table{border-collapse:collapse;width:100%;font-size:38px;font-weight:700}
+th{font-weight:700;font-size:34px;color:var(--sub);text-align:left;padding:14px 18px;border-bottom:4px solid var(--ink)}
+td{padding:17px 18px;border-bottom:2px solid var(--rule);white-space:nowrap}
+td.n,th.n{text-align:right}
+.row{left:0;width:880px;height:168px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:62px;font-weight:900}
+.row.no{border:6px dashed var(--sub);background:#ffffff80;border-radius:10px;color:var(--sub)}
+.ck{width:104px;height:104px;border-radius:50%;border:8px solid var(--red);color:var(--red);display:grid;place-items:center;font-size:54px;font-weight:900;line-height:1}
+.step{left:0;width:880px;display:flex;gap:34px;align-items:center;padding:28px 36px;min-height:180px}
+.step>b{flex:none;width:92px;height:92px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:56px;font-weight:900;line-height:1}
+.step div{font-size:54px;font-weight:900;line-height:1.3}
+.bub{background:var(--ink);color:#fff;border-radius:34px 34px 6px 34px;padding:22px 40px;font-size:52px;font-weight:900}
+.btn{background:var(--red);color:#fff;border-radius:14px;text-align:center;font-size:48px;font-weight:900;padding:18px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+.ck::after{content:'';width:26px;height:48px;border:solid var(--red);border-width:0 11px 11px 0;transform:rotate(42deg) translate(-3px,-5px)}
+</style>
+<div id="bg"></div><div id="margin"></div>
+
+<section id="s1">
+  <div style="left:0;top:0;background:var(--ink);color:#fff;font-size:50px;font-weight:900;padding:6px 28px;border-radius:10px">確定申告の準備</div>
+  <h1 style="top:96px">レシートを撮って<br><span class="red">AIに頼む。</span></h1>
+  <div style="left:210px;top:390px" data-fx="shrink" data-at="c1-0.35">
+    <div class="receipt" style="margin:36px 0 0 50px" data-fx="print" data-at="-0.55"><b>レシート</b><div class="kv"><span>ノート</span><span>¥440</span></div><div class="kv"><span>ペン</span><span>¥880</span></div><div class="kv t"><span>合計</span><span>¥1,320</span></div><div style="margin-top:14px">12月3日</div></div>
+    <div class="vf" style="position:absolute;left:0;top:0" data-fx="focus" data-at="0.35"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="card" style="left:0;top:410px;width:880px;padding:26px 24px 34px" data-fx="up" data-at="c1">
+    <div style="font-size:50px;font-weight:900;padding:0 18px 8px">確定申告の帳簿</div>
+    <table><tr><th>日付<th>内容<th>科目<th class="n">金額</tr>
+    <tr data-fx="wipe" data-at="c1+0.1"><td>12/3<td>文具<td>消耗品費<td class="n">1,320</tr>
+    <tr data-fx="wipe" data-at="c1+0.7"><td>12/8<td>電車<td>旅費交通費<td class="n">640</tr>
+    <tr data-fx="wipe" data-at="c1+1.3"><td>12/15<td>打合せのお茶<td>会議費<td class="n">980</tr></table>
+  </div>
+  <div class="note" style="left:0;top:1000px">※画面はイメージです</div>
+</section>
+
+<section id="s2">
+  <h1 class="m">freee会計が<br>Museと連携</h1>
+  <div style="left:0;top:262px;font-size:48px;font-weight:900" class="red" data-fx="fade" data-at="0.1">2026年12月23日 発表</div>
+  <div class="card" style="left:0;top:400px;width:600px;padding:36px 44px" data-fx="up" data-at="1.8"><div class="note" style="font-size:40px">会計ソフト</div><div style="font-size:84px;font-weight:900;line-height:1.25">freee会計</div></div>
+  <div style="left:432px;top:634px;width:16px;height:134px;background:var(--red);transform-origin:top" data-fx="draw" data-at="c1+0.9"></div>
+  <div class="row no" style="left:280px;top:768px;width:600px;height:225px" data-fx="fade" data-at="0.5"></div>
+  <div class="card" style="left:280px;top:768px;width:600px;padding:36px 44px" data-fx="up" data-at="c1"><div class="note" style="font-size:40px">MetaのAIエージェント</div><div style="font-size:84px;font-weight:900;line-height:1.25">Muse</div></div>
+  <div class="stamp" style="left:510px;top:610px;font-size:72px" data-fx="stamp" data-at="c2">順次提供</div>
+  <div class="note" style="left:0;top:1030px;width:880px" data-fx="fade" data-at="c2+0.4">※まだ表示されない場合があります</div>
+</section>
+
+<section id="s3">
+  <h1 class="m">写真を送って<br><span class="red">「登録して」</span></h1>
+  <div style="left:290px;top:244px;width:590px;display:flex;gap:18px;justify-content:flex-end" data-fx="up" data-at="0.4">
+    <div class="card" style="width:120px;height:160px;padding:20px 16px;transform:rotate(-4deg)"><p style="height:12px;background:var(--ink);margin-bottom:14px"></p><p style="height:8px;background:var(--rule);margin-bottom:12px"></p><p style="height:8px;background:var(--rule);margin-bottom:12px"></p><p style="height:14px;background:var(--red);width:60%;margin-left:auto;margin-top:26px"></p></div>
+    <div class="card" style="width:120px;height:160px;padding:20px 16px;transform:rotate(3deg)"><p style="height:12px;background:var(--ink);margin-bottom:14px"></p><p style="height:8px;background:var(--rule);margin-bottom:12px"></p><p style="height:14px;background:var(--red);width:60%;margin-left:auto;margin-top:46px"></p></div>
+    <div class="card" style="width:120px;height:160px;padding:20px 16px;transform:rotate(-2deg)"><p style="height:12px;background:var(--ink);margin-bottom:14px"></p><p style="height:8px;background:var(--rule);margin-bottom:12px"></p><p style="height:8px;background:var(--rule);margin-bottom:12px"></p><p style="height:14px;background:var(--red);width:60%;margin-left:auto;margin-top:26px"></p></div>
+  </div>
+  <div class="bub" style="right:0;top:424px" data-fx="up" data-at="1.9">これ、登録して</div>
+  <div class="card" style="left:0;top:548px;width:880px;padding:10px 24px 24px" data-fx="up" data-at="c1-0.2">
+    <table><tr><th>日付<th>内容<th>勘定科目<th class="n">金額</tr>
+    <tr data-fx="wipe" data-at="c1+0.2"><td>12/3<td>文具<td>消耗品費<td class="n">1,320</tr>
+    <tr data-fx="wipe" data-at="c1+1.0"><td>12/8<td>電車<td>旅費交通費<td class="n">640</tr>
+    <tr data-fx="wipe" data-at="c1+1.8"><td>12/15<td>打合せのお茶<td>会議費<td class="n">980</tr></table>
+    <div class="btn" style="margin-top:22px;padding:14px" data-fx="fade" data-at="c2-0.2">確認して登録する</div>
+  </div>
+  <div class="stamp" style="left:590px;top:50px;font-size:76px" data-fx="stamp" data-at="c2+2.3">登録済</div>
+  <div class="note" style="left:0;top:450px" data-fx="fade" data-at="0.4">※画面はイメージです</div>
+</section>
+
+<section id="s4">
+  <h1>いま、<br><span class="red">できること</span></h1>
+  <div class="card row" style="top:350px" data-fx="up" data-at="0.7">取引の登録<span class="ck" data-fx="stamp" data-at="1.35"></span></div>
+  <div class="card row" style="top:556px" data-fx="up" data-at="0.9">固定資産の登録<span class="ck" data-fx="stamp" data-at="2.4"></span></div>
+  <div class="card row" style="top:762px" data-fx="up" data-at="1.1">帳簿の確認・チェック<span class="ck" data-fx="stamp" data-at="c1+0.5"></span></div>
+  <div class="note" style="left:0;top:970px;font-size:44px;font-weight:700" data-fx="fade" data-at="c1+0.8">申告書を作る前の「準備」にあたる部分です</div>
+</section>
+
+<section id="s5">
+  <h1>まだ、<br>できないこと</h1>
+  <div class="row no" style="top:312px;height:118px" data-fx="up" data-at="0.1">控除の入力</div>
+  <div class="row no" style="top:446px;height:118px" data-fx="up" data-at="1.3">申告書の作成</div>
+  <div class="card" style="left:0;top:594px;width:880px;padding:20px 40px 24px" data-fx="up" data-at="c1"><div style="font-size:44px">Museからの公開予定</div><div class="red" style="font-size:104px;font-weight:900;line-height:1.2;white-space:nowrap;letter-spacing:-.02em">2027年1月後半</div></div>
+  <div class="stamp" style="left:690px;top:612px;font-size:60px" data-fx="stamp" data-at="c1+3.4">予定</div>
+  <div style="left:0;top:852px;width:880px;background:#fff;border:6px solid var(--ink);border-radius:10px;padding:18px 34px;font-size:44px;line-height:1.4" data-fx="up" data-at="c2">申告書の作成には<br><b style="font-weight:900;font-size:54px">freee会計の有料プランが必要</b></div>
+</section>
+
+<section id="s6">
+  <h1>AIも、<br><span class="red">間違える。</span></h1>
+  <div class="receipt" style="left:0;top:340px;width:380px;transform:rotate(-3deg)" data-fx="fade" data-at="0.3"><b>レシート</b><div class="kv"><span>ノート</span><span>¥440</span></div><div class="kv"><span>ペン</span><span>¥880</span></div><div class="kv t"><span>合計</span><span>¥1,320</span></div></div>
+  <div class="card" style="left:430px;top:350px;width:450px;padding:30px 36px" data-fx="up" data-at="1.3"><div class="note">AIの読み取り（例）</div><div style="font-size:92px;font-weight:900;line-height:1.65">13,200</div><div style="font-size:48px">消耗品費</div></div>
+  <div style="left:418px;top:436px;width:348px;height:138px;border:9px solid var(--red);border-radius:50%" data-fx="stamp" data-at="2.2"></div>
+  <div class="red" style="left:676px;top:590px;font-size:38px;font-weight:900" data-fx="fade" data-at="2.4">1桁多い！</div>
+  <div style="left:0;top:770px;font-size:50px;font-weight:900" data-fx="up" data-at="c1">登録する前に、ここを見る</div>
+  <div class="card row" style="top:860px;width:425px;height:150px;font-size:58px" data-fx="up" data-at="c1+0.1">金額<span class="ck" data-fx="stamp" data-at="c2+0.4"></span></div>
+  <div class="card row" style="top:860px;left:455px;width:425px;height:150px;font-size:58px;padding:0 24px 0 32px" data-fx="up" data-at="c1+0.6">勘定科目<span class="ck" data-fx="stamp" data-at="c2+0.9"></span></div>
+</section>
+
+<section id="s7">
+  <h1 class="m">準備は<span class="red">3つ</span></h1>
+  <div class="card step" style="top:150px" data-fx="up" data-at="c1"><b>1</b><div>レシートを集める</div></div>
+  <div class="card step" style="top:362px" data-fx="up" data-at="c2"><b>2</b><div>freee会計の<br>アカウントを用意</div></div>
+  <div class="card step" style="top:610px" data-fx="up" data-at="c3"><b>3</b><div>Museの設定<br>→ コネクタでつなぐ</div></div>
+  <div style="left:0;top:832px;width:880px;font-size:42px;line-height:1.4" data-fx="fade" data-at="c2+0.8">freee会計は、無料のお試し期間が終わると<br>使える機能が大きく制限されます</div>
+  <div class="note" style="left:0;top:970px" data-fx="fade" data-at="c3+0.3">※手順や画面は変わることがあります</div>
+</section>
+
+<section id="s8">
+  <div style="left:0;top:20px;width:880px;font-size:56px;font-weight:900;line-height:1.35">令和8年分<br>所得税の申告期間</div>
+  <div class="card" style="left:0;top:210px;width:880px;padding:26px 40px 34px" data-fx="up" data-at="0.3"><div style="font-size:50px">2027年</div><div style="font-size:150px;font-weight:900;line-height:1.15;letter-spacing:-.03em;white-space:nowrap"><span data-fx="fade" data-at="1.2" style="display:inline-block">2/16<span class="red" style="font-size:84px;margin:0 22px;vertical-align:16px">→</span></span><span data-fx="fade" data-at="c1+0.3" style="display:inline-block">3/15</span></div></div>
+  <h1 style="top:590px" data-fx="up" data-at="c2">まずは<br><span class="red">レシート1枚から</span></h1>
+  <div class="note" style="left:0;top:900px;width:880px;font-size:40px" data-fx="fade" data-at="c2+1.2"><b style="color:var(--ink);font-weight:700">判断に迷ったら、税務署か税理士へ</b><br>2026年12月23日時点の情報です</div>
+</section>
+<div id="cap"><span></span></div><div id="flash"></div>
+<script>
+const clamp=x=>Math.min(1,Math.max(0,x)), out=x=>1-Math.pow(1-clamp(x),4);
+const capEl=document.querySelector('#cap span'), flash=document.getElementById('flash'), bg=document.getElementById('bg');
+const FX={
+  up:(e,t)=>{const p=out(t/.45);e.style.opacity=clamp(t/.18);e.style.translate=`0 ${(1-p)*70}px`},
+  fade:(e,t)=>{e.style.opacity=clamp(t/.3)},
+  wipe:(e,t)=>{const p=out(t/.5);e.style.clipPath=`inset(0 ${(1-p)*100}% 0 0)`},
+  draw:(e,t)=>{e.style.scale=`1 ${out(t/.4)}`},
+  stamp:(e,t)=>{const p=clamp(t/.16);e.style.opacity=t<0?0:clamp(t/.06);e.style.scale=1+(1-p)*(1-p)*.9;e.style.rotate='-7deg'},
+  print:(e,t)=>{const p=out(t/1);e.style.translate=`0 ${(1-p)*-60}px`;e.style.clipPath=p<1?`inset(0 0 ${(1-p)*100}% 0)`:''},
+  focus:(e,t)=>{const p=out(t/.4);e.style.opacity=clamp(t/.15);e.style.scale=1.25-.25*p},
+  shrink:(e,t)=>{const p=out(t/.4);e.style.opacity=1-clamp(t/.35);e.style.scale=1-.5*p;e.style.translate=`0 ${p*160}px`}
+};
+function init(T){
+  window.T=T;
+  for(const s of T.scenes){
+    s.el=document.getElementById(s.id);
+    s.items=[...s.el.querySelectorAll('[data-fx]')].map(e=>{
+      const m=e.dataset.at.match(/^(?:c(\d))?([+-]?[\d.]+)?$/); // 音声の秒 → 再生速度で割る
+      return {e,fx:FX[e.dataset.fx],at:((m[1]?s.cues[m[1]]:0)+(+m[2]||0))/T.speed};
+    });
+  }
+}
+window.seek=t=>{
+  bg.style.transform=`translateY(${(t*10)%96}px)`;
+  let caption='', f=0;
+  for(const s of T.scenes){
+    const on=t>=s.start&&t<s.end; s.el.style.visibility=on?'visible':'hidden'; if(!on)continue;
+    const l=t-s.start, left=s.end-t;
+    const last=s===T.scenes.at(-1);
+    const o=last?1:clamp(left/.18), p=s.start===0?1:out(l/.35);
+    s.el.style.opacity=Math.min(o,s.start===0?1:clamp(l/.12)); s.el.style.translate=`0 ${(1-p)*60}px`;
+    for(const i of s.items)i.fx(i.e,l-i.at);
+    s.cues.forEach((c,i)=>{if(l>=c/T.speed-.05)caption=s.caption.split('|')[i].replaceAll('/','\n')});
+    if(s.id==='s1')f=l>1&&l<1.3?.85*(1-(l-1)/.3):0;
+  }
+  if(capEl.textContent!==caption)capEl.textContent=caption;
+  capEl.style.visibility=caption?'visible':'hidden'; flash.style.opacity=f;
+};
+</script></html>

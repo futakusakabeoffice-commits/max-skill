@@ -24,3 +24,7 @@ AIで起業を目指すための、毎日の「指令」と朝刊をまとめた
 
 ## データ
 claude.ai のアーティファクトのデータベースに保存（collections: `config`, `days`, `events`, `briefs`, `ideas`, `diary`, `posts`, `reviews`, `income`）。
+
+## 解説動画
+`video/` に1本ずつ置いています。作り方とルールは `CLAUDE.md` を参照。
+- `video/muse-kakutei-shinkoku/`: Museで確定申告の準備ができるようになる（縦・約77秒、`out/video.mp4`）
