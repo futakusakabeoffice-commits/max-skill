@@ -1,0 +1,27 @@
+{
+  "interval_minutes": 10,
+  "renotify_hours": 12,
+  "exclude_words": ["オリパ", "空箱", "中古", "スリーブ", "デッキケース", "プレイマット", "ローダー", "海外版", "英語版", "韓国版", "中国版"],
+  "watches": [
+    {
+      "name": "拡張パック BOX",
+      "keyword": "ポケモンカード 拡張パック BOX",
+      "must_include": ["ポケモンカード", "BOX"],
+      "min_price": 3000,
+      "max_price": 6000
+    }
+  ],
+  "lottery_feeds": [
+    "https://news.google.com/rss/search?q=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E6%8A%BD%E9%81%B8&hl=ja&gl=JP&ceid=JP:ja"
+  ],
+  "lottery_words": ["抽選"],
+  "lottery_max_age_days": 3,
+  "lotteries": [
+    {
+      "name": "(例)〇〇ストア 新弾BOX 抽選",
+      "url": "https://example.com/",
+      "start": "2026-01-10 10:00",
+      "end": "2026-01-15 23:59"
+    }
+  ]
+}
